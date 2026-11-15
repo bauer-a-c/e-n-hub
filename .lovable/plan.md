@@ -9,7 +9,9 @@ Wegen des Umfangs bauen wir in Etappen. Nach jeder Etappe könnt ihr die Seiten 
 - Drei Rollen: Projektlead-Admin, Partner-Admin (einer pro Partner), Partner-Nutzer. Dazu die fünf Organisationen (WFG, WHF, Bildungswerk, IG Metall, Fraunhofer IAO).
 - Ein festes Kürzel pro Person, das nur die Administration vergibt.
 - Jeder Eintrag speichert automatisch: eingetragen von/am und zuletzt geändert von/am.
-- Ein zentrales Design (dunkles Rot, Grautöne, Weiß) mit austauschbarem Logo-Platzhalter. Navigation mit allen Reitern.
+- Das Design folgt dem Styleguide TRANSFORMOTIVE: Rot #BD1D1D, Grau #7C7C7B, weißer Hintergrund. Überschriften in Lato Light. Für den Fließtext nehmen wir eine schmale, leichte Schrift als Ersatz für Arial Nova Condensed Light, weil Arial Nova im Browser nicht frei verfügbar ist.
+- Das Logo ist vorerst ein Platzhalter. Der Projektlead kann es später in der Administration hochladen und austauschen. Es erscheint in der Kopfzeile, auf der Anmeldeseite und in den PDF-Exporten.
+- Navigation mit allen Reitern.
 
 ## Etappe 2: Firmen und Erfassung
 - **Firmen:** fortlaufende ID (UN-0001), Warnung bei möglichen Dubletten, Status ungeprüft/geprüft, Firmenprofil mit Schnellübersicht, Filter und Excel-Export.
@@ -46,7 +48,7 @@ Wegen des Umfangs bauen wir in Etappen. Nach jeder Etappe könnt ihr die Seiten 
 - **Teilnahme je Durchlauf oder je Termin:** Wir nehmen "je Durchlauf" an.
 - **Themen und Bedarfe:** vorläufige Liste, später in der Administration änderbar.
 - **Erinnerungs-E-Mail nach 14 Tagen:** technisch möglich, braucht aber eine eigene Absender-Domain. Bis dahin gibt es nur Hinweise im Hub.
-- **Farben, Schriften, Logo** aus dem Style Guide: Platzhalter, bis ihr sie liefert.
+- **Logo:** Platzhalter, bis ihr das neue Logo hochladet.
 
 ## Technische Details
 - TanStack Start mit Lovable Cloud (Postgres). Alle Zugriffsregeln laufen über RLS und Security-Definer-Funktionen. Die Rollen stehen in einer eigenen Tabelle `user_roles`, Profile in `profiles` mit `org_id` und `initials` (Kürzel). Das Kürzel ist per Trigger unveränderlich.
