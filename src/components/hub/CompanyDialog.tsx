@@ -28,12 +28,12 @@ export function CompanyDialog({ open, onOpenChange, company, initialName, onSave
   }, [f.name, f.website, f.city, all]);
 
   async function save() {
-    for (const k of ["name", "city", "industry", "org_type", "size"]) if (!f[k]) return toast.error("Bitte alle Pflichtfelder ausfüllen.");
+    for (const k of ["name", "city", "industry", "org_type", "size"]) if (!f[k]) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
     const payload = { name: f.name, city: f.city, website: f.website || null, industry: f.industry, org_type: f.org_type, size: f.size,
       coop_agreement: !!f.coop_agreement, coop_date: f.coop_date || null, coop_link: f.coop_link || null };
     const res = company ? await supabase.from("companies").update(payload).eq("id", company.id).select().single()
                         : await supabase.from("companies").insert(payload).select().single();
-    if (res.error) return toast.error(res.error.message);
+    if (res.error) return void toast.error(res.error.message);
     toast.success("Firma gespeichert."); qc.invalidateQueries({ queryKey: ["companies"] }); qc.invalidateQueries({ queryKey: ["company"] });
     onSaved?.(res.data.id); onOpenChange(false);
   }

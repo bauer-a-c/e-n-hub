@@ -13,10 +13,10 @@ export function Field({ label, required, children, hint }: { label: string; requ
   return <div className="space-y-1.5"><Label>{label}{required && <span className="text-primary"> *</span>}</Label>{children}{hint && <p className="text-xs text-muted-foreground">{hint}</p>}</div>;
 }
 
-export function OptionSelect({ value, onChange, options, placeholder = "Bitte wählen" }: { value?: string | null; onChange: (v: string) => void; options: (string | { value: string; label: string })[]; placeholder?: string }) {
+export function OptionSelect({ value, onChange, options, placeholder = "Bitte wählen" }: { value?: string | null | undefined; onChange: (v: string) => void; options: (string | { value: string; label: string })[]; placeholder?: string }) {
   const opts = options.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
   return (
-    <Select value={value ?? undefined} onValueChange={onChange}>
+    <Select {...(value ? { value } : {})} onValueChange={onChange}>
       <SelectTrigger><SelectValue placeholder={placeholder} /></SelectTrigger>
       <SelectContent>{opts.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
     </Select>
@@ -35,7 +35,7 @@ export function MultiSelect({ value, onChange, options }: { value: string[]; onC
   );
 }
 
-export function CompanySearch({ value, onChange }: { value?: string | null; onChange: (id: string) => void }) {
+export function CompanySearch({ value, onChange }: { value?: string | null | undefined; onChange: (id: string) => void }) {
   const { data: companies = [] } = useCompanies();
   const [open, setOpen] = useState(false); const [q, setQ] = useState(""); const [create, setCreate] = useState(false);
   const sel = companies.find((c) => c.id === value);

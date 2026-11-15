@@ -15,7 +15,7 @@ export function useKpiBoard(filter: Filter, opts: { regional?: boolean; charts?:
   const t = (c: string) => k.target(c);
   const name = (c: string) => k.targets.find((x) => x.code === c)?.name ?? c;
   const ch = opts.charts !== false;
-  const latest = (code: string) => { const vals = k.raw.regional.filter((r) => r.code === code); return vals.length ? Number(vals[vals.length - 1].value) : 0; };
+  const latest = (code: string) => { const vals = k.raw.regional.filter((r) => r.code === code); return vals.length ? Number(vals[vals.length - 1]!.value) : 0; };
   const rows = [
     { KPI: "PKPI1", Name: name("PKPI1"), Wert: k.p1.value, Ziel: t("PKPI1") },
     { KPI: "PKPI2", Name: name("PKPI2"), Wert: k.p2.value, Ziel: t("PKPI2") },

@@ -21,7 +21,7 @@ export function quarterOf(date: string): string {
   return `${d.getFullYear()} Q${Math.floor(d.getMonth() / 3) + 1}`;
 }
 
-export type Filter = { from?: string; to?: string; org?: string };
+export type Filter = { from?: string | undefined; to?: string | undefined; org?: string | undefined };
 export function inFilter(date: string, org: string | null, f: Filter): boolean {
   if (f.from && date < f.from) return false;
   if (f.to && date > f.to) return false;

@@ -21,7 +21,7 @@ function Reset() {
       <form className="w-full max-w-sm space-y-4 rounded-md border bg-card p-8" onSubmit={async (e) => {
         e.preventDefault();
         const { error } = await supabase.auth.updateUser({ password: pw });
-        if (error) return toast.error(error.message);
+        if (error) return void toast.error(error.message);
         toast.success("Passwort geändert."); nav({ to: "/dashboard" });
       }}>
         <Logo className="mb-4 h-12" />

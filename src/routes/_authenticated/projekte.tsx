@@ -25,10 +25,10 @@ function Page() {
   const [f, setF] = useState<any | null>(null);
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
   async function save() {
-    if (!f.title || !f.kind || !f.report_date || !f.partner_org_id) return toast.error("Bitte Titel, Art, Datum und Partner angeben.");
+    if (!f.title || !f.kind || !f.report_date || !f.partner_org_id) return void toast.error("Bitte Titel, Art, Datum und Partner angeben.");
     const p = { title: f.title, kind: f.kind, funding: Number(f.funding || 0), description: f.description || null, company_text: f.company_text || null, report_date: f.report_date, partner_org_id: f.partner_org_id };
     const r = f.id ? await supabase.from("projects").update(p).eq("id", f.id) : await supabase.from("projects").insert(p);
-    if (r.error) return toast.error(r.error.message);
+    if (r.error) return void toast.error(r.error.message);
     toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["projects"] }); setF(null);
   }
   async function archive(id: string) { const { error } = await supabase.from("projects").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["projects"] }); }

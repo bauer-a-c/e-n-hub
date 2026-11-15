@@ -9,7 +9,6 @@ import { Logo } from "@/components/hub/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { exportExcel } from "@/lib/export";
 
 export const Route = createFileRoute("/_authenticated/berichte")({
   head: () => ({ meta: [{ title: "Berichte – Trafo-Hub" }, { name: "description", content: "Berichte mit automatisch eingefügten KPI-Zahlen und Grafiken." }, { property: "og:title", content: "Berichte – Trafo-Hub" }, { property: "og:description", content: "Berichte erstellen." }] }),
@@ -49,7 +48,7 @@ function Page() {
             <p className="hidden whitespace-pre-wrap print:block">{texts[s]}</p></section>))}
         <section><h3 className="mb-4 text-xl">Kennzahlen</h3>{board.node}</section>
       </article>
-      <p className="no-print mt-6 text-xs text-muted-foreground">„Als PDF“ öffnet den Druckdialog – dort „Als PDF speichern“ wählen. {void exportExcel}</p>
+      <p className="no-print mt-6 text-xs text-muted-foreground">„Als PDF“ öffnet den Druckdialog – dort „Als PDF speichern“ wählen.</p>
     </>
   );
 }

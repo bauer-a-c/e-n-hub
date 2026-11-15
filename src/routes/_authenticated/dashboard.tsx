@@ -24,7 +24,7 @@ function Page() {
     qc.setQueryData(["me"], { ...me, profile: { ...me!.profile, dashboard_layout: next } });
     await supabase.from("profiles").update({ dashboard_layout: next }).eq("id", me!.user.id);
   }
-  const move = (i: number, d: number) => { const n = [...layout]; [n[i], n[i + d]] = [n[i + d], n[i]]; save(n); };
+  const move = (i: number, d: number) => { const n = [...layout]; [n[i], n[i + d]] = [n[i + d]!, n[i]!]; save(n); };
   const missing = Object.keys(BLOCKS).filter((b) => !layout.includes(b));
   return (
     <>

@@ -51,11 +51,11 @@ function VisitDialog({ visit, onClose }: { visit: any | null; onClose: () => voi
   useEffect(() => { if (visit) setF({ topics: [], in_workshop: false, ...visit, in_workshop_s: visit.in_workshop ? "ja" : visit.id ? "nein" : "" }); }, [visit]);
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
   async function save() {
-    if (!f.company_id || !f.visit_date || !f.partner_org_id || !f.intent || !f.topics?.length || !f.in_workshop_s || (f.in_workshop_s === "ja" && !f.workshop_id)) return toast.error("Bitte alle Pflichtfelder ausfüllen.");
+    if (!f.company_id || !f.visit_date || !f.partner_org_id || !f.intent || !f.topics?.length || !f.in_workshop_s || (f.in_workshop_s === "ja" && !f.workshop_id)) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
     const p = { company_id: f.company_id, visit_date: f.visit_date, partner_org_id: f.partner_org_id, intent: f.intent, topics: f.topics,
       in_workshop: f.in_workshop_s === "ja", workshop_id: f.in_workshop_s === "ja" ? f.workshop_id : null, feedback: f.feedback || null, notes: f.notes || null };
     const r = f.id ? await supabase.from("visits").update(p).eq("id", f.id) : await supabase.from("visits").insert(p);
-    if (r.error) return toast.error(r.error.message);
+    if (r.error) return void toast.error(r.error.message);
     toast.success("Besuch gespeichert."); qc.invalidateQueries({ queryKey: ["visits"] }); onClose();
   }
   return (

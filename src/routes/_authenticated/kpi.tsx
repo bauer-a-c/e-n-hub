@@ -43,7 +43,7 @@ function LeadTools() {
     if (error) toast.error(error.message); else { toast.success("Zielwert gespeichert."); qc.invalidateQueries({ queryKey: ["alldata"] }); }
   }
   async function addRegional() {
-    if (!rv.year || rv.value === undefined || rv.value === "") return toast.error("Jahr und Wert angeben.");
+    if (!rv.year || rv.value === undefined || rv.value === "") return void toast.error("Jahr und Wert angeben.");
     const { error } = await supabase.from("regional_values").upsert({ code: rv.code, year: Number(rv.year), value: Number(rv.value), source: rv.source || null, as_of: rv.as_of || null }, { onConflict: "code,year" });
     if (error) toast.error(error.message); else { toast.success("Wert gespeichert."); qc.invalidateQueries({ queryKey: ["alldata"] }); }
   }

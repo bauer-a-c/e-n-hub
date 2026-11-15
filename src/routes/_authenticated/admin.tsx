@@ -1,0 +1,186 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { ROLE_LABEL, fmtDateTime, useCompanies, useMe, useOrgs, useSetting, type Role } from "@/lib/hub";
+import { createHubUser, setHubUserRole } from "@/lib/admin.functions";
+import { PageHeader } from "@/components/hub/PageHeader";
+import { Field, OptionSelect } from "@/components/hub/Fields";
+import { Logo } from "@/components/hub/Logo";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+export const Route = createFileRoute("/_authenticated/admin")({
+  head: () => ({ meta: [{ title: "Administration – Trafo-Hub" }, { name: "description", content: "Benutzer, Auswahllisten, Inhalte und Statistik." }, { property: "og:title", content: "Administration – Trafo-Hub" }, { property: "og:description", content: "Administration des Trafo-Hubs." }] }),
+  component: Page,
+});
+
+function Page() {
+  const { data: me } = useMe(); const lead = me?.role === "lead_admin";
+  if (!me || me.role === "partner_user") return <p>Kein Zugriff.</p>;
+  return (
+    <>
+      <PageHeader title="Administration" subtitle={lead ? "Projektlead: volle Rechte." : "Partner-Admin: Statistik und Hinweise für die eigene Organisation."} />
+      <Tabs defaultValue="stats">
+        <TabsList className="mb-6">
+          <TabsTrigger value="stats">Nutzerstatistik</TabsTrigger>
+          {lead && <><TabsTrigger value="users">Benutzer</TabsTrigger><TabsTrigger value="lists">Auswahllisten</TabsTrigger>
+            <TabsTrigger value="content">Inhalte & Logo</TabsTrigger><TabsTrigger value="merge">Firmen zusammenführen</TabsTrigger><TabsTrigger value="log">Änderungsprotokoll</TabsTrigger></>}
+        </TabsList>
+        <TabsContent value="stats"><Stats /></TabsContent>
+        {lead && <><TabsContent value="users"><Users /></TabsContent><TabsContent value="lists"><Lists /></TabsContent>
+          <TabsContent value="content"><Content /></TabsContent><TabsContent value="merge"><Merge /></TabsContent><TabsContent value="log"><Log /></TabsContent></>}
+      </Tabs>
+    </>
+  );
+}
+
+function useProfiles() {
+  return useQuery({ queryKey: ["profiles"], queryFn: async () => {
+    const [p, r] = await Promise.all([supabase.from("profiles").select("*").order("full_name"), supabase.from("user_roles").select("*")]);
+    return (p.data ?? []).map((x) => ({ ...x, role: ((r.data ?? []).find((y) => y.user_id === x.id)?.role ?? "partner_user") as Role }));
+  } });
+}
+
+function Stats() {
+  const { data: me } = useMe(); const { data: profiles = [] } = useProfiles(); const orgs = useOrgs(); const [days, setDays] = useState(14);
+  const { data: counts = {} } = useQuery({ queryKey: ["entrycounts"], queryFn: async () => {
+    const res: Record<string, { n: number; last?: string }> = {};
+    for (const t of ["visits", "events", "projects", "companies"] as const) {
+      const { data } = await supabase.from(t).select("created_by, created_at");
+      (data ?? []).forEach((r) => { const k = r.created_by ?? ""; const e = (res[k] ??= { n: 0 }); e.n++; if (!e.last || r.created_at! > e.last) e.last = r.created_at!; });
+    }
+    return res;
+  } });
+  const list = profiles.filter((p) => me?.role === "lead_admin" || p.org_id === me?.profile?.org_id);
+  const cutoff = Date.now() - days * 864e5;
+  const inactive = (p: any) => (!p.last_seen_at || +new Date(p.last_seen_at) < cutoff) && (!counts[p.id]?.last || +new Date(counts[p.id]!.last!) < cutoff);
+  async function notify(id: string) {
+    const msg = prompt("Hinweis an die Person (z. B. fehlende oder fehlerhafte Einträge):"); if (!msg) return;
+    const { error } = await supabase.from("notices").insert({ to_user: id, message: msg });
+    if (error) toast.error(error.message); else toast.success("Hinweis gesendet.");
+  }
+  return (
+    <>
+      <div className="mb-4 flex items-center gap-2 text-sm">Inaktiv seit mehr als <Input type="number" className="w-20" value={days} onChange={(e) => setDays(Number(e.target.value))} /> Tagen markieren</div>
+      <Table><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Kürzel</TableHead><TableHead>Organisation</TableHead><TableHead>Letzte Anmeldung</TableHead><TableHead className="text-right">Einträge</TableHead><TableHead>Letzter Eintrag</TableHead><TableHead /></TableRow></TableHeader>
+        <TableBody>{list.map((p) => <TableRow key={p.id} className={inactive(p) ? "bg-accent/50" : ""}>
+          <TableCell>{p.full_name}</TableCell><TableCell>{p.initials}</TableCell><TableCell>{orgs.find((o) => o.id === p.org_id)?.code}</TableCell>
+          <TableCell>{fmtDateTime(p.last_seen_at)}</TableCell><TableCell className="text-right">{counts[p.id]?.n ?? 0}</TableCell><TableCell>{fmtDateTime(counts[p.id]?.last)}</TableCell>
+          <TableCell>{p.id !== me?.user.id && <Button size="sm" variant="outline" onClick={() => notify(p.id)}>Hinweis senden</Button>}</TableCell></TableRow>)}</TableBody></Table>
+    </>
+  );
+}
+
+function Users() {
+  const { data: profiles = [] } = useProfiles(); const orgs = useOrgs(); const qc = useQueryClient();
+  const create = useServerFn(createHubUser); const setRole = useServerFn(setHubUserRole);
+  const [n, setN] = useState<any>({ role: "partner_user" });
+  const roles = (Object.keys(ROLE_LABEL) as Role[]).map((r) => ({ value: r, label: ROLE_LABEL[r] }));
+  const refresh = () => qc.invalidateQueries({ queryKey: ["profiles"] });
+  async function upd(id: string, patch: any) { const { error } = await supabase.from("profiles").update(patch).eq("id", id); if (error) toast.error(error.message.includes("unique") ? "Kürzel ist schon vergeben." : error.message); else { toast.success("Gespeichert."); refresh(); } }
+  return (
+    <div className="space-y-6">
+      <Card><CardHeader><CardTitle>Neue Person anlegen</CardTitle></CardHeader><CardContent className="grid grid-cols-3 gap-3">
+        <Field label="Name"><Input value={n.full_name ?? ""} onChange={(e) => setN({ ...n, full_name: e.target.value })} /></Field>
+        <Field label="E-Mail (Benutzername)"><Input value={n.email ?? ""} onChange={(e) => setN({ ...n, email: e.target.value })} /></Field>
+        <Field label="Start-Passwort"><Input value={n.password ?? ""} onChange={(e) => setN({ ...n, password: e.target.value })} /></Field>
+        <Field label="Kürzel"><Input value={n.initials ?? ""} onChange={(e) => setN({ ...n, initials: e.target.value })} /></Field>
+        <Field label="Organisation"><OptionSelect value={n.org_id} onChange={(v) => setN({ ...n, org_id: v })} options={orgs.map((o) => ({ value: o.id, label: o.name }))} /></Field>
+        <Field label="Rolle"><OptionSelect value={n.role} onChange={(v) => setN({ ...n, role: v })} options={roles} /></Field>
+        <Button className="col-span-3 justify-self-start" onClick={async () => { try { await create({ data: n }); toast.success("Person angelegt."); setN({ role: "partner_user" }); refresh(); } catch (e: any) { toast.error(e.message); } }}>Anlegen</Button>
+      </CardContent></Card>
+      <Table><TableHeader><TableRow><TableHead>Name / E-Mail</TableHead><TableHead>Kürzel</TableHead><TableHead>Organisation</TableHead><TableHead>Rolle</TableHead><TableHead>Aktiv</TableHead></TableRow></TableHeader>
+        <TableBody>{profiles.map((p) => <TableRow key={p.id}>
+          <TableCell><div>{p.full_name}</div><div className="text-xs text-muted-foreground">{p.email}</div></TableCell>
+          <TableCell className="w-28"><Input defaultValue={p.initials ?? ""} onBlur={(e) => e.target.value !== (p.initials ?? "") && upd(p.id, { initials: e.target.value.toUpperCase() || null })} /></TableCell>
+          <TableCell className="w-56"><OptionSelect value={p.org_id} onChange={(v) => upd(p.id, { org_id: v })} options={orgs.map((o) => ({ value: o.id, label: o.code }))} /></TableCell>
+          <TableCell className="w-48"><OptionSelect value={p.role} onChange={async (v) => { try { await setRole({ data: { user_id: p.id, role: v as Role } }); toast.success("Rolle geändert."); refresh(); } catch (e: any) { toast.error(e.message); } }} options={roles} /></TableCell>
+          <TableCell><Switch checked={p.active} onCheckedChange={(c) => { if (c && (!p.initials || !p.org_id)) return void toast.error("Erst Kürzel und Organisation vergeben."); upd(p.id, { active: c }); }} /></TableCell></TableRow>)}</TableBody></Table>
+    </div>
+  );
+}
+
+const LISTS: Record<string, string> = { topic: "Thema", need: "Themen und Bedarfe", intent: "Besuchsabsicht", format: "Durchführungsform", district: "Landkreise", industry: "Branche", org_type: "Organisationstyp", size: "Größe", project_kind: "Projektart", no_company_type: "Ohne Unternehmen: Typ" };
+function Lists() {
+  const qc = useQueryClient(); const [key, setKey] = useState("topic"); const [val, setVal] = useState("");
+  const { data = [] } = useQuery({ queryKey: ["options"], queryFn: async () => (await supabase.from("option_lists").select("*").order("sort")).data ?? [] });
+  const rows = data.filter((o) => o.list_key === key);
+  const r = () => qc.invalidateQueries({ queryKey: ["options"] });
+  return (
+    <div className="max-w-2xl space-y-4">
+      <OptionSelect value={key} onChange={setKey} options={Object.entries(LISTS).map(([value, label]) => ({ value, label }))} />
+      <Table><TableBody>{rows.map((o) => <TableRow key={o.id}><TableCell>{o.value}</TableCell><TableCell className="w-40"><label className="flex items-center gap-2 text-sm"><Switch checked={!!o.active} onCheckedChange={async (c) => { await supabase.from("option_lists").update({ active: c }).eq("id", o.id); r(); }} />{o.active ? "sichtbar" : "ausgeblendet"}</label></TableCell></TableRow>)}</TableBody></Table>
+      <div className="flex gap-2"><Input placeholder="Neuer Wert" value={val} onChange={(e) => setVal(e.target.value)} />
+        <Button onClick={async () => { if (!val) return; const { error } = await supabase.from("option_lists").insert({ list_key: key, value: val, sort: rows.length + 1 }); if (error) toast.error(error.message); else { setVal(""); r(); } }}>Hinzufügen</Button></div>
+      <p className="text-xs text-muted-foreground">Werte werden ausgeblendet statt gelöscht, damit erfasste Daten erhalten bleiben.</p>
+    </div>
+  );
+}
+
+function Content() {
+  const qc = useQueryClient();
+  const ov = useSetting<{ text?: string }>("project_overview").data, pa = useSetting<{ text?: string }>("partners").data;
+  const docs = useSetting<{ items?: { title: string; url: string }[] }>("documents").data;
+  const tpl = useSetting<{ sections?: string[] }>("report_template").data;
+  const [o, setO] = useState(""); const [p, setP] = useState(""); const [d, setD] = useState(""); const [t, setT] = useState("");
+  useEffect(() => { setO(ov?.text ?? ""); }, [ov]); useEffect(() => { setP(pa?.text ?? ""); }, [pa]);
+  useEffect(() => { setD((docs?.items ?? []).map((x) => `${x.title} | ${x.url}`).join("\n")); }, [docs]);
+  useEffect(() => { setT((tpl?.sections ?? []).join("\n")); }, [tpl]);
+  async function save(key: string, value: any) {
+    const { error } = await supabase.from("app_settings").upsert({ key, value, updated_at: new Date().toISOString() });
+    if (error) toast.error(error.message); else { toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["setting", key] }); }
+  }
+  async function uploadLogo(file: File) {
+    if (file.size > 500_000) return void toast.error("Bitte ein Logo unter 500 KB verwenden.");
+    const url = await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.readAsDataURL(file); });
+    save("branding", { logo_url: url });
+  }
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Card><CardHeader><CardTitle>Logo</CardTitle></CardHeader><CardContent className="space-y-3">
+        <Logo className="h-14" /><Input type="file" accept="image/png,image/svg+xml,image/jpeg" onChange={(e) => e.target.files?.[0] && uploadLogo(e.target.files[0])} />
+        <Button variant="outline" onClick={() => save("branding", { logo_url: null })}>Platzhalter wiederherstellen</Button>
+        <p className="text-xs text-muted-foreground">Erscheint in Kopfzeile, Anmeldeseite und Berichten.</p></CardContent></Card>
+      <Card><CardHeader><CardTitle>Projektübersicht (Dashboard)</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={o} onChange={(e) => setO(e.target.value)} /><Button onClick={() => save("project_overview", { text: o })}>Speichern</Button></CardContent></Card>
+      <Card><CardHeader><CardTitle>Projektpartner (Dashboard)</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={p} onChange={(e) => setP(e.target.value)} placeholder="Partner und Zuständigkeiten" /><Button onClick={() => save("partners", { text: p })}>Speichern</Button></CardContent></Card>
+      <Card><CardHeader><CardTitle>Wichtigste Dokumente</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={d} onChange={(e) => setD(e.target.value)} placeholder="Titel | https://sharepoint-link (eine Zeile je Dokument)" />
+        <Button onClick={() => save("documents", { items: d.split("\n").map((l) => l.split("|").map((s) => s.trim())).filter(([a, b]) => a && b).map(([title, url]) => ({ title, url })) })}>Speichern</Button></CardContent></Card>
+      <Card><CardHeader><CardTitle>Berichtsvorlage: Abschnitte</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={t} onChange={(e) => setT(e.target.value)} placeholder="Ein Abschnitt je Zeile" />
+        <Button onClick={() => save("report_template", { sections: t.split("\n").map((s) => s.trim()).filter(Boolean) })}>Speichern</Button></CardContent></Card>
+    </div>
+  );
+}
+
+function Merge() {
+  const { data: companies = [] } = useCompanies(); const qc = useQueryClient();
+  const [src, setSrc] = useState<string>(); const [dst, setDst] = useState<string>();
+  const opts = companies.map((c) => ({ value: c.id, label: `${c.name} (${c.city}, ${c.company_no})` }));
+  async function merge() {
+    if (!src || !dst || src === dst) return void toast.error("Zwei verschiedene Firmen wählen.");
+    if (!confirm("Alle Besuche und Teilnahmen werden auf die Zielfirma übertragen, die Dublette wird archiviert. Fortfahren?")) return;
+    for (const [t, col] of [["visits", "company_id"], ["attendance", "company_id"], ["events", "organizer_company_id"]] as const) {
+      const { error } = await (supabase.from(t) as any).update({ [col]: dst }).eq(col, src); if (error) return void toast.error(error.message);
+    }
+    await supabase.from("companies").update({ archived_at: new Date().toISOString() }).eq("id", src);
+    toast.success("Zusammengeführt."); setSrc(undefined); qc.invalidateQueries();
+  }
+  return <div className="max-w-xl space-y-4"><Field label="Dublette (wird archiviert)"><OptionSelect value={src} onChange={setSrc} options={opts} /></Field>
+    <Field label="Zielfirma (bleibt bestehen)"><OptionSelect value={dst} onChange={setDst} options={opts} /></Field><Button onClick={merge}>Zusammenführen</Button></div>;
+}
+
+function Log() {
+  const { data: profiles = [] } = useProfiles();
+  const { data = [] } = useQuery({ queryKey: ["audit"], queryFn: async () => (await supabase.from("audit_log").select("id,table_name,action,changed_by,changed_at").order("changed_at", { ascending: false }).limit(200)).data ?? [] });
+  const T: Record<string, string> = { visits: "Besuch", events: "Workshop/Veranstaltung", attendance: "Teilnahme", projects: "Projekt", companies: "Firma" };
+  return <Table><TableHeader><TableRow><TableHead>Zeit</TableHead><TableHead>Bereich</TableHead><TableHead>Aktion</TableHead><TableHead>Von</TableHead></TableRow></TableHeader>
+    <TableBody>{data.map((l) => <TableRow key={l.id}><TableCell>{fmtDateTime(l.changed_at)}</TableCell><TableCell>{T[l.table_name ?? ""] ?? l.table_name}</TableCell>
+      <TableCell>{l.action === "INSERT" ? "angelegt" : l.action === "UPDATE" ? "geändert" : "gelöscht"}</TableCell><TableCell>{profiles.find((p) => p.id === l.changed_by)?.initials ?? "–"}</TableCell></TableRow>)}</TableBody></Table>;
+}

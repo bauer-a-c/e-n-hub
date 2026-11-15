@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Trafo-Hub
+- Access control lives in Postgres RLS + security-definer helpers (has_role, can_edit, is_active_user); UI checks are cosmetic only. Why: spec requires DB-level enforcement.
+- Audit columns (created_by/_initials/_org, updated_*) are set by the set_audit trigger, never by the client. Why: initials must come from login.
+- KPI math lives in pure functions in src/lib/kpi.ts with tests. Why: report and dashboard must show identical numbers.
+- Logo is stored as data URL in app_settings 'branding' (public buckets are blocked in this workspace).

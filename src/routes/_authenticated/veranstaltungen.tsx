@@ -59,23 +59,23 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
 
   async function save() {
     const miss = (c: boolean) => c;
-    if (!f.kind || !f.title || !f.date_from || !f.partner_org_id || !f.format || !f.topic) return toast.error("Bitte alle Pflichtfelder ausfüllen.");
-    if (ws && (!f.run_no || !f.feedback_link || f.satisfaction == null || f.satisfaction === "")) return toast.error("Workshop: Durchlauf, Link zur Bewertung und Zufriedenheit sind Pflicht.");
-    if (f.kind === "veranstaltung" && !f.event_mode) return toast.error("Bitte aktiv oder passiv wählen.");
-    if (passive && (!f.organizer_company_id || !f.districts?.length || f.reached_estimate == null || f.reached_estimate === "")) return toast.error("Passiv: Veranstalter, Landkreise und erreichte Personen sind Pflicht.");
-    if (needsTable && rows.length === 0) return toast.error("Bitte die Teilnahme-Tabelle ausfüllen.");
-    if (rows.some((r) => !r.company_id && !r.no_company_type)) return toast.error("Jede Zeile braucht eine Firma oder einen Organisationstyp.");
+    if (!f.kind || !f.title || !f.date_from || !f.partner_org_id || !f.format || !f.topic) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
+    if (ws && (!f.run_no || !f.feedback_link || f.satisfaction == null || f.satisfaction === "")) return void toast.error("Workshop: Durchlauf, Link zur Bewertung und Zufriedenheit sind Pflicht.");
+    if (f.kind === "veranstaltung" && !f.event_mode) return void toast.error("Bitte aktiv oder passiv wählen.");
+    if (passive && (!f.organizer_company_id || !f.districts?.length || f.reached_estimate == null || f.reached_estimate === "")) return void toast.error("Passiv: Veranstalter, Landkreise und erreichte Personen sind Pflicht.");
+    if (needsTable && rows.length === 0) return void toast.error("Bitte die Teilnahme-Tabelle ausfüllen.");
+    if (rows.some((r) => !r.company_id && !r.no_company_type)) return void toast.error("Jede Zeile braucht eine Firma oder einen Organisationstyp.");
     void miss;
     const p = { kind: f.kind, title: f.title, date_from: f.date_from, date_to: f.date_to || null, partner_org_id: f.partner_org_id, format: f.format, topic: f.topic,
       location: f.location || null, run_no: ws ? Number(f.run_no) : null, feedback_link: f.feedback_link || null, satisfaction: f.satisfaction === "" || f.satisfaction == null ? null : Number(f.satisfaction),
       event_mode: ws ? null : f.event_mode, organizer_company_id: f.organizer_company_id || null, districts: f.districts ?? [], reached_estimate: passive ? Number(f.reached_estimate) : null };
     const r = f.id ? await supabase.from("events").update(p).eq("id", f.id).select().single() : await supabase.from("events").insert(p).select().single();
-    if (r.error) return toast.error(r.error.message);
+    if (r.error) return void toast.error(r.error.message);
     const id = r.data.id;
-    if (f.id) { const d = await supabase.from("attendance").delete().eq("event_id", id); if (d.error) return toast.error(d.error.message); }
+    if (f.id) { const d = await supabase.from("attendance").delete().eq("event_id", id); if (d.error) return void toast.error(d.error.message); }
     if (rows.length && !passive) {
       const ins = await supabase.from("attendance").insert(rows.map((x) => ({ event_id: id, company_id: x.company_id, no_company_type: x.company_id ? null : x.no_company_type, registered: +x.registered || 0, attended: +x.attended || 0 })));
-      if (ins.error) return toast.error(ins.error.message);
+      if (ins.error) return void toast.error(ins.error.message);
     }
     toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["events"] }); qc.invalidateQueries({ queryKey: ["workshops"] }); onClose();
   }

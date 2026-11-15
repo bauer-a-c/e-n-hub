@@ -4,7 +4,7 @@ export async function exportExcel(filename: string, sheets: { name: string; rows
   const wb = new ExcelJS.Workbook();
   for (const s of sheets) {
     const ws = wb.addWorksheet(s.name.slice(0, 31));
-    const cols = s.rows.length ? Object.keys(s.rows[0]) : [];
+    const cols = s.rows.length ? Object.keys(s.rows[0]!) : [];
     ws.columns = cols.map((c) => ({ header: c, key: c, width: Math.max(12, c.length + 2) }));
     s.rows.forEach((r) => ws.addRow(r));
     ws.getRow(1).font = { bold: true };

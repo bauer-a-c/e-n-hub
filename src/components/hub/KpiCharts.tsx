@@ -38,11 +38,11 @@ export function Bars({ data, keys, x = "quarter", stacked, horizontal }: { data:
     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
     {horizontal ? <><XAxis type="number" allowDecimals={false} fontSize={11} /><YAxis type="category" dataKey={x} width={140} fontSize={11} /></> : <><XAxis dataKey={x} fontSize={11} /><YAxis allowDecimals={false} fontSize={11} /></>}
     <Tooltip />{keys.length > 1 && <Legend />}
-    {keys.map((k, i) => <Bar key={k} dataKey={k} fill={C[i % C.length]} stackId={stacked ? "a" : undefined} />)}
+    {keys.map((k, i) => <Bar key={k} dataKey={k} fill={C[i % C.length]!} {...(stacked ? { stackId: "a" } : {})} />)}
   </BarChart></ResponsiveContainer>;
 }
 export function Donut({ data }: { data: { name: string; value: number }[] }) {
-  return <ResponsiveContainer><PieChart><Pie data={data} dataKey="value" nameKey="name" innerRadius={45} outerRadius={80}>{data.map((_, i) => <Cell key={i} fill={C[i % C.length]} />)}</Pie><Tooltip /><Legend /></PieChart></ResponsiveContainer>;
+  return <ResponsiveContainer><PieChart><Pie data={data} dataKey="value" nameKey="name" innerRadius={45} outerRadius={80}>{data.map((_, i) => <Cell key={i} fill={C[i % C.length]!} />)}</Pie><Tooltip /><Legend /></PieChart></ResponsiveContainer>;
 }
 export function Lines({ data }: { data: { year: number; value: number }[] }) {
   return <ResponsiveContainer><LineChart data={data}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="year" fontSize={11} /><YAxis fontSize={11} /><Tooltip /><Line dataKey="value" stroke={C[0]} strokeWidth={2} /></LineChart></ResponsiveContainer>;
