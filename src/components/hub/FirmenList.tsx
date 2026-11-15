@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCompanies, useMe, useOptions } from "@/lib/hub";
 import { exportExcel } from "@/lib/export";
 import { PageHeader, Empty } from "@/components/hub/PageHeader";
-import { CompanyDialog } from "@/components/hub/CompanyDialog";
+import { CompanyDialog, findDupes } from "@/components/hub/CompanyDialog";
 import { OptionSelect } from "@/components/hub/Fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,9 @@ export function FirmenList() {
     <div className="w-44"><OptionSelect value={flt[k]} onChange={(v) => setFlt({ ...flt, [k]: v })} options={[{ value: ALL, label: `${label}: alle` }, ...opts.map((o) => ({ value: o, label: o }))]} /></div>);
 
   async function approve(id: string) {
+    const c = companies.find((x) => x.id === id);
+    const d = c ? findDupes(companies, c) : [];
+    if (d.length && !confirm(`Mögliche Dubletten gefunden:\n${d.map((x) => `• ${x.name} (${x.city}, ${x.company_no})`).join("\n")}\n\nGgf. zuerst unter Administration → Firmen zusammenführen. Trotzdem freigeben?`)) return;
     const { error } = await supabase.from("companies").update({ status: "geprüft" }).eq("id", id);
     if (error) toast.error(error.message); else { toast.success("Freigegeben."); qc.invalidateQueries({ queryKey: ["companies"] }); }
   }
@@ -50,7 +53,8 @@ export function FirmenList() {
               <TableCell className="font-mono text-xs">{c.company_no}</TableCell>
               <TableCell><Link to="/firmen/$id" params={{ id: c.id }} className="text-primary hover:underline">{c.name}</Link></TableCell>
               <TableCell>{c.city}</TableCell><TableCell>{c.industry}</TableCell><TableCell>{c.org_type}</TableCell><TableCell>{c.size}</TableCell>
-              <TableCell><Badge variant={c.status === "geprüft" ? "default" : "outline"}>{c.status}</Badge></TableCell>
+              <TableCell><Badge variant={c.status === "geprüft" ? "default" : "outline"}>{c.status}</Badge>
+                {me?.role === "lead_admin" && c.status !== "geprüft" && findDupes(companies, c).length > 0 && <Badge variant="destructive" className="ml-1" title={findDupes(companies, c).map((x) => `${x.name} (${x.company_no})`).join("; ")}>Mögliche Dublette</Badge>}</TableCell>
               <TableCell>{c.created_by_initials}</TableCell>
               <TableCell>{me?.role === "lead_admin" && c.status !== "geprüft" && <Button size="sm" variant="outline" onClick={() => approve(c.id)}>Freigeben</Button>}</TableCell>
             </TableRow>))}

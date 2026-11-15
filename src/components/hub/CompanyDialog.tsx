@@ -9,7 +9,14 @@ import { Switch } from "@/components/ui/switch";
 import { Field, OptionSelect } from "@/components/hub/Fields";
 import { useCompanies, useOptions } from "@/lib/hub";
 
-const norm = (s?: string | null) => (s ?? "").toLowerCase().replace(/https?:\/\/|www\.|gmbh|ag|kg|&|co\.?|[^a-z0-9äöüß]/g, "");
+export const norm = (s?: string | null) => (s ?? "").toLowerCase().replace(/https?:\/\/|www\.|gmbh|ag|kg|&|co\.?|[^a-z0-9äöüß]/g, "");
+
+export function findDupes(all: any[], c: { id?: string; name?: string | null; website?: string | null }) {
+  const n = norm(c.name);
+  return all.filter((o) => o.id !== c.id && (
+    (n.length > 2 && (norm(o.name).includes(n) || n.includes(norm(o.name)))) ||
+    (!!c.website && !!o.website && norm(o.website) === norm(c.website))));
+}
 
 export function CompanyDialog({ open, onOpenChange, company, initialName, onSaved }: { open: boolean; onOpenChange: (o: boolean) => void; company?: any; initialName?: string; onSaved?: (id: string) => void }) {
   const qc = useQueryClient();
