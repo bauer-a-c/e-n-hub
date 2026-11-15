@@ -1,3 +1,4 @@
+import { AttendanceCompanies } from "@/components/hub/AttendanceCompanies";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ActivityDetail } from "@/components/hub/ActivityDetail";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -37,7 +38,7 @@ function Page() {
             const att = (e.attendance ?? []).reduce((s: number, a: any) => s + a.attended, 0);
             return <TableRow key={e.id}><TableCell>{fmtDate(e.date_from)}</TableCell>
               <TableCell><Badge variant="outline">{e.kind === "workshop" ? `Workshop${e.run_no ? ` · DL ${e.run_no}` : ""}` : `Veranstaltung · ${e.event_mode}`}</Badge></TableCell>
-              <TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setView(e)}>{e.title}</button></TableCell><TableCell>{e.organizer_company_id ? <Link to="/firmen/$id" params={{ id: e.organizer_company_id }} className="text-primary hover:underline">{companies.find((c) => c.id === e.organizer_company_id)?.name}</Link> : "–"}</TableCell><TableCell>{orgs.find((o) => o.id === e.partner_org_id)?.code}</TableCell>
+              <TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setView(e)}>{e.title}</button></TableCell><TableCell><AttendanceCompanies attendance={e.attendance ?? []} companies={companies} fallbackId={e.organizer_company_id} /></TableCell><TableCell>{orgs.find((o) => o.id === e.partner_org_id)?.code}</TableCell>
               <TableCell className="text-right">{e.event_mode === "passiv" ? `~${e.reached_estimate ?? 0}` : att}</TableCell><TableCell>{e.created_by_initials}</TableCell>
               <TableCell className="whitespace-nowrap text-right">{canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => setEdit(e)}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => archive(e.id)}>Archivieren</Button>}</TableCell></TableRow>;
           })}</TableBody></Table>)}
