@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ActivityDetail } from "@/components/hub/ActivityDetail";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -25,21 +26,22 @@ type Att = { company_id: string | null; no_company_type: string | null; register
 function Page() {
   const { data: me } = useMe(); const orgs = useOrgs(); const qc = useQueryClient();
   const { data: events = [] } = useQuery({ queryKey: ["events"], queryFn: async () => (await supabase.from("events").select("*, attendance(*)").is("archived_at", null).order("date_from", { ascending: false })).data ?? [] });
-  const [edit, setEdit] = useState<any | null>(null);
+  const [edit, setEdit] = useState<any | null>(null); const [view, setView] = useState<any | null>(null); const { data: companies = [] } = useCompanies();
   async function archive(id: string) { const { error } = await supabase.from("events").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["events"] }); }
   return (
     <>
       <PageHeader title="Workshops & Veranstaltungen" subtitle="Erfasst wird nach der Aktivität. Es werden keine Personen erfasst, nur Zahlen je Unternehmen." actions={<Button onClick={() => setEdit({})}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button>} />
       {events.length === 0 ? <Empty>Noch nichts erfasst.</Empty> : (
-        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Titel</TableHead><TableHead>Partner</TableHead><TableHead className="text-right">Teilnehmende</TableHead><TableHead>Kürzel</TableHead><TableHead /></TableRow></TableHeader>
+        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Titel</TableHead><TableHead>Firma</TableHead><TableHead>Partner</TableHead><TableHead className="text-right">Teilnehmende</TableHead><TableHead>Kürzel</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{events.map((e: any) => {
             const att = (e.attendance ?? []).reduce((s: number, a: any) => s + a.attended, 0);
             return <TableRow key={e.id}><TableCell>{fmtDate(e.date_from)}</TableCell>
               <TableCell><Badge variant="outline">{e.kind === "workshop" ? `Workshop${e.run_no ? ` · DL ${e.run_no}` : ""}` : `Veranstaltung · ${e.event_mode}`}</Badge></TableCell>
-              <TableCell>{e.title}</TableCell><TableCell>{orgs.find((o) => o.id === e.partner_org_id)?.code}</TableCell>
+              <TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setView(e)}>{e.title}</button></TableCell><TableCell>{e.organizer_company_id ? <Link to="/firmen/$id" params={{ id: e.organizer_company_id }} className="text-primary hover:underline">{companies.find((c) => c.id === e.organizer_company_id)?.name}</Link> : "–"}</TableCell><TableCell>{orgs.find((o) => o.id === e.partner_org_id)?.code}</TableCell>
               <TableCell className="text-right">{e.event_mode === "passiv" ? `~${e.reached_estimate ?? 0}` : att}</TableCell><TableCell>{e.created_by_initials}</TableCell>
               <TableCell className="whitespace-nowrap text-right">{canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => setEdit(e)}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => archive(e.id)}>Archivieren</Button>}</TableCell></TableRow>;
           })}</TableBody></Table>)}
+      <ActivityDetail title={view?.title} raw={view} onClose={() => setView(null)} />
       <EventDialog ev={edit} onClose={() => setEdit(null)} />
     </>
   );

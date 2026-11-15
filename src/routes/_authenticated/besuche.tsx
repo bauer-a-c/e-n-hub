@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ActivityDetail } from "@/components/hub/ActivityDetail";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/besuche")({
 function Page() {
   const { data: me } = useMe(); const orgs = useOrgs(); const { data: companies = [] } = useCompanies();
   const { data: visits = [] } = useQuery({ queryKey: ["visits"], queryFn: async () => (await supabase.from("visits").select("*").is("archived_at", null).order("visit_date", { ascending: false })).data ?? [] });
-  const [edit, setEdit] = useState<any | null>(null); const qc = useQueryClient();
+  const [edit, setEdit] = useState<any | null>(null); const [view, setView] = useState<any | null>(null); const qc = useQueryClient();
   const cname = (id: string) => companies.find((c) => c.id === id)?.name ?? "–";
   const repeat = (v: any) => visits.some((o) => o.company_id === v.company_id && o.id !== v.id && (o.visit_date < v.visit_date || (o.visit_date === v.visit_date && o.created_at! < v.created_at!)));
   async function archive(id: string) { const { error } = await supabase.from("visits").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["visits"] }); }
@@ -30,15 +31,16 @@ function Page() {
     <>
       <PageHeader title="Unternehmensbesuche" subtitle="Erfasst wird nach dem Besuch." actions={<Button onClick={() => setEdit({})}><Plus className="mr-2 h-4 w-4" />Neuer Besuch</Button>} />
       {visits.length === 0 ? <Empty>Noch keine Besuche erfasst.</Empty> : (
-        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Firma</TableHead><TableHead>Partner</TableHead><TableHead>Absicht</TableHead><TableHead>Themen</TableHead><TableHead>Wdh.</TableHead><TableHead>Kürzel</TableHead><TableHead /></TableRow></TableHeader>
+        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Besuch</TableHead><TableHead>Firma</TableHead><TableHead>Partner</TableHead><TableHead>Absicht</TableHead><TableHead>Themen</TableHead><TableHead>Wdh.</TableHead><TableHead>Kürzel</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{visits.map((v) => (
-            <TableRow key={v.id}><TableCell>{fmtDate(v.visit_date)}</TableCell><TableCell>{cname(v.company_id)}</TableCell>
+            <TableRow key={v.id}><TableCell>{fmtDate(v.visit_date)}</TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setView(v)}>Besuch: {cname(v.company_id)}</button></TableCell><TableCell><Link to="/firmen/$id" params={{ id: v.company_id }} className="text-primary hover:underline">{cname(v.company_id)}</Link></TableCell>
               <TableCell>{orgs.find((o) => o.id === v.partner_org_id)?.code}</TableCell><TableCell>{v.intent}</TableCell>
               <TableCell className="max-w-xs text-xs">{v.topics.join(", ")}</TableCell><TableCell>{repeat(v) && <Badge variant="outline">ja</Badge>}</TableCell>
               <TableCell>{v.created_by_initials}</TableCell>
               <TableCell className="space-x-1 whitespace-nowrap text-right">{canEdit(me, v) && <Button size="sm" variant="ghost" onClick={() => setEdit(v)}>Bearbeiten</Button>}
                 {isAdmin(me?.role) && canEdit(me, v) && <Button size="sm" variant="ghost" onClick={() => archive(v.id)}>Archivieren</Button>}</TableCell></TableRow>))}
           </TableBody></Table>)}
+      <ActivityDetail title={view ? `Besuch: ${cname(view.company_id)}` : ""} raw={view} onClose={() => setView(null)} />
       <VisitDialog visit={edit} onClose={() => setEdit(null)} />
     </>
   );

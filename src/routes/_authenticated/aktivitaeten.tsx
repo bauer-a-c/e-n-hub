@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ActivityDetail } from "@/components/hub/ActivityDetail";
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { fmtDate, useOrgs } from "@/lib/hub";
@@ -44,14 +44,8 @@ function Page() {
       {rows.length === 0 ? <Empty>Keine Aktivitäten im gewählten Zeitraum.</Empty> : (
         <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Aktivität</TableHead><TableHead>Firma</TableHead><TableHead>Details</TableHead><TableHead>Partner</TableHead><TableHead>Kürzel</TableHead></TableRow></TableHeader>
           <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.date)}</TableCell><TableCell><Badge variant="outline">{r.art}</Badge></TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setOpen(r)}>{r.art === "Unternehmensbesuch" ? `Besuch: ${r.titel}` : r.titel}</button></TableCell><TableCell>{r.companyId ? <Link to="/firmen/$id" params={{ id: r.companyId }} className="text-primary hover:underline">{data?.companies.find((c) => c.id === r.companyId)?.name}</Link> : "–"}</TableCell><TableCell className="max-w-sm text-xs text-muted-foreground">{r.detail}</TableCell><TableCell>{code(r.org)}</TableCell><TableCell>{r.kuerzel}</TableCell></TableRow>)}</TableBody></Table>)}
-      <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto"><DialogHeader><DialogTitle>{open?.art}: {open?.titel}</DialogTitle></DialogHeader>
-          {open && <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">{Object.entries(open.raw).filter(([k, v]) => !/(^id$|_id$|^archived|^updated|attendance|_org$)/.test(k) && v !== null && v !== "" && !(Array.isArray(v) && !v.length)).map(([k, v]) => (
-            <><dt key={k + "k"} className="text-muted-foreground">{LABELS[k] ?? k}</dt><dd key={k + "v"}>{Array.isArray(v) ? v.join(", ") : /date|_at$/.test(k) ? fmtDate(String(v)) : String(v)}</dd></>))}
-            <dt className="text-muted-foreground">Partner</dt><dd>{code(open.org)}</dd></dl>}
-        </DialogContent></Dialog>
+      <ActivityDetail title={open ? `${open.art}: ${open.titel}` : ""} raw={open?.raw ?? null} onClose={() => setOpen(null)} />
     </>
   );
 }
 
-const LABELS: Record<string, string> = { kind: "Art", title: "Titel", date_from: "Datum von", date_to: "Datum bis", visit_date: "Datum", report_date: "Meldung", format: "Durchführungsform", topic: "Thema", topics: "Themen", location: "Ort", run_no: "Durchlauf", feedback_link: "Link zur Umfrage", satisfaction: "Zufriedenheit", event_mode: "Veranstaltungsart", districts: "Landkreise", reached_estimate: "Erreichte Personen", intent: "Absicht", notes: "Notizen", description: "Beschreibung", funding: "Fördermittel (€)", company_text: "Unternehmen", created_by_initials: "Kürzel", created_at: "Eingetragen am" };
