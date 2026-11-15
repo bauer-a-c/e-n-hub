@@ -37,8 +37,8 @@ function Page() {
         <Field label="Berichtsart"><OptionSelect value={type} onChange={setType} options={TYPES} /></Field>
         <Field label="Berichtszeitraum"><OptionSelect value={period} onChange={setPeriod} options={["Kalenderjahr", "Förderjahr", "Eigener Zeitraum"]} /></Field>
         {period === "Kalenderjahr" ? <Field label="Jahr"><Input type="number" value={y} onChange={(e) => setY(e.target.value)} /></Field> : <>
-          <Field label="Von"><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
-          <Field label="Bis"><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></Field></>}
+          <Field label="Von"><Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} /></Field>
+          <Field label="Bis"><Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} /></Field></>}
       </div>
       <article className="space-y-8">
         <header className="flex items-center justify-between border-b pb-4"><div><h2 className="text-3xl">{type}</h2><p className="text-muted-foreground">{label}</p></div><Logo className="h-12" /></header>

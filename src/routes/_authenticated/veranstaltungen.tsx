@@ -60,6 +60,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
   async function save() {
     const miss = (c: boolean) => c;
     if (!f.kind || !f.title || !f.date_from || !f.partner_org_id || !f.format || !f.topic) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
+    if (f.date_to && f.date_to < f.date_from) return void toast.error("Das Enddatum darf nicht vor dem Startdatum liegen.");
     if (ws && (!f.run_no || !f.feedback_link || f.satisfaction == null || f.satisfaction === "")) return void toast.error("Workshop: Durchlauf, Link zur Bewertung und Zufriedenheit sind Pflicht.");
     if (f.kind === "veranstaltung" && !f.event_mode) return void toast.error("Bitte aktiv oder passiv wählen.");
     if (passive && (!f.organizer_company_id || !f.districts?.length || f.reached_estimate == null || f.reached_estimate === "")) return void toast.error("Passiv: Veranstalter, Landkreise und erreichte Personen sind Pflicht.");
@@ -67,7 +68,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
     if (rows.some((r) => !r.company_id && !r.no_company_type)) return void toast.error("Jede Zeile braucht eine Firma oder einen Organisationstyp.");
     void miss;
     const p = { kind: f.kind, title: f.title, date_from: f.date_from, date_to: f.date_to || null, partner_org_id: f.partner_org_id, format: f.format, topic: f.topic,
-      location: f.location || null, run_no: ws ? Number(f.run_no) : null, feedback_link: f.feedback_link || null, satisfaction: f.satisfaction === "" || f.satisfaction == null ? null : Number(f.satisfaction),
+      location: f.location || null, run_no: ws ? Number(f.run_no) : null, feedback_link: passive ? null : f.feedback_link || null, satisfaction: passive || f.satisfaction === "" || f.satisfaction == null ? null : Number(f.satisfaction),
       event_mode: ws ? null : f.event_mode, organizer_company_id: f.organizer_company_id || null, districts: f.districts ?? [], reached_estimate: passive ? Number(f.reached_estimate) : null };
     const r = f.id ? await supabase.from("events").update(p).eq("id", f.id).select().single() : await supabase.from("events").insert(p).select().single();
     if (r.error) return void toast.error(r.error.message);
@@ -97,15 +98,17 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
           {f.kind === "veranstaltung" && <Field label="Art der Veranstaltung" required hint="Aktiv = wir veranstalten. Passiv = wir sind mit Stand o. Ä. dabei."><OptionSelect value={f.event_mode} onChange={set("event_mode")} options={["aktiv", "passiv"]} /></Field>}
           {f.kind && <>
             <div className="col-span-2"><Field label="Titel" required hint="Optional mit Zusatz wie Auftakt oder Abschluss."><Input value={f.title ?? ""} onChange={(e) => set("title")(e.target.value)} /></Field></div>
-            <Field label="Datum von" required><Input type="date" value={f.date_from ?? ""} onChange={(e) => set("date_from")(e.target.value)} /></Field>
-            <Field label="Datum bis"><Input type="date" value={f.date_to ?? ""} onChange={(e) => set("date_to")(e.target.value)} /></Field>
+            <Field label="Datum von" required><Input type="date" value={f.date_from ?? ""} max={f.date_to || undefined} onChange={(e) => { const v = e.target.value; setF((p: any) => ({ ...p, date_from: v, date_to: p.date_to && v && p.date_to < v ? "" : p.date_to })); }} /></Field>
+            <Field label="Datum bis"><Input type="date" value={f.date_to ?? ""} min={f.date_from || undefined} onChange={(e) => set("date_to")(e.target.value)} /></Field>
             <Field label="Verantwortlicher Partner" required><OptionSelect value={f.partner_org_id} onChange={set("partner_org_id")} options={orgs.map((o) => ({ value: o.id, label: o.name }))} /></Field>
             <Field label="Durchführungsform" required><OptionSelect value={f.format} onChange={set("format")} options={formats} /></Field>
             <Field label="Thema" required><OptionSelect value={f.topic} onChange={set("topic")} options={topics} /></Field>
             <Field label="Ort"><Input value={f.location ?? ""} onChange={(e) => set("location")(e.target.value)} /></Field>
             {ws && <Field label="Durchlauf" required><Input type="number" min={1} value={f.run_no ?? ""} onChange={(e) => set("run_no")(e.target.value)} /></Field>}
+            {!passive && <>
             <Field label="Bewertung: Link zur Forms-Umfrage" required={ws}><Input value={f.feedback_link ?? ""} onChange={(e) => set("feedback_link")(e.target.value)} /></Field>
             <Field label="Zufriedenheit (Mittelwert)" required={ws}><Input type="number" step="0.1" value={f.satisfaction ?? ""} onChange={(e) => set("satisfaction")(e.target.value)} /></Field>
+            </>}
             {f.kind === "veranstaltung" && <>
               <Field label="Veranstalter / Kooperationspartner" required={passive}><CompanySearch value={f.organizer_company_id} onChange={set("organizer_company_id")} /></Field>
               {passive && <Field label="Erreichte Personen (Schätzung)" required><Input type="number" min={0} value={f.reached_estimate ?? ""} onChange={(e) => set("reached_estimate")(e.target.value)} /></Field>}
