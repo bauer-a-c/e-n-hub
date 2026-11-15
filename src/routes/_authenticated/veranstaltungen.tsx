@@ -63,6 +63,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
     const miss = (c: boolean) => c;
     if (!f.kind || !f.title || !f.date_from || !f.partner_org_id || !f.format || !f.topic) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
     if (f.date_to && f.date_to < f.date_from) return void toast.error("Das Enddatum darf nicht vor dem Startdatum liegen.");
+    if (!passive && f.feedback_link?.trim() && !isUrl(f.feedback_link.trim())) return void toast.error("Bitte einen gültigen Link zur Forms-Umfrage angeben (beginnend mit https://).");
     if (ws && (!f.run_no || !f.feedback_link || f.satisfaction == null || f.satisfaction === "")) return void toast.error("Workshop: Durchlauf, Link zur Bewertung und Zufriedenheit sind Pflicht.");
     if (f.kind === "veranstaltung" && !f.event_mode) return void toast.error("Bitte aktiv oder passiv wählen.");
     if (passive && (!f.organizer_company_id || !f.districts?.length || f.reached_estimate == null || f.reached_estimate === "")) return void toast.error("Passiv: Veranstalter, Landkreise und erreichte Personen sind Pflicht.");
@@ -70,7 +71,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
     if (rows.some((r) => !r.company_id && !r.no_company_type)) return void toast.error("Jede Zeile braucht eine Firma oder einen Organisationstyp.");
     void miss;
     const p = { kind: f.kind, title: f.title, date_from: f.date_from, date_to: f.date_to || null, partner_org_id: f.partner_org_id, format: f.format, topic: f.topic,
-      location: f.location || null, run_no: ws ? Number(f.run_no) : null, feedback_link: passive ? null : f.feedback_link || null, satisfaction: passive || f.satisfaction === "" || f.satisfaction == null ? null : Number(f.satisfaction),
+      location: f.location || null, run_no: ws ? Number(f.run_no) : null, feedback_link: passive ? null : f.feedback_link?.trim() || null, satisfaction: passive || f.satisfaction === "" || f.satisfaction == null ? null : Number(f.satisfaction),
       event_mode: ws ? null : f.event_mode, organizer_company_id: f.organizer_company_id || null, districts: f.districts ?? [], reached_estimate: passive ? Number(f.reached_estimate) : null };
     const r = f.id ? await supabase.from("events").update(p).eq("id", f.id).select().single() : await supabase.from("events").insert(p).select().single();
     if (r.error) return void toast.error(r.error.message);
@@ -108,7 +109,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
             <Field label="Ort"><Input value={f.location ?? ""} onChange={(e) => set("location")(e.target.value)} /></Field>
             {ws && <Field label="Durchlauf" required><Input type="number" min={1} value={f.run_no ?? ""} onChange={(e) => set("run_no")(e.target.value)} /></Field>}
             {!passive && <>
-            <Field label="Bewertung: Link zur Forms-Umfrage" required={ws}><Input value={f.feedback_link ?? ""} onChange={(e) => set("feedback_link")(e.target.value)} /></Field>
+            <Field label="Bewertung: Link zur Forms-Umfrage" required={ws}><Input type="url" placeholder="https://forms.office.com/…" value={f.feedback_link ?? ""} onChange={(e) => set("feedback_link")(e.target.value)} /></Field>
             <Field label="Zufriedenheit (Mittelwert)" required={ws}><Input type="number" step="0.1" value={f.satisfaction ?? ""} onChange={(e) => set("satisfaction")(e.target.value)} /></Field>
             </>}
             {f.kind === "veranstaltung" && <>
@@ -144,4 +145,8 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
       </DialogContent>
     </Dialog>
   );
+}
+
+export function isUrl(v: string) {
+  try { const u = new URL(v); return (u.protocol === "https:" || u.protocol === "http:") && /\.[a-z]{2,}$/i.test(u.hostname); } catch { return false; }
 }
