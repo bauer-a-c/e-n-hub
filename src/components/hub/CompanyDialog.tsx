@@ -1,0 +1,67 @@
+import { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Field, OptionSelect } from "@/components/hub/Fields";
+import { useCompanies, useOptions } from "@/lib/hub";
+
+const norm = (s?: string | null) => (s ?? "").toLowerCase().replace(/https?:\/\/|www\.|gmbh|ag|kg|&|co\.?|[^a-z0-9äöüß]/g, "");
+
+export function CompanyDialog({ open, onOpenChange, company, initialName, onSaved }: { open: boolean; onOpenChange: (o: boolean) => void; company?: any; initialName?: string; onSaved?: (id: string) => void }) {
+  const qc = useQueryClient();
+  const { data: all = [] } = useCompanies();
+  const industries = useOptions("industry"), types = useOptions("org_type"), sizes = useOptions("size");
+  const empty = { name: "", city: "", website: "", industry: "", org_type: "", size: "", coop_agreement: false, coop_date: "", coop_link: "" };
+  const [f, setF] = useState<any>(empty);
+  useEffect(() => { if (open) setF(company ? { ...empty, ...company } : { ...empty, name: initialName ?? "" }); }, [open]);
+  const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
+
+  const dupes = useMemo(() => {
+    if (!f.name && !f.website) return [];
+    return all.filter((c) => c.id !== company?.id && (
+      (f.name.length > 2 && (norm(c.name).includes(norm(f.name)) || norm(f.name).includes(norm(c.name))) && (!f.city || norm(c.city) === norm(f.city) || true)) ||
+      (f.website && c.website && norm(c.website) === norm(f.website)))).slice(0, 5);
+  }, [f.name, f.website, f.city, all]);
+
+  async function save() {
+    for (const k of ["name", "city", "industry", "org_type", "size"]) if (!f[k]) return toast.error("Bitte alle Pflichtfelder ausfüllen.");
+    const payload = { name: f.name, city: f.city, website: f.website || null, industry: f.industry, org_type: f.org_type, size: f.size,
+      coop_agreement: !!f.coop_agreement, coop_date: f.coop_date || null, coop_link: f.coop_link || null };
+    const res = company ? await supabase.from("companies").update(payload).eq("id", company.id).select().single()
+                        : await supabase.from("companies").insert(payload).select().single();
+    if (res.error) return toast.error(res.error.message);
+    toast.success("Firma gespeichert."); qc.invalidateQueries({ queryKey: ["companies"] }); qc.invalidateQueries({ queryKey: ["company"] });
+    onSaved?.(res.data.id); onOpenChange(false);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-xl">
+        <DialogHeader><DialogTitle>{company ? `Firma bearbeiten (${company.company_no})` : "Neue Firma"}</DialogTitle></DialogHeader>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="col-span-2"><Field label="Name" required><Input value={f.name} onChange={(e) => set("name")(e.target.value)} /></Field></div>
+          <Field label="Ort" required><Input value={f.city} onChange={(e) => set("city")(e.target.value)} /></Field>
+          <Field label="Website"><Input value={f.website ?? ""} onChange={(e) => set("website")(e.target.value)} /></Field>
+          <Field label="Branche" required><OptionSelect value={f.industry} onChange={set("industry")} options={industries} /></Field>
+          <Field label="Organisationstyp" required><OptionSelect value={f.org_type} onChange={set("org_type")} options={types} /></Field>
+          <Field label="Größe" required><OptionSelect value={f.size} onChange={set("size")} options={sizes} /></Field>
+          <Field label="Kooperationsvereinbarung"><div className="flex h-9 items-center"><Switch checked={!!f.coop_agreement} onCheckedChange={set("coop_agreement")} /></div></Field>
+          {f.coop_agreement && <>
+            <Field label="Datum der Vereinbarung"><Input type="date" value={f.coop_date ?? ""} onChange={(e) => set("coop_date")(e.target.value)} /></Field>
+            <Field label="Link (SharePoint)"><Input value={f.coop_link ?? ""} onChange={(e) => set("coop_link")(e.target.value)} /></Field>
+          </>}
+        </div>
+        {dupes.length > 0 && (
+          <div className="rounded-sm border border-primary/40 bg-accent p-3 text-sm text-accent-foreground">
+            <strong>Mögliche Dublette:</strong> {dupes.map((d) => `${d.name} (${d.city}, ${d.company_no})`).join("; ")}
+          </div>
+        )}
+        <DialogFooter><Button variant="outline" onClick={() => onOpenChange(false)}>Abbrechen</Button><Button onClick={save}>Speichern</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

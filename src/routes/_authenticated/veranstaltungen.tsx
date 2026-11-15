@@ -1,0 +1,142 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Download, Plus, Trash2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { canEdit, fmtDate, isAdmin, useCompanies, useMe, useOptions, useOrgs } from "@/lib/hub";
+import { noShows } from "@/lib/kpi";
+import { exportExcel } from "@/lib/export";
+import { PageHeader, Empty } from "@/components/hub/PageHeader";
+import { CompanySearch, Field, MultiSelect, OptionSelect } from "@/components/hub/Fields";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+export const Route = createFileRoute("/_authenticated/veranstaltungen")({
+  head: () => ({ meta: [{ title: "Workshops & Veranstaltungen – Trafo-Hub" }, { name: "description", content: "Workshops und Veranstaltungen mit Teilnahme-Tabelle erfassen." }, { property: "og:title", content: "Workshops & Veranstaltungen – Trafo-Hub" }, { property: "og:description", content: "Workshops und Veranstaltungen erfassen." }] }),
+  component: Page,
+});
+
+type Att = { company_id: string | null; no_company_type: string | null; registered: number; attended: number };
+
+function Page() {
+  const { data: me } = useMe(); const orgs = useOrgs(); const qc = useQueryClient();
+  const { data: events = [] } = useQuery({ queryKey: ["events"], queryFn: async () => (await supabase.from("events").select("*, attendance(*)").is("archived_at", null).order("date_from", { ascending: false })).data ?? [] });
+  const [edit, setEdit] = useState<any | null>(null);
+  async function archive(id: string) { const { error } = await supabase.from("events").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["events"] }); }
+  return (
+    <>
+      <PageHeader title="Workshops & Veranstaltungen" subtitle="Erfasst wird nach der Aktivität. Es werden keine Personen erfasst, nur Zahlen je Unternehmen." actions={<Button onClick={() => setEdit({})}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button>} />
+      {events.length === 0 ? <Empty>Noch nichts erfasst.</Empty> : (
+        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Titel</TableHead><TableHead>Partner</TableHead><TableHead className="text-right">Teilnehmende</TableHead><TableHead>Kürzel</TableHead><TableHead /></TableRow></TableHeader>
+          <TableBody>{events.map((e: any) => {
+            const att = (e.attendance ?? []).reduce((s: number, a: any) => s + a.attended, 0);
+            return <TableRow key={e.id}><TableCell>{fmtDate(e.date_from)}</TableCell>
+              <TableCell><Badge variant="outline">{e.kind === "workshop" ? `Workshop${e.run_no ? ` · DL ${e.run_no}` : ""}` : `Veranstaltung · ${e.event_mode}`}</Badge></TableCell>
+              <TableCell>{e.title}</TableCell><TableCell>{orgs.find((o) => o.id === e.partner_org_id)?.code}</TableCell>
+              <TableCell className="text-right">{e.event_mode === "passiv" ? `~${e.reached_estimate ?? 0}` : att}</TableCell><TableCell>{e.created_by_initials}</TableCell>
+              <TableCell className="whitespace-nowrap text-right">{canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => setEdit(e)}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => archive(e.id)}>Archivieren</Button>}</TableCell></TableRow>;
+          })}</TableBody></Table>)}
+      <EventDialog ev={edit} onClose={() => setEdit(null)} />
+    </>
+  );
+}
+
+function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
+  const qc = useQueryClient(); const orgs = useOrgs(); const { data: companies = [] } = useCompanies();
+  const formats = useOptions("format"), topics = useOptions("topic"), districts = useOptions("district"), noTypes = useOptions("no_company_type");
+  const [f, setF] = useState<any>({}); const [rows, setRows] = useState<Att[]>([]);
+  useEffect(() => { if (ev) { setF({ districts: [], ...ev }); setRows((ev.attendance ?? []).map((a: any) => ({ company_id: a.company_id, no_company_type: a.no_company_type, registered: a.registered, attended: a.attended }))); } }, [ev]);
+  const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
+  const ws = f.kind === "workshop", passive = f.kind === "veranstaltung" && f.event_mode === "passiv";
+  const needsTable = ws || (f.kind === "veranstaltung" && f.event_mode === "aktiv");
+  const sum = rows.reduce((s, r) => ({ reg: s.reg + (+r.registered || 0), att: s.att + (+r.attended || 0) }), { reg: 0, att: 0 });
+  const withCo = rows.filter((r) => r.company_id);
+  const kmu = withCo.filter((r) => companies.find((c) => c.id === r.company_id)?.size === "KMU").length;
+
+  async function save() {
+    const miss = (c: boolean) => c;
+    if (!f.kind || !f.title || !f.date_from || !f.partner_org_id || !f.format || !f.topic) return toast.error("Bitte alle Pflichtfelder ausfüllen.");
+    if (ws && (!f.run_no || !f.feedback_link || f.satisfaction == null || f.satisfaction === "")) return toast.error("Workshop: Durchlauf, Link zur Bewertung und Zufriedenheit sind Pflicht.");
+    if (f.kind === "veranstaltung" && !f.event_mode) return toast.error("Bitte aktiv oder passiv wählen.");
+    if (passive && (!f.organizer_company_id || !f.districts?.length || f.reached_estimate == null || f.reached_estimate === "")) return toast.error("Passiv: Veranstalter, Landkreise und erreichte Personen sind Pflicht.");
+    if (needsTable && rows.length === 0) return toast.error("Bitte die Teilnahme-Tabelle ausfüllen.");
+    if (rows.some((r) => !r.company_id && !r.no_company_type)) return toast.error("Jede Zeile braucht eine Firma oder einen Organisationstyp.");
+    void miss;
+    const p = { kind: f.kind, title: f.title, date_from: f.date_from, date_to: f.date_to || null, partner_org_id: f.partner_org_id, format: f.format, topic: f.topic,
+      location: f.location || null, run_no: ws ? Number(f.run_no) : null, feedback_link: f.feedback_link || null, satisfaction: f.satisfaction === "" || f.satisfaction == null ? null : Number(f.satisfaction),
+      event_mode: ws ? null : f.event_mode, organizer_company_id: f.organizer_company_id || null, districts: f.districts ?? [], reached_estimate: passive ? Number(f.reached_estimate) : null };
+    const r = f.id ? await supabase.from("events").update(p).eq("id", f.id).select().single() : await supabase.from("events").insert(p).select().single();
+    if (r.error) return toast.error(r.error.message);
+    const id = r.data.id;
+    if (f.id) { const d = await supabase.from("attendance").delete().eq("event_id", id); if (d.error) return toast.error(d.error.message); }
+    if (rows.length && !passive) {
+      const ins = await supabase.from("attendance").insert(rows.map((x) => ({ event_id: id, company_id: x.company_id, no_company_type: x.company_id ? null : x.no_company_type, registered: +x.registered || 0, attended: +x.attended || 0 })));
+      if (ins.error) return toast.error(ins.error.message);
+    }
+    toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["events"] }); qc.invalidateQueries({ queryKey: ["workshops"] }); onClose();
+  }
+
+  function exportTable() {
+    exportExcel(`Teilnahme_${f.title ?? "Aktivitaet"}.xlsx`, [{ name: "Teilnahme", rows: rows.map((r) => {
+      const c = companies.find((x) => x.id === r.company_id);
+      return { Unternehmen: c?.name ?? `Ohne Unternehmen (${r.no_company_type})`, "Firmen-ID": c?.company_no ?? "", Angemeldet: +r.registered, Erschienen: +r.attended, "No-Shows": noShows(+r.registered, +r.attended) };
+    }) }]);
+  }
+  const upd = (i: number, k: keyof Att, v: any) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+
+  return (
+    <Dialog open={!!ev} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[92vh] max-w-4xl overflow-y-auto">
+        <DialogHeader><DialogTitle>{f.id ? "Eintrag bearbeiten" : "Neuer Workshop / neue Veranstaltung"}</DialogTitle></DialogHeader>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Art des Eintrags" required><OptionSelect value={f.kind} onChange={set("kind")} options={[{ value: "workshop", label: "Workshop" }, { value: "veranstaltung", label: "Veranstaltung" }]} /></Field>
+          {f.kind === "veranstaltung" && <Field label="Art der Veranstaltung" required hint="Aktiv = wir veranstalten. Passiv = wir sind mit Stand o. Ä. dabei."><OptionSelect value={f.event_mode} onChange={set("event_mode")} options={["aktiv", "passiv"]} /></Field>}
+          {f.kind && <>
+            <div className="col-span-2"><Field label="Titel" required hint="Optional mit Zusatz wie Auftakt oder Abschluss."><Input value={f.title ?? ""} onChange={(e) => set("title")(e.target.value)} /></Field></div>
+            <Field label="Datum von" required><Input type="date" value={f.date_from ?? ""} onChange={(e) => set("date_from")(e.target.value)} /></Field>
+            <Field label="Datum bis"><Input type="date" value={f.date_to ?? ""} onChange={(e) => set("date_to")(e.target.value)} /></Field>
+            <Field label="Verantwortlicher Partner" required><OptionSelect value={f.partner_org_id} onChange={set("partner_org_id")} options={orgs.map((o) => ({ value: o.id, label: o.name }))} /></Field>
+            <Field label="Durchführungsform" required><OptionSelect value={f.format} onChange={set("format")} options={formats} /></Field>
+            <Field label="Thema" required><OptionSelect value={f.topic} onChange={set("topic")} options={topics} /></Field>
+            <Field label="Ort"><Input value={f.location ?? ""} onChange={(e) => set("location")(e.target.value)} /></Field>
+            {ws && <Field label="Durchlauf" required><Input type="number" min={1} value={f.run_no ?? ""} onChange={(e) => set("run_no")(e.target.value)} /></Field>}
+            <Field label="Bewertung: Link zur Forms-Umfrage" required={ws}><Input value={f.feedback_link ?? ""} onChange={(e) => set("feedback_link")(e.target.value)} /></Field>
+            <Field label="Zufriedenheit (Mittelwert)" required={ws}><Input type="number" step="0.1" value={f.satisfaction ?? ""} onChange={(e) => set("satisfaction")(e.target.value)} /></Field>
+            {f.kind === "veranstaltung" && <>
+              <Field label="Veranstalter / Kooperationspartner" required={passive}><CompanySearch value={f.organizer_company_id} onChange={set("organizer_company_id")} /></Field>
+              {passive && <Field label="Erreichte Personen (Schätzung)" required><Input type="number" min={0} value={f.reached_estimate ?? ""} onChange={(e) => set("reached_estimate")(e.target.value)} /></Field>}
+              <div className="col-span-2"><Field label="Landkreise" required={passive}><MultiSelect value={f.districts ?? []} onChange={set("districts")} options={districts} /></Field></div>
+            </>}
+          </>}
+        </div>
+        {f.kind && !passive && (
+          <div className="mt-4 space-y-3">
+            <div className="flex items-center justify-between"><h3 className="text-lg">Teilnahme-Tabelle{needsTable && <span className="text-primary"> *</span>}</h3>
+              <div className="flex gap-2"><Button size="sm" variant="outline" onClick={exportTable} disabled={!rows.length}><Download className="mr-1 h-4 w-4" />Excel</Button>
+                <Button size="sm" variant="outline" onClick={() => setRows([...rows, { company_id: null, no_company_type: null, registered: 0, attended: 0 }])}><Plus className="mr-1 h-4 w-4" />Zeile</Button></div></div>
+            <Table><TableHeader><TableRow><TableHead className="w-1/2">Unternehmen</TableHead><TableHead>Angemeldet</TableHead><TableHead>Erschienen</TableHead><TableHead>No-Shows</TableHead><TableHead /></TableRow></TableHeader>
+              <TableBody>{rows.map((r, i) => (
+                <TableRow key={i}><TableCell className="space-y-1">
+                  {r.no_company_type !== null && !r.company_id ? (
+                    <div className="flex items-center gap-2"><span className="text-sm">Ohne Unternehmen:</span><OptionSelect value={r.no_company_type || undefined} onChange={(v) => upd(i, "no_company_type", v)} options={noTypes} /></div>
+                  ) : <CompanySearch value={r.company_id} onChange={(v) => upd(i, "company_id", v)} />}
+                  {!r.company_id && <button className="text-xs text-muted-foreground underline" onClick={() => upd(i, "no_company_type", r.no_company_type === null ? "" : null)}>{r.no_company_type === null ? "Ohne Unternehmen" : "Firma wählen"}</button>}
+                </TableCell>
+                  <TableCell><Input type="number" min={0} value={r.registered} onChange={(e) => upd(i, "registered", e.target.value)} /></TableCell>
+                  <TableCell><Input type="number" min={0} value={r.attended} onChange={(e) => upd(i, "attended", e.target.value)} /></TableCell>
+                  <TableCell className="text-muted-foreground">{noShows(+r.registered, +r.attended)}</TableCell>
+                  <TableCell><Button size="icon" variant="ghost" onClick={() => setRows(rows.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button></TableCell></TableRow>))}
+              </TableBody></Table>
+            <div className="grid grid-cols-5 gap-2 rounded-sm bg-muted p-3 text-sm">
+              <div>Angemeldet: <strong>{sum.reg}</strong></div><div>Erschienen: <strong>{sum.att}</strong></div><div>No-Shows: <strong>{noShows(sum.reg, sum.att)}</strong></div>
+              <div>Unternehmen: <strong>{withCo.length}</strong></div><div>davon KMU: <strong>{kmu}</strong></div></div>
+          </div>)}
+        <DialogFooter><Button variant="outline" onClick={onClose}>Abbrechen</Button><Button onClick={save}>Speichern</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -1,0 +1,48 @@
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+export type Role = "lead_admin" | "partner_admin" | "partner_user";
+export const ROLE_LABEL: Record<Role, string> = { lead_admin: "Projektlead-Admin", partner_admin: "Partner-Admin", partner_user: "Partner-Nutzer" };
+
+export const meQuery = queryOptions({
+  queryKey: ["me"],
+  queryFn: async () => {
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return null;
+    const [{ data: profile }, { data: roles }] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", u.user.id).maybeSingle(),
+      supabase.from("user_roles").select("role").eq("user_id", u.user.id),
+    ]);
+    const roleList = (roles ?? []).map((r) => r.role as Role);
+    const role: Role = roleList.includes("lead_admin") ? "lead_admin" : roleList.includes("partner_admin") ? "partner_admin" : "partner_user";
+    return { user: u.user, profile, role };
+  },
+});
+export function useMe() { return useQuery(meQuery); }
+
+export type Me = NonNullable<Awaited<ReturnType<NonNullable<typeof meQuery.queryFn>>>>;
+
+export function canEdit(me: { role: Role; user: { id: string }; profile: { org_id: string | null } | null } | null | undefined, row: { created_by: string | null; created_by_org: string | null }) {
+  if (!me) return false;
+  if (me.role === "lead_admin") return true;
+  if (row.created_by === me.user.id) return true;
+  return me.role === "partner_admin" && row.created_by_org === me.profile?.org_id;
+}
+export function isAdmin(role?: Role) { return role === "lead_admin" || role === "partner_admin"; }
+
+export function useOptions(key: string) {
+  const q = useQuery({ queryKey: ["options"], queryFn: async () => (await supabase.from("option_lists").select("*").order("sort")).data ?? [], staleTime: 60_000 });
+  return (q.data ?? []).filter((o) => o.list_key === key && o.active).map((o) => o.value);
+}
+export function useOrgs() {
+  return useQuery({ queryKey: ["orgs"], queryFn: async () => (await supabase.from("organizations").select("*").order("sort")).data ?? [], staleTime: 300_000 }).data ?? [];
+}
+export function useCompanies() {
+  return useQuery({ queryKey: ["companies"], queryFn: async () => (await supabase.from("companies").select("*").is("archived_at", null).order("name")).data ?? [] });
+}
+export function useSetting<T = any>(key: string) {
+  return useQuery({ queryKey: ["setting", key], queryFn: async () => ((await supabase.from("app_settings").select("value").eq("key", key).maybeSingle()).data?.value ?? {}) as T });
+}
+
+export const fmtDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString("de-DE") : "");
+export const fmtDateTime = (d?: string | null) => (d ? new Date(d).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "");

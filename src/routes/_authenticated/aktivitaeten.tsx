@@ -1,0 +1,48 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { Download } from "lucide-react";
+import { fmtDate, useOrgs } from "@/lib/hub";
+import { useAllData } from "@/lib/useKpi";
+import { exportExcel } from "@/lib/export";
+import { PageHeader, Empty } from "@/components/hub/PageHeader";
+import { FilterBar } from "@/components/hub/FilterBar";
+import { OptionSelect } from "@/components/hub/Fields";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { inFilter, type Filter } from "@/lib/kpi";
+
+export const Route = createFileRoute("/_authenticated/aktivitaeten")({
+  head: () => ({ meta: [{ title: "Aktivitäten – Trafo-Hub" }, { name: "description", content: "Übersicht aller erfassten Aktivitäten mit Filtern und Excel-Export." }, { property: "og:title", content: "Aktivitäten – Trafo-Hub" }, { property: "og:description", content: "Alle Aktivitäten im Überblick." }] }),
+  component: Page,
+});
+
+function Page() {
+  const { data } = useAllData(); const orgs = useOrgs();
+  const [f, setF] = useState<Filter>({}); const [kind, setKind] = useState("__all"); const [ini, setIni] = useState("__all");
+  const all = useMemo(() => {
+    if (!data) return [];
+    const cn = (id?: string | null) => data.companies.find((c) => c.id === id)?.name ?? "";
+    return [
+      ...data.visits.map((v) => ({ id: v.id, date: v.visit_date, art: "Unternehmensbesuch", titel: cn(v.company_id), detail: `${v.intent} · ${v.topics.join(", ")}`, org: v.partner_org_id, kuerzel: v.created_by_initials, am: v.created_at })),
+      ...data.events.map((e) => ({ id: e.id, date: e.date_from, art: e.kind === "workshop" ? "Workshop" : `Veranstaltung (${e.event_mode})`, titel: e.title, detail: [e.topic, e.format, e.run_no ? `Durchlauf ${e.run_no}` : ""].filter(Boolean).join(" · "), org: e.partner_org_id, kuerzel: e.created_by_initials, am: e.created_at })),
+      ...data.projects.map((p) => ({ id: p.id, date: p.report_date, art: "Projekt/Skizze", titel: p.title, detail: p.kind, org: p.partner_org_id, kuerzel: p.created_by_initials, am: p.created_at })),
+    ].sort((a, b) => b.date.localeCompare(a.date));
+  }, [data]);
+  const kinds = [...new Set(all.map((a) => a.art))]; const inis = [...new Set(all.map((a) => a.kuerzel).filter(Boolean))] as string[];
+  const rows = all.filter((a) => inFilter(a.date, a.org, f) && (kind === "__all" || a.art === kind) && (ini === "__all" || a.kuerzel === ini));
+  const code = (id: string | null) => orgs.find((o) => o.id === id)?.code ?? "";
+  return (
+    <>
+      <PageHeader title="Aktivitäten" subtitle="Reine Leseübersicht aller Einträge." actions={<Button variant="outline" onClick={() => exportExcel("Aktivitaeten.xlsx", [{ name: "Aktivitäten", rows: rows.map((r) => ({ Datum: fmtDate(r.date), Art: r.art, Titel: r.titel, Details: r.detail, Partner: code(r.org), Kürzel: r.kuerzel, "Eingetragen am": fmtDate(r.am) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>} />
+      <FilterBar value={f} onChange={setF} />
+      <div className="no-print mb-4 flex gap-3">
+        <div className="w-60"><OptionSelect value={kind} onChange={setKind} options={[{ value: "__all", label: "Alle Arten" }, ...kinds.map((k) => ({ value: k, label: k }))]} /></div>
+        <div className="w-44"><OptionSelect value={ini} onChange={setIni} options={[{ value: "__all", label: "Alle Kürzel" }, ...inis.map((k) => ({ value: k, label: k }))]} /></div>
+      </div>
+      {rows.length === 0 ? <Empty>Keine Aktivitäten im gewählten Zeitraum.</Empty> : (
+        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Titel / Firma</TableHead><TableHead>Details</TableHead><TableHead>Partner</TableHead><TableHead>Kürzel</TableHead></TableRow></TableHeader>
+          <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.date)}</TableCell><TableCell><Badge variant="outline">{r.art}</Badge></TableCell><TableCell>{r.titel}</TableCell><TableCell className="max-w-sm text-xs text-muted-foreground">{r.detail}</TableCell><TableCell>{code(r.org)}</TableCell><TableCell>{r.kuerzel}</TableCell></TableRow>)}</TableBody></Table>)}
+    </>
+  );
+}

@@ -1,0 +1,62 @@
+import { Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Download, Plus } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useCompanies, useMe, useOptions } from "@/lib/hub";
+import { exportExcel } from "@/lib/export";
+import { PageHeader, Empty } from "@/components/hub/PageHeader";
+import { CompanyDialog } from "@/components/hub/CompanyDialog";
+import { OptionSelect } from "@/components/hub/Fields";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+const ALL = "__all";
+export function FirmenList() {
+  const { data: me } = useMe(); const qc = useQueryClient();
+  const { data: companies = [] } = useCompanies();
+  const [q, setQ] = useState(""); const [open, setOpen] = useState(false);
+  const [flt, setFlt] = useState({ industry: ALL, org_type: ALL, size: ALL, status: ALL });
+  const industries = useOptions("industry"), types = useOptions("org_type"), sizes = useOptions("size");
+  const rows = useMemo(() => companies.filter((c) =>
+    (!q || `${c.name} ${c.city}`.toLowerCase().includes(q.toLowerCase())) &&
+    (flt.industry === ALL || c.industry === flt.industry) && (flt.org_type === ALL || c.org_type === flt.org_type) &&
+    (flt.size === ALL || c.size === flt.size) && (flt.status === ALL || c.status === flt.status)), [companies, q, flt]);
+  const sel = (k: keyof typeof flt, opts: string[], label: string) => (
+    <div className="w-44"><OptionSelect value={flt[k]} onChange={(v) => setFlt({ ...flt, [k]: v })} options={[{ value: ALL, label: `${label}: alle` }, ...opts.map((o) => ({ value: o, label: o }))]} /></div>);
+
+  async function approve(id: string) {
+    const { error } = await supabase.from("companies").update({ status: "geprüft" }).eq("id", id);
+    if (error) toast.error(error.message); else { toast.success("Freigegeben."); qc.invalidateQueries({ queryKey: ["companies"] }); }
+  }
+
+  return (
+    <>
+      <PageHeader title="Firmen" subtitle="Zentrale Datenbank. Alle Reiter greifen über die Firmen-ID zu." actions={<>
+        <Button variant="outline" onClick={() => exportExcel("Firmen.xlsx", [{ name: "Firmen", rows: rows.map((c) => ({ "Firmen-ID": c.company_no, Name: c.name, Ort: c.city, Website: c.website, Branche: c.industry, Organisationstyp: c.org_type, Größe: c.size, Status: c.status, Kooperation: c.coop_agreement ? "ja" : "nein", "Eingetragen von": c.created_by_initials })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>
+        <Button onClick={() => setOpen(true)}><Plus className="mr-2 h-4 w-4" />Neue Firma</Button></>} />
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Input placeholder="Name oder Ort suchen" value={q} onChange={(e) => setQ(e.target.value)} className="w-64" />
+        {sel("industry", industries, "Branche")}{sel("org_type", types, "Typ")}{sel("size", sizes, "Größe")}{sel("status", ["ungeprüft", "geprüft"], "Status")}
+      </div>
+      {rows.length === 0 ? <Empty>Noch keine Firmen.</Empty> : (
+        <Table>
+          <TableHeader><TableRow><TableHead>ID</TableHead><TableHead>Name</TableHead><TableHead>Ort</TableHead><TableHead>Branche</TableHead><TableHead>Typ</TableHead><TableHead>Größe</TableHead><TableHead>Status</TableHead><TableHead>Kürzel</TableHead><TableHead /></TableRow></TableHeader>
+          <TableBody>{rows.map((c) => (
+            <TableRow key={c.id}>
+              <TableCell className="font-mono text-xs">{c.company_no}</TableCell>
+              <TableCell><Link to="/firmen/$id" params={{ id: c.id }} className="text-primary hover:underline">{c.name}</Link></TableCell>
+              <TableCell>{c.city}</TableCell><TableCell>{c.industry}</TableCell><TableCell>{c.org_type}</TableCell><TableCell>{c.size}</TableCell>
+              <TableCell><Badge variant={c.status === "geprüft" ? "default" : "outline"}>{c.status}</Badge></TableCell>
+              <TableCell>{c.created_by_initials}</TableCell>
+              <TableCell>{me?.role === "lead_admin" && c.status !== "geprüft" && <Button size="sm" variant="outline" onClick={() => approve(c.id)}>Freigeben</Button>}</TableCell>
+            </TableRow>))}
+          </TableBody>
+        </Table>)}
+      <CompanyDialog open={open} onOpenChange={setOpen} />
+    </>
+  );
+}

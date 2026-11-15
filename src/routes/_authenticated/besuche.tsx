@@ -1,0 +1,80 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Plus } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { canEdit, fmtDate, isAdmin, useCompanies, useMe, useOptions, useOrgs } from "@/lib/hub";
+import { PageHeader, Empty } from "@/components/hub/PageHeader";
+import { CompanySearch, Field, MultiSelect, OptionSelect } from "@/components/hub/Fields";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+export const Route = createFileRoute("/_authenticated/besuche")({
+  head: () => ({ meta: [{ title: "Unternehmensbesuche – Trafo-Hub" }, { name: "description", content: "Unternehmensbesuche erfassen." }, { property: "og:title", content: "Unternehmensbesuche – Trafo-Hub" }, { property: "og:description", content: "Unternehmensbesuche erfassen." }] }),
+  component: Page,
+});
+
+function Page() {
+  const { data: me } = useMe(); const orgs = useOrgs(); const { data: companies = [] } = useCompanies();
+  const { data: visits = [] } = useQuery({ queryKey: ["visits"], queryFn: async () => (await supabase.from("visits").select("*").is("archived_at", null).order("visit_date", { ascending: false })).data ?? [] });
+  const [edit, setEdit] = useState<any | null>(null); const qc = useQueryClient();
+  const cname = (id: string) => companies.find((c) => c.id === id)?.name ?? "–";
+  const repeat = (v: any) => visits.some((o) => o.company_id === v.company_id && o.id !== v.id && (o.visit_date < v.visit_date || (o.visit_date === v.visit_date && o.created_at! < v.created_at!)));
+  async function archive(id: string) { const { error } = await supabase.from("visits").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["visits"] }); }
+  return (
+    <>
+      <PageHeader title="Unternehmensbesuche" subtitle="Erfasst wird nach dem Besuch." actions={<Button onClick={() => setEdit({})}><Plus className="mr-2 h-4 w-4" />Neuer Besuch</Button>} />
+      {visits.length === 0 ? <Empty>Noch keine Besuche erfasst.</Empty> : (
+        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Firma</TableHead><TableHead>Partner</TableHead><TableHead>Absicht</TableHead><TableHead>Themen</TableHead><TableHead>Wdh.</TableHead><TableHead>Kürzel</TableHead><TableHead /></TableRow></TableHeader>
+          <TableBody>{visits.map((v) => (
+            <TableRow key={v.id}><TableCell>{fmtDate(v.visit_date)}</TableCell><TableCell>{cname(v.company_id)}</TableCell>
+              <TableCell>{orgs.find((o) => o.id === v.partner_org_id)?.code}</TableCell><TableCell>{v.intent}</TableCell>
+              <TableCell className="max-w-xs text-xs">{v.topics.join(", ")}</TableCell><TableCell>{repeat(v) && <Badge variant="outline">ja</Badge>}</TableCell>
+              <TableCell>{v.created_by_initials}</TableCell>
+              <TableCell className="space-x-1 whitespace-nowrap text-right">{canEdit(me, v) && <Button size="sm" variant="ghost" onClick={() => setEdit(v)}>Bearbeiten</Button>}
+                {isAdmin(me?.role) && canEdit(me, v) && <Button size="sm" variant="ghost" onClick={() => archive(v.id)}>Archivieren</Button>}</TableCell></TableRow>))}
+          </TableBody></Table>)}
+      <VisitDialog visit={edit} onClose={() => setEdit(null)} />
+    </>
+  );
+}
+
+function VisitDialog({ visit, onClose }: { visit: any | null; onClose: () => void }) {
+  const qc = useQueryClient(); const orgs = useOrgs(); const intents = useOptions("intent"); const needs = useOptions("need");
+  const { data: workshops = [] } = useQuery({ queryKey: ["workshops"], queryFn: async () => (await supabase.from("events").select("id,title,run_no,date_from").eq("kind", "workshop").is("archived_at", null).order("date_from", { ascending: false })).data ?? [] });
+  const [f, setF] = useState<any>({});
+  useEffect(() => { if (visit) setF({ topics: [], in_workshop: false, ...visit, in_workshop_s: visit.in_workshop ? "ja" : visit.id ? "nein" : "" }); }, [visit]);
+  const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
+  async function save() {
+    if (!f.company_id || !f.visit_date || !f.partner_org_id || !f.intent || !f.topics?.length || !f.in_workshop_s || (f.in_workshop_s === "ja" && !f.workshop_id)) return toast.error("Bitte alle Pflichtfelder ausfüllen.");
+    const p = { company_id: f.company_id, visit_date: f.visit_date, partner_org_id: f.partner_org_id, intent: f.intent, topics: f.topics,
+      in_workshop: f.in_workshop_s === "ja", workshop_id: f.in_workshop_s === "ja" ? f.workshop_id : null, feedback: f.feedback || null, notes: f.notes || null };
+    const r = f.id ? await supabase.from("visits").update(p).eq("id", f.id) : await supabase.from("visits").insert(p);
+    if (r.error) return toast.error(r.error.message);
+    toast.success("Besuch gespeichert."); qc.invalidateQueries({ queryKey: ["visits"] }); onClose();
+  }
+  return (
+    <Dialog open={!!visit} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+        <DialogHeader><DialogTitle>{f.id ? "Besuch bearbeiten" : "Neuer Unternehmensbesuch"}</DialogTitle></DialogHeader>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="col-span-2"><Field label="Firma" required><CompanySearch value={f.company_id} onChange={set("company_id")} /></Field></div>
+          <Field label="Datum" required><Input type="date" value={f.visit_date ?? ""} onChange={(e) => set("visit_date")(e.target.value)} /></Field>
+          <Field label="Verantwortlicher Partner" required><OptionSelect value={f.partner_org_id} onChange={set("partner_org_id")} options={orgs.map((o) => ({ value: o.id, label: o.name }))} /></Field>
+          <Field label="Besuchsabsicht" required><OptionSelect value={f.intent} onChange={set("intent")} options={intents} /></Field>
+          <Field label="Im Rahmen eines Workshops" required><OptionSelect value={f.in_workshop_s} onChange={set("in_workshop_s")} options={["ja", "nein"]} /></Field>
+          {f.in_workshop_s === "ja" && <div className="col-span-2"><Field label="Workshop" required><OptionSelect value={f.workshop_id} onChange={set("workshop_id")} options={workshops.map((w) => ({ value: w.id, label: `${w.title}${w.run_no ? ` · Durchlauf ${w.run_no}` : ""} (${fmtDate(w.date_from)})` }))} /></Field></div>}
+          <div className="col-span-2"><Field label="Themen und Bedarfe" required><MultiSelect value={f.topics ?? []} onChange={set("topics")} options={needs} /></Field></div>
+          <Field label="Feedback zu Formaten"><OptionSelect value={f.feedback} onChange={set("feedback")} options={["positiv", "neutral", "negativ"]} /></Field>
+          <div className="col-span-2"><Field label="Wichtige Aussagen und nächste Schritte" hint="Ohne Personennamen, Kürzel möglich."><Textarea value={f.notes ?? ""} onChange={(e) => set("notes")(e.target.value)} /></Field></div>
+        </div>
+        <DialogFooter><Button variant="outline" onClick={onClose}>Abbrechen</Button><Button onClick={save}>Speichern</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

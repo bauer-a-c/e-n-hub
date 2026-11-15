@@ -10,33 +10,182 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAktivitaetenRouteImport } from './routes/_authenticated/aktivitaeten'
+import { Route as AuthenticatedBerichteRouteImport } from './routes/_authenticated/berichte'
+import { Route as AuthenticatedBesucheRouteImport } from './routes/_authenticated/besuche'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedKpiRouteImport } from './routes/_authenticated/kpi'
+import { Route as AuthenticatedProjekteRouteImport } from './routes/_authenticated/projekte'
+import { Route as AuthenticatedVeranstaltungenRouteImport } from './routes/_authenticated/veranstaltungen'
+import { Route as AuthenticatedFirmenIndexRouteImport } from './routes/_authenticated/firmen.index'
+import { Route as AuthenticatedFirmenIdRouteImport } from './routes/_authenticated/firmen.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAktivitaetenRoute =
+  AuthenticatedAktivitaetenRouteImport.update({
+    id: '/aktivitaeten',
+    path: '/aktivitaeten',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedBerichteRoute = AuthenticatedBerichteRouteImport.update({
+  id: '/berichte',
+  path: '/berichte',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBesucheRoute = AuthenticatedBesucheRouteImport.update({
+  id: '/besuche',
+  path: '/besuche',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedKpiRoute = AuthenticatedKpiRouteImport.update({
+  id: '/kpi',
+  path: '/kpi',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProjekteRoute = AuthenticatedProjekteRouteImport.update({
+  id: '/projekte',
+  path: '/projekte',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVeranstaltungenRoute =
+  AuthenticatedVeranstaltungenRouteImport.update({
+    id: '/veranstaltungen',
+    path: '/veranstaltungen',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFirmenIndexRoute =
+  AuthenticatedFirmenIndexRouteImport.update({
+    id: '/firmen/',
+    path: '/firmen/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFirmenIdRoute = AuthenticatedFirmenIdRouteImport.update({
+  id: '/firmen/$id',
+  path: '/firmen/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/aktivitaeten': typeof AuthenticatedAktivitaetenRoute
+  '/berichte': typeof AuthenticatedBerichteRoute
+  '/besuche': typeof AuthenticatedBesucheRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/kpi': typeof AuthenticatedKpiRoute
+  '/projekte': typeof AuthenticatedProjekteRoute
+  '/veranstaltungen': typeof AuthenticatedVeranstaltungenRoute
+  '/firmen/$id': typeof AuthenticatedFirmenIdRoute
+  '/firmen/': typeof AuthenticatedFirmenIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/aktivitaeten': typeof AuthenticatedAktivitaetenRoute
+  '/berichte': typeof AuthenticatedBerichteRoute
+  '/besuche': typeof AuthenticatedBesucheRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/kpi': typeof AuthenticatedKpiRoute
+  '/projekte': typeof AuthenticatedProjekteRoute
+  '/veranstaltungen': typeof AuthenticatedVeranstaltungenRoute
+  '/firmen/$id': typeof AuthenticatedFirmenIdRoute
+  '/firmen': typeof AuthenticatedFirmenIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/aktivitaeten': typeof AuthenticatedAktivitaetenRoute
+  '/_authenticated/berichte': typeof AuthenticatedBerichteRoute
+  '/_authenticated/besuche': typeof AuthenticatedBesucheRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/kpi': typeof AuthenticatedKpiRoute
+  '/_authenticated/projekte': typeof AuthenticatedProjekteRoute
+  '/_authenticated/veranstaltungen': typeof AuthenticatedVeranstaltungenRoute
+  '/_authenticated/firmen/$id': typeof AuthenticatedFirmenIdRoute
+  '/_authenticated/firmen/': typeof AuthenticatedFirmenIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/aktivitaeten'
+    | '/berichte'
+    | '/besuche'
+    | '/dashboard'
+    | '/kpi'
+    | '/projekte'
+    | '/veranstaltungen'
+    | '/firmen/$id'
+    | '/firmen/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/aktivitaeten'
+    | '/berichte'
+    | '/besuche'
+    | '/dashboard'
+    | '/kpi'
+    | '/projekte'
+    | '/veranstaltungen'
+    | '/firmen/$id'
+    | '/firmen'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/reset-password'
+    | '/_authenticated/aktivitaeten'
+    | '/_authenticated/berichte'
+    | '/_authenticated/besuche'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/kpi'
+    | '/_authenticated/projekte'
+    | '/_authenticated/veranstaltungen'
+    | '/_authenticated/firmen/$id'
+    | '/_authenticated/firmen/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +197,125 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/aktivitaeten': {
+      id: '/_authenticated/aktivitaeten'
+      path: '/aktivitaeten'
+      fullPath: '/aktivitaeten'
+      preLoaderRoute: typeof AuthenticatedAktivitaetenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/berichte': {
+      id: '/_authenticated/berichte'
+      path: '/berichte'
+      fullPath: '/berichte'
+      preLoaderRoute: typeof AuthenticatedBerichteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/besuche': {
+      id: '/_authenticated/besuche'
+      path: '/besuche'
+      fullPath: '/besuche'
+      preLoaderRoute: typeof AuthenticatedBesucheRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/kpi': {
+      id: '/_authenticated/kpi'
+      path: '/kpi'
+      fullPath: '/kpi'
+      preLoaderRoute: typeof AuthenticatedKpiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/projekte': {
+      id: '/_authenticated/projekte'
+      path: '/projekte'
+      fullPath: '/projekte'
+      preLoaderRoute: typeof AuthenticatedProjekteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/veranstaltungen': {
+      id: '/_authenticated/veranstaltungen'
+      path: '/veranstaltungen'
+      fullPath: '/veranstaltungen'
+      preLoaderRoute: typeof AuthenticatedVeranstaltungenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/firmen/': {
+      id: '/_authenticated/firmen/'
+      path: '/firmen'
+      fullPath: '/firmen/'
+      preLoaderRoute: typeof AuthenticatedFirmenIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/firmen/$id': {
+      id: '/_authenticated/firmen/$id'
+      path: '/firmen/$id'
+      fullPath: '/firmen/$id'
+      preLoaderRoute: typeof AuthenticatedFirmenIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAktivitaetenRoute: typeof AuthenticatedAktivitaetenRoute
+  AuthenticatedBerichteRoute: typeof AuthenticatedBerichteRoute
+  AuthenticatedBesucheRoute: typeof AuthenticatedBesucheRoute
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedKpiRoute: typeof AuthenticatedKpiRoute
+  AuthenticatedProjekteRoute: typeof AuthenticatedProjekteRoute
+  AuthenticatedVeranstaltungenRoute: typeof AuthenticatedVeranstaltungenRoute
+  AuthenticatedFirmenIdRoute: typeof AuthenticatedFirmenIdRoute
+  AuthenticatedFirmenIndexRoute: typeof AuthenticatedFirmenIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAktivitaetenRoute: AuthenticatedAktivitaetenRoute,
+  AuthenticatedBerichteRoute: AuthenticatedBerichteRoute,
+  AuthenticatedBesucheRoute: AuthenticatedBesucheRoute,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedKpiRoute: AuthenticatedKpiRoute,
+  AuthenticatedProjekteRoute: AuthenticatedProjekteRoute,
+  AuthenticatedVeranstaltungenRoute: AuthenticatedVeranstaltungenRoute,
+  AuthenticatedFirmenIdRoute: AuthenticatedFirmenIdRoute,
+  AuthenticatedFirmenIndexRoute: AuthenticatedFirmenIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
