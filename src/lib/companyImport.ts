@@ -9,7 +9,7 @@ export function isDupe(a: { name?: string | null; website?: string | null }, b: 
 }
 
 export type Options = { industry: string[]; org_type: string[]; size: string[] };
-export type ImportRow = { line: number; data: Record<string, any>; errors: string[]; dupes: string[] };
+export type ImportRow = { line: number; data: any; errors: string[]; dupes: string[] };
 
 function cellText(v: any): string {
   if (v == null) return "";
@@ -32,12 +32,12 @@ export function validateRows(raw: any[][], opts: Options, existing: { name: stri
   const map = head.map((h) => KEY[cellText(h).replace(/\*/g, "").trim().toLowerCase()]);
   const out: ImportRow[] = [];
   body.forEach((cells, i) => {
-    const r: Record<string, string> = {};
+    const r: any = {};
     map.forEach((k, j) => { if (k) r[k] = cellText(cells[j]); });
     if (!Object.values(r).some(Boolean)) return;
     const errors: string[] = [];
     for (const [k, l] of [["name", "Name"], ["city", "Ort"], ["industry", "Branche"], ["org_type", "Organisationstyp"], ["size", "Größe"]]) if (!r[k!]) errors.push(`${l} fehlt`);
-    const data: Record<string, any> = { name: r.name ?? "", city: r.city ?? "", website: r.website || null, industry: r.industry ?? "", org_type: r.org_type ?? "", size: r.size ?? "",
+    const data: any = { name: r.name ?? "", city: r.city ?? "", website: r.website || null, industry: r.industry ?? "", org_type: r.org_type ?? "", size: r.size ?? "",
       coop_agreement: parseBool(r.coop_agreement ?? ""), coop_date: null, coop_link: r.coop_link || null };
     for (const [k, l] of [["industry", "Branche"], ["org_type", "Organisationstyp"], ["size", "Größe"]] as const) {
       if (!r[k]) continue; const m = matchOpt(r[k]!, opts[k]);
