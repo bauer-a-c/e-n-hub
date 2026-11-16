@@ -31,6 +31,12 @@ export function CompanyImportDialog({ open, onOpenChange }: { open: boolean; onO
     const n = Math.max(opts.industry.length, opts.org_type.length, opts.size.length, 2);
     for (let i = 0; i < n; i++) v.addRow([opts.industry[i] ?? "", opts.org_type[i] ?? "", opts.size[i] ?? "", ["ja", "nein"][i] ?? ""]);
     v.columns.forEach((c) => (c.width = 28));
+    const lists: [string, string, number][] = [["D", "A", opts.industry.length], ["E", "B", opts.org_type.length], ["F", "C", opts.size.length], ["G", "D", 2]];
+    for (const [col, src, len] of lists) {
+      if (!len) continue;
+      for (let r = 2; r <= 500; r++) ws.getCell(`${col}${r}`).dataValidation = { type: "list", allowBlank: true, formulae: [`'Gültige Werte'!$${src}$2:$${src}$${len + 1}`], showErrorMessage: true, errorTitle: "Ungültiger Wert", error: "Bitte einen Wert aus der Liste wählen." };
+    }
+    for (let r = 2; r <= 500; r++) ws.getCell(`H${r}`).numFmt = "dd.mm.yyyy";
     download(new Blob([await wb.xlsx.writeBuffer()]), "Firmen-Importvorlage.xlsx");
   }
 
