@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Download, Plus } from "lucide-react";
+import { Download, Plus, Upload } from "lucide-react";
+import { CompanyImportDialog } from "@/components/hub/CompanyImportDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useCompanies, useMe, useOptions } from "@/lib/hub";
 import { exportExcel } from "@/lib/export";
@@ -18,7 +19,7 @@ const ALL = "__all";
 export function FirmenList() {
   const { data: me } = useMe(); const qc = useQueryClient();
   const { data: companies = [] } = useCompanies();
-  const [q, setQ] = useState(""); const [open, setOpen] = useState(false);
+  const [q, setQ] = useState(""); const [open, setOpen] = useState(false); const [imp, setImp] = useState(false);
   const [flt, setFlt] = useState({ industry: ALL, org_type: ALL, size: ALL, status: ALL });
   const industries = useOptions("industry"), types = useOptions("org_type"), sizes = useOptions("size");
   const rows = useMemo(() => companies.filter((c) =>
@@ -40,6 +41,7 @@ export function FirmenList() {
     <>
       <PageHeader title="Firmen" subtitle="Zentrale Datenbank. Alle Reiter greifen über die Firmen-ID zu." actions={<>
         <Button variant="outline" onClick={() => exportExcel("Firmen.xlsx", [{ name: "Firmen", rows: rows.map((c) => ({ "Firmen-ID": c.company_no, Name: c.name, Ort: c.city, Website: c.website, Branche: c.industry, Organisationstyp: c.org_type, Größe: c.size, Status: c.status, Kooperation: c.coop_agreement ? "ja" : "nein", "Eingetragen von": c.created_by_initials })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>
+        <Button variant="outline" onClick={() => setImp(true)}><Upload className="mr-2 h-4 w-4" />Excel-Import</Button>
         <Button onClick={() => setOpen(true)}><Plus className="mr-2 h-4 w-4" />Neue Firma</Button></>} />
       <div className="mb-4 flex flex-wrap gap-2">
         <Input placeholder="Name oder Ort suchen" value={q} onChange={(e) => setQ(e.target.value)} className="w-64" />
@@ -61,6 +63,7 @@ export function FirmenList() {
           </TableBody>
         </Table>)}
       <CompanyDialog open={open} onOpenChange={setOpen} />
+      <CompanyImportDialog open={imp} onOpenChange={setImp} />
     </>
   );
 }
