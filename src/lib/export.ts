@@ -12,8 +12,9 @@ export async function exportExcel(filename: string, sheets: { name: string; rows
     for (const img of s.images ?? []) {
       ws.getCell(`A${row}`).value = img.title;
       const id = wb.addImage({ base64: img.dataUrl, extension: "png" });
-      ws.addImage(id, { tl: { col: 0, row }, ext: { width: 560, height: 280 } });
-      row += 17;
+      const sz = await imageSize(img.dataUrl); const w = 560; const h = Math.round((sz.height / sz.width) * w);
+      ws.addImage(id, { tl: { col: 0, row }, ext: { width: w, height: h } });
+      row += Math.ceil(h / 20) + 3;
     }
   }
   const buf = await wb.xlsx.writeBuffer();
@@ -26,23 +27,13 @@ export function download(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-export async function elementToImage(el: HTMLElement, type: "png" | "jpeg" = "png"): Promise<string | null> {
-  const svg = el.querySelector("svg.recharts-surface") as SVGSVGElement | null;
-  if (!svg) return null;
-  const { width, height } = svg.getBoundingClientRect();
-  const clone = svg.cloneNode(true) as SVGSVGElement;
-  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  clone.setAttribute("width", String(width)); clone.setAttribute("height", String(height));
-  // inline computed colors so CSS variables survive serialization
-  const src = svg.querySelectorAll("*"); const dst = clone.querySelectorAll("*");
-  src.forEach((n, i) => { const cs = getComputedStyle(n as Element); const d = dst[i] as SVGElement;
-    d.setAttribute("fill", cs.fill); d.setAttribute("stroke", cs.stroke); d.style.fontFamily = "Arial"; });
-  const data = new XMLSerializer().serializeToString(clone);
-  const img = new Image();
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(data);
-  await new Promise((r, j) => { img.onload = r; img.onerror = j; });
-  const c = document.createElement("canvas"); c.width = width * 2; c.height = height * 2;
-  const ctx = c.getContext("2d")!; ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
-  ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
-  return c.toDataURL(`image/${type}`);
+export async function elementToImage(el: HTMLElement): Promise<string | null> {
+  const { toPng } = await import("html-to-image");
+  try {
+    return await toPng(el, { pixelRatio: 2, backgroundColor: "#ffffff", filter: (n) => !(n instanceof HTMLElement && n.classList.contains("no-print")) });
+  } catch { return null; }
+}
+
+export function imageSize(dataUrl: string): Promise<{ width: number; height: number }> {
+  return new Promise((r) => { const i = new Image(); i.onload = () => r({ width: i.naturalWidth, height: i.naturalHeight }); i.onerror = () => r({ width: 1120, height: 800 }); i.src = dataUrl; });
 }

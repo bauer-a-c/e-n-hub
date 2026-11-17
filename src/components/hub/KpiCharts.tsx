@@ -11,23 +11,23 @@ export const C = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--c
 
 export function KpiCard({ code, title, value, target, extra, children, chartRef }: { code: string; title: string; value: number; target?: number; extra?: ReactNode; children?: ReactNode; chartRef?: (el: HTMLDivElement | null) => void }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  async function save(type: "png" | "jpeg") {
-    if (!ref.current) return; const url = await elementToImage(ref.current, type); if (!url) return;
-    download(await (await fetch(url)).blob(), `${code}.${type === "png" ? "png" : "jpg"}`);
+  async function save() {
+    if (!ref.current) return; const url = await elementToImage(ref.current); if (!url) return;
+    download(await (await fetch(url)).blob(), `${code}.png`);
   }
   const pct = target != null ? progressPercent(value, target) : null;
   return (
-    <Card>
+    <Card ref={(el) => { ref.current = el; chartRef?.(el); }}>
       <CardHeader className="pb-2"><div className="flex items-start justify-between gap-2">
         <div><div className="text-xs font-semibold uppercase tracking-wider text-primary">{code}</div><CardTitle className="font-display text-lg font-light">{title}</CardTitle></div>
-        {children && <div className="no-print flex gap-1"><Button size="sm" variant="ghost" onClick={() => save("png")} title="Als PNG speichern"><ImageIcon className="h-4 w-4" />PNG</Button><Button size="sm" variant="ghost" onClick={() => save("jpeg")}>JPEG</Button></div>}
+        {children && <div className="no-print flex gap-1"><Button size="sm" variant="ghost" onClick={save} title="Als PNG speichern"><ImageIcon className="h-4 w-4" />PNG</Button></div>}
       </div></CardHeader>
       <CardContent className="space-y-3">
         <div className="flex items-baseline gap-3"><span className="font-display text-4xl text-primary">{value.toLocaleString("de-DE")}</span>
           {target != null && <span className="text-sm text-muted-foreground">von Ziel {target.toLocaleString("de-DE")} · {pct}%</span>}</div>
         {pct != null && <Progress value={Math.min(100, pct)} />}
         {extra && <div className="text-sm text-muted-foreground">{extra}</div>}
-        {children && <div ref={(el) => { ref.current = el; chartRef?.(el); }} className="h-56">{children}</div>}
+        {children && <div className="h-56">{children}</div>}
       </CardContent>
     </Card>
   );

@@ -27,7 +27,7 @@ function Page() {
   return (
     <>
       <PageHeader title="KPI-Verwaltung" subtitle="Projekt-KPIs berechnen sich automatisch. Regionale KPIs werden gepflegt. Fortschritt = Anteil am Zielwert." actions={<Button variant="outline" onClick={() => board.exportXlsx()}><Download className="mr-2 h-4 w-4" />Excel mit Grafiken</Button>} />
-      <FilterBar value={f} onChange={setF} />
+      <FilterBar value={f} onChange={setF} hideOrg />
       {board.node}
       {me?.role === "lead_admin" && <LeadTools />}
     </>
