@@ -4,7 +4,7 @@ import type { Filter } from "@/lib/kpi";
 import { Bars, Donut, KpiCard, Lines } from "@/components/hub/KpiCharts";
 import { elementToImage, exportExcel } from "@/lib/export";
 
-const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const BAR_RKPI = new Set(["RKPI4", "RKPI6"]);
 
 export function useKpiBoard(filter: Filter, opts: { regional?: boolean; charts?: boolean } = {}) {

@@ -21,7 +21,8 @@ export const Route = createFileRoute("/_authenticated/projekte")({
   head: () => ({ meta: [{ title: "Projekte & Skizzen – Trafo-Hub" }, { name: "description", content: "Angestoßene Projekte und Projektskizzen." }, { property: "og:title", content: "Projekte & Skizzen – Trafo-Hub" }, { property: "og:description", content: "Projekte und Skizzen." }] }),
   component: Page,
 });
-const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const actCompanies = (a: any): string[] => { if (!a) return []; if (a.type === "visit") return a.raw.company_id ? [a.raw.company_id] : []; const ids = [...(a.raw.attendance ?? []).map((t: any) => t.company_id), ...(a.raw.cooperation_company_ids ?? []), ...(a.raw.organizer_company_ids ?? [])].filter(Boolean); return [...new Set(ids)] as string[]; };
 
 function Page() {
   const { data: me } = useMe(); const orgs = useOrgs(); const kinds = useOptions("project_kind"); const qc = useQueryClient();
@@ -37,8 +38,9 @@ function Page() {
   const [f, setF] = useState<any | null>(null);
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
   async function save() {
+    if (f.funding !== "" && f.funding != null && !(Number(String(f.funding).replace(",", ".")) >= 0)) return void toast.error("Fördermittel bitte als Betrag angeben, z. B. 1234,56.");
     if (!f.title || !f.kind || !f.report_date || !f.partner_org_ids?.length) return void toast.error("Bitte Titel, Art, Datum und Partner angeben.");
-    const p = { title: f.title, kind: f.kind, funding: Number(f.funding || 0), description: f.description || null, company_text: f.company_text || null, report_date: f.report_date, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0], trigger_activity_type: f.trigger_activity_id ? f.trigger_activity_type : null, trigger_activity_id: f.trigger_activity_id || null };
+    const p = { title: f.title, kind: f.kind, funding: Math.round(Number(String(f.funding ?? "").replace(",", ".") || 0) * 100) / 100, description: f.description || null, company_text: f.company_text || null, report_date: f.report_date, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0], trigger_activity_type: f.trigger_activity_id ? f.trigger_activity_type : null, trigger_activity_id: f.trigger_activity_id || null };
     const r = f.id ? await supabase.from("projects").update(p).eq("id", f.id) : await supabase.from("projects").insert(p);
     if (r.error) return void toast.error(r.error.message);
     toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["projects"] }); setF(null);
@@ -57,12 +59,12 @@ function Page() {
           {f && <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2"><Field label="Titel" required><Input value={f.title ?? ""} onChange={(e) => set("title")(e.target.value)} /></Field></div>
             <Field label="Art" required><OptionSelect value={f.kind} onChange={set("kind")} options={kinds} /></Field>
-            <Field label="Fördermittel (Euro)"><Input type="number" min={0} value={f.funding ?? ""} onChange={(e) => set("funding")(e.target.value)} /></Field>
+            <Field label="Fördermittel (Euro)"><Input type="number" min={0} step="0.01" inputMode="decimal" placeholder="0,00" value={f.funding ?? ""} onChange={(e) => set("funding")(e.target.value)} /></Field>
             <Field label="Datum der Meldung" required><Input type="date" value={f.report_date ?? ""} onChange={(e) => set("report_date")(e.target.value)} /></Field>
             <Field label="Verantwortliche Partner" required><OrgMultiSelect value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
             <div className="col-span-2"><Field label="Kurzbeschreibung" hint="Möglichst anonymisiert, ohne Unternehmensname."><Textarea value={f.description ?? ""} onChange={(e) => set("description")(e.target.value)} /></Field></div>
-            <div className="col-span-2"><Field label="Auslösende Aktivität (optional)"><OptionSelect value={f.trigger_activity_id ? `${f.trigger_activity_type}:${f.trigger_activity_id}` : "__none"} onChange={(v: string) => setF((p: any) => v === "__none" ? { ...p, trigger_activity_id: null, trigger_activity_type: null } : { ...p, trigger_activity_type: v.split(":")[0], trigger_activity_id: v.split(":")[1] })} options={[{ value: "__none", label: "Keine" }, ...acts.map((a) => ({ value: `${a.type}:${a.id}`, label: `${fmtDate(a.date)} · ${actLabel(a)}` }))]} /></Field></div>
-            <div className="col-span-2"><Field label="Beteiligte Firma (optional)"><Input value={f.company_text ?? ""} onChange={(e) => set("company_text")(e.target.value)} /></Field></div>
+            <div className="col-span-2"><Field label="Auslösende Aktivität (optional)"><OptionSelect value={f.trigger_activity_id ? `${f.trigger_activity_type}:${f.trigger_activity_id}` : "__none"} onChange={(v: string) => setF((p: any) => v === "__none" ? { ...p, trigger_activity_id: null, trigger_activity_type: null } : (() => { const [t, id] = v.split(":"); const names = actCompanies(acts.find((a) => a.type === t && a.id === id)).map((cid) => companies.find((c) => c.id === cid)?.name).filter(Boolean) as string[]; return { ...p, trigger_activity_type: t, trigger_activity_id: id, company_text: names.length ? names.join(", ") : p.company_text }; })())} options={[{ value: "__none", label: "Keine" }, ...acts.map((a) => ({ value: `${a.type}:${a.id}`, label: `${fmtDate(a.date)} · ${actLabel(a)}` }))]} /></Field></div>
+            <div className="col-span-2"><Field label="Beteiligte Firma (optional)" hint={f.trigger_activity_id ? "Automatisch aus der auslösenden Aktivität übernommen – bei Bedarf anpassen." : undefined}><Input value={f.company_text ?? ""} onChange={(e) => set("company_text")(e.target.value)} /></Field></div>
           </div>}
           <DialogFooter><Button variant="outline" onClick={() => setF(null)}>Abbrechen</Button><Button onClick={save}>Speichern</Button></DialogFooter></DialogContent>
       </Dialog>
