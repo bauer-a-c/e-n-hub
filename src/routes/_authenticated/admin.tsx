@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { ROLE_LABEL, fmtDateTime, useCompanies, useMe, useOrgs, useSetting, type Role } from "@/lib/hub";
+import { ROLE_LABEL, canEdit, fmtDate, fmtDateTime, useCompanies, useMe, useOrgs, useSetting, type Role } from "@/lib/hub";
 import { createHubUser, setHubUserRole } from "@/lib/admin.functions";
 import { PageHeader } from "@/components/hub/PageHeader";
 import { Field, OptionSelect } from "@/components/hub/Fields";
@@ -30,11 +30,11 @@ function Page() {
       <PageHeader title="Administration" subtitle={lead ? "Projektlead: volle Rechte." : "Partner-Admin: Statistik und Hinweise für die eigene Organisation."} />
       <Tabs defaultValue="stats">
         <TabsList className="mb-6">
-          <TabsTrigger value="stats">Nutzerstatistik</TabsTrigger>
+          <TabsTrigger value="stats">Nutzerstatistik</TabsTrigger><TabsTrigger value="archive">Archiv</TabsTrigger>
           {lead && <><TabsTrigger value="users">Benutzer</TabsTrigger><TabsTrigger value="lists">Auswahllisten</TabsTrigger>
             <TabsTrigger value="content">Inhalte & Logo</TabsTrigger><TabsTrigger value="merge">Firmen zusammenführen</TabsTrigger><TabsTrigger value="log">Änderungsprotokoll</TabsTrigger></>}
         </TabsList>
-        <TabsContent value="stats"><Stats /></TabsContent>
+        <TabsContent value="stats"><Stats /></TabsContent><TabsContent value="archive"><Archive /></TabsContent>
         {lead && <><TabsContent value="users"><Users /></TabsContent><TabsContent value="lists"><Lists /></TabsContent>
           <TabsContent value="content"><Content /></TabsContent><TabsContent value="merge"><Merge /></TabsContent><TabsContent value="log"><Log /></TabsContent></>}
       </Tabs>
@@ -190,4 +190,32 @@ function Log() {
   return <Table><TableHeader><TableRow><TableHead>Zeit</TableHead><TableHead>Bereich</TableHead><TableHead>Aktion</TableHead><TableHead>Von</TableHead></TableRow></TableHeader>
     <TableBody>{data.map((l) => <TableRow key={l.id}><TableCell>{fmtDateTime(l.changed_at)}</TableCell><TableCell>{T[l.table_name ?? ""] ?? l.table_name}</TableCell>
       <TableCell>{l.action === "INSERT" ? "angelegt" : l.action === "UPDATE" ? "geändert" : "gelöscht"}</TableCell><TableCell>{profiles.find((p) => p.id === l.changed_by)?.initials ?? "–"}</TableCell></TableRow>)}</TableBody></Table>;
+}
+
+const ARCH = [
+  { t: "visits", label: "Besuch", sel: "id,visit_date,archived_at,created_by,created_by_org,created_by_initials,companies(name)", name: (r: any) => `Besuch: ${r.companies?.name ?? "–"}`, date: (r: any) => r.visit_date },
+  { t: "events", label: "Workshop/Veranstaltung", sel: "id,title,date_from,archived_at,created_by,created_by_org,created_by_initials", name: (r: any) => r.title, date: (r: any) => r.date_from },
+  { t: "projects", label: "Projekt", sel: "id,title,report_date,archived_at,created_by,created_by_org,created_by_initials", name: (r: any) => r.title, date: (r: any) => r.report_date },
+  { t: "companies", label: "Firma", sel: "id,name,city,archived_at,created_by,created_by_org,created_by_initials", name: (r: any) => `${r.name} (${r.city})`, date: () => null },
+] as const;
+function Archive() {
+  const { data: me } = useMe(); const qc = useQueryClient();
+  const { data = [] } = useQuery({ queryKey: ["archive"], queryFn: async () => {
+    const out: any[] = [];
+    for (const a of ARCH) {
+      const { data } = await (supabase.from(a.t) as any).select(a.sel).not("archived_at", "is", null).order("archived_at", { ascending: false });
+      (data ?? []).forEach((r: any) => out.push({ ...r, _t: a.t, _label: a.label, _name: a.name(r), _date: a.date(r) }));
+    }
+    return out.sort((x, y) => (y.archived_at > x.archived_at ? 1 : -1));
+  } });
+  const rows = data.filter((r) => canEdit(me, r));
+  async function restore(r: any) {
+    if (!confirm(`„${r._name}“ wiederherstellen? Der Eintrag zählt danach wieder in den KPIs.`)) return;
+    const { error } = await (supabase.from(r._t) as any).update({ archived_at: null }).eq("id", r.id);
+    if (error) toast.error(error.message); else { toast.success("Wiederhergestellt."); qc.invalidateQueries(); }
+  }
+  if (!rows.length) return <p className="text-sm text-muted-foreground">Keine archivierten Einträge.</p>;
+  return <Table><TableHeader><TableRow><TableHead>Bereich</TableHead><TableHead>Eintrag</TableHead><TableHead>Datum</TableHead><TableHead>Angelegt durch</TableHead><TableHead>Archiviert am</TableHead><TableHead /></TableRow></TableHeader>
+    <TableBody>{rows.map((r) => <TableRow key={r._t + r.id}><TableCell>{r._label}</TableCell><TableCell>{r._name}</TableCell><TableCell>{fmtDate(r._date)}</TableCell><TableCell>{r.created_by_initials ?? "–"}</TableCell><TableCell>{fmtDateTime(r.archived_at)}</TableCell>
+      <TableCell><Button size="sm" variant="outline" onClick={() => restore(r)}>Wiederherstellen</Button></TableCell></TableRow>)}</TableBody></Table>;
 }
