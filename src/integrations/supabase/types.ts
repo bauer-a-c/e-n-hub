@@ -224,6 +224,7 @@ export type Database = {
           reached_estimate: number | null
           run_no: number | null
           satisfaction: number | null
+          signature_list_url: string | null
           title: string
           topic: string | null
           updated_at: string | null
@@ -253,6 +254,7 @@ export type Database = {
           reached_estimate?: number | null
           run_no?: number | null
           satisfaction?: number | null
+          signature_list_url?: string | null
           title: string
           topic?: string | null
           updated_at?: string | null
@@ -282,6 +284,7 @@ export type Database = {
           reached_estimate?: number | null
           run_no?: number | null
           satisfaction?: number | null
+          signature_list_url?: string | null
           title?: string
           topic?: string | null
           updated_at?: string | null

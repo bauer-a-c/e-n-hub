@@ -1,15 +1,15 @@
 import { AttendanceCompanies } from "@/components/hub/AttendanceCompanies";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AttendancePopup } from "@/components/hub/AttendancePopup";
 import { ActivityDetail } from "@/components/hub/ActivityDetail";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Download, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { partnersOf } from "@/lib/kpi";
 import { canEdit, lastChange, fmtDate, isAdmin, useCompanies, useMe, useOptions, useOrgs } from "@/lib/hub";
 import { noShows } from "@/lib/kpi";
-import { exportExcel } from "@/lib/export";
 import { PageHeader, Empty } from "@/components/hub/PageHeader";
 import { CompanyMultiSearch, CompanySearch, Field, OrgMultiSelect, OptionSelect } from "@/components/hub/Fields";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,7 @@ type Att = { company_id: string | null; no_company_type: string | null; register
 function Page() {
   const { data: me } = useMe(); const orgs = useOrgs(); const qc = useQueryClient();
   const { data: events = [] } = useQuery({ queryKey: ["events"], queryFn: async () => (await supabase.from("events").select("*, attendance(*)").is("archived_at", null).order("date_from", { ascending: false })).data ?? [] });
-  const [edit, setEdit] = useState<any | null>(null); const [view, setView] = useState<any | null>(null); const { data: companies = [] } = useCompanies();
+  const [edit, setEdit] = useState<any | null>(null); const [view, setView] = useState<any | null>(null); const [tn, setTn] = useState<any | null>(null); const { data: companies = [] } = useCompanies();
   async function archive(id: string) { const { error } = await supabase.from("events").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["events"] }); }
   return (
     <>
@@ -40,10 +40,11 @@ function Page() {
             return <TableRow key={e.id}><TableCell>{fmtDate(e.date_from)}</TableCell>
               <TableCell><Badge variant="outline">{e.kind === "workshop" ? `Workshop${e.run_no ? ` · DL ${e.run_no}` : ""}` : `Veranstaltung · ${e.event_mode}`}</Badge></TableCell>
               <TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setView(e)}>{e.title}</button></TableCell><TableCell><AttendanceCompanies attendance={e.attendance ?? []} companies={companies} fallbackIds={e.organizer_company_ids?.length ? e.organizer_company_ids : [e.organizer_company_id]} /></TableCell><TableCell>{partnersOf(e).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell>
-              <TableCell className="text-right">{e.event_mode === "passiv" ? `~${e.reached_estimate ?? 0}` : att}</TableCell><TableCell>{e.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(e)}</TableCell>
+              <TableCell className="text-right">{e.event_mode === "passiv" ? `~${e.reached_estimate ?? 0}` : <div className="flex flex-col items-end"><button className="font-medium text-primary hover:underline" onClick={() => setTn(e)}>{att}</button>{e.signature_list_url && <a href={e.signature_list_url} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">Unterschriftenliste ↗</a>}</div>}</TableCell><TableCell>{e.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(e)}</TableCell>
               <TableCell className="whitespace-nowrap text-right">{canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => setEdit(e)}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => archive(e.id)}>Archivieren</Button>}</TableCell></TableRow>;
           })}</TableBody></Table>)}
       <ActivityDetail title={view?.title} raw={view} onClose={() => setView(null)} />
+      <AttendancePopup ev={tn} onClose={() => setTn(null)} />
       <EventDialog ev={edit} onClose={() => setEdit(null)} />
     </>
   );
@@ -71,6 +72,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
     if (f.location?.trim() && !/^\d{5}$/.test(f.location.trim())) return void toast.error("Bitte eine gültige fünfstellige Postleitzahl angeben.");
     if (f.kind === "veranstaltung" && !f.event_mode) return void toast.error("Bitte aktiv oder passiv wählen.");
     if (passive && (!f.organizer_company_ids?.length || f.reached_estimate == null || f.reached_estimate === "")) return void toast.error("Passiv: Veranstalter und erreichte Personen sind Pflicht.");
+    if (!passive && f.signature_list_url?.trim() && !isUrl(f.signature_list_url.trim())) return void toast.error("Bitte einen gültigen Link zur unterschriebenen Teilnehmerliste angeben (beginnend mit https://).");
     if (needsTable && rows.length === 0) return void toast.error("Bitte die Teilnahme-Tabelle ausfüllen.");
     if (rows.some((r) => !r.company_id && !r.no_company_type)) return void toast.error("Jede Zeile braucht eine Firma oder einen Organisationstyp.");
     const seen = new Set<string>(); const dup = withCo.find((r) => seen.has(r.company_id!) || !seen.add(r.company_id!));
@@ -78,7 +80,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
     void miss;
     const p = { kind: f.kind, title: f.title, date_from: f.date_from, date_to: f.date_to || null, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0], format: f.format, topic: f.topic,
       location: f.location || null, run_no: ws ? Number(f.run_no) : null, feedback_link: passive ? null : f.feedback_link?.trim() || null, satisfaction: passive || f.satisfaction === "" || f.satisfaction == null ? null : Number(f.satisfaction),
-      event_mode: ws ? null : f.event_mode, organizer_company_ids: ws ? [] : f.organizer_company_ids ?? [], organizer_company_id: ws ? null : f.organizer_company_ids?.[0] ?? null, cooperation_company_ids: ws ? f.cooperation_company_ids ?? [] : [], districts: f.districts ?? [], reached_estimate: passive ? Number(f.reached_estimate) : null };
+      event_mode: ws ? null : f.event_mode, organizer_company_ids: ws ? [] : f.organizer_company_ids ?? [], organizer_company_id: ws ? null : f.organizer_company_ids?.[0] ?? null, cooperation_company_ids: ws ? f.cooperation_company_ids ?? [] : [], districts: f.districts ?? [], reached_estimate: passive ? Number(f.reached_estimate) : null, signature_list_url: passive ? null : f.signature_list_url?.trim() || null };
     const r = f.id ? await supabase.from("events").update(p).eq("id", f.id).select().single() : await supabase.from("events").insert(p).select().single();
     if (r.error) return void toast.error(r.error.message);
     const id = r.data.id;
@@ -90,12 +92,6 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
     toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["events"] }); qc.invalidateQueries({ queryKey: ["workshops"] }); onClose();
   }
 
-  function exportTable() {
-    exportExcel(`Teilnahme_${f.title ?? "Aktivitaet"}.xlsx`, [{ name: "Teilnahme", rows: rows.map((r) => {
-      const c = companies.find((x) => x.id === r.company_id);
-      return { Unternehmen: c?.name ?? `Ohne Unternehmen (${r.no_company_type})`, "Firmen-ID": c?.company_no ?? "", Angemeldet: +r.registered, Erschienen: +r.attended, "No-Shows": noShows(+r.registered, +r.attended) };
-    }) }]);
-  }
   const upd = (i: number, k: keyof Att, v: any) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
 
   return (
@@ -128,8 +124,9 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
         {f.kind && !passive && (
           <div className="mt-4 space-y-3">
             <div className="flex items-center justify-between"><h3 className="text-lg">Teilnahme-Tabelle{needsTable && <span className="text-primary"> *</span>}</h3>
-              <div className="flex gap-2"><Button size="sm" variant="outline" onClick={exportTable} disabled={!rows.length}><Download className="mr-1 h-4 w-4" />Excel</Button>
-                <Button size="sm" variant="outline" onClick={() => setRows([...rows, { company_id: null, no_company_type: null, registered: 0, attended: 0 }])}><Plus className="mr-1 h-4 w-4" />Zeile</Button></div></div>
+              <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setRows([...rows, { company_id: null, no_company_type: null, registered: 0, attended: 0 }])}><Plus className="mr-1 h-4 w-4" />Zeile</Button></div></div>
+            <p className="rounded-sm border-l-4 border-primary bg-muted px-3 py-2 text-xs text-muted-foreground">Hinweis: Die unterschriebene Teilnehmerliste ist die offizielle Quelle. Bitte im SharePoint ablegen und hier verlinken.</p>
+            <Field label="Link zur unterschriebenen Teilnehmerliste (SharePoint)"><Input type="url" placeholder="https://…sharepoint.com/…" value={f.signature_list_url ?? ""} onChange={(e) => set("signature_list_url")(e.target.value)} /></Field>
             <Table><TableHeader><TableRow><TableHead className="w-1/2">Unternehmen</TableHead><TableHead>Angemeldet</TableHead><TableHead>Erschienen</TableHead><TableHead>No-Shows</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>{rows.map((r, i) => (
                 <TableRow key={i}><TableCell className="space-y-1">
