@@ -1,4 +1,3 @@
-import { AttendanceCompanies } from "@/components/hub/AttendanceCompanies";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AttendancePopup } from "@/components/hub/AttendancePopup";
 import { ActivityDetail } from "@/components/hub/ActivityDetail";
@@ -34,12 +33,12 @@ function Page() {
     <>
       <PageHeader title="Workshops & Veranstaltungen" subtitle="Erfasst wird nach der Aktivität. Es werden keine Personen erfasst, nur Zahlen je Unternehmen." actions={<Button onClick={() => setEdit({})}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button>} />
       {events.length === 0 ? <Empty>Noch nichts erfasst.</Empty> : (
-        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Titel</TableHead><TableHead>Firma</TableHead><TableHead>Partner</TableHead><TableHead className="text-right">Teilnehmende</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead /></TableRow></TableHeader>
+        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Titel</TableHead><TableHead>Partner</TableHead><TableHead className="text-right">Teilnehmende</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{events.map((e: any) => {
             const att = (e.attendance ?? []).reduce((s: number, a: any) => s + a.attended, 0);
             return <TableRow key={e.id}><TableCell>{fmtDate(e.date_from)}</TableCell>
               <TableCell><Badge variant="outline">{e.kind === "workshop" ? `Workshop${e.run_no ? ` · DL ${e.run_no}` : ""}` : `Veranstaltung · ${e.event_mode}`}</Badge></TableCell>
-              <TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setView(e)}>{e.title}</button></TableCell><TableCell><AttendanceCompanies attendance={e.attendance ?? []} companies={companies} fallbackIds={e.organizer_company_ids?.length ? e.organizer_company_ids : [e.organizer_company_id]} /></TableCell><TableCell>{partnersOf(e).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell>
+              <TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setView(e)}>{e.title}</button></TableCell><TableCell>{partnersOf(e).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell>
               <TableCell className="text-right">{e.event_mode === "passiv" ? `~${e.reached_estimate ?? 0}` : <div className="flex flex-col items-end"><button className="font-medium text-primary hover:underline" onClick={() => setTn(e)}>{att}</button>{e.signature_list_url && <a href={e.signature_list_url} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">Unterschriftenliste ↗</a>}</div>}</TableCell><TableCell>{e.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(e)}</TableCell>
               <TableCell className="whitespace-nowrap text-right">{canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => setEdit(e)}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => archive(e.id)}>Archivieren</Button>}</TableCell></TableRow>;
           })}</TableBody></Table>)}
