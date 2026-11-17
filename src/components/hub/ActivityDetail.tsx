@@ -8,17 +8,20 @@ export const LABELS: Record<string, string> = { kind: "Art", title: "Titel", dat
 export function ActivityDetail({ title, raw, onClose }: { title?: string; raw: any | null; onClose: () => void }) {
   const orgs = useOrgs(); const { data: companies = [] } = useCompanies();
   const cname = (id?: string | null) => companies.find((c) => c.id === id)?.name;
-  const companyId = raw?.company_id ?? raw?.organizer_company_id ?? null;
+  const companyIds: string[] = raw?.company_id ? [raw.company_id] : raw?.organizer_company_ids?.length ? raw.organizer_company_ids : raw?.organizer_company_id ? [raw.organizer_company_id] : [];
+  const coop: string[] = raw?.cooperation_company_ids ?? [];
+  const link = (id: string) => <Link key={id} to="/firmen/$id" params={{ id }} className="mr-2 text-primary hover:underline">{cname(id) ?? "Firma öffnen"}</Link>;
   const att: any[] = raw?.attendance ?? [];
   return (
     <Dialog open={!!raw} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto"><DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>
         {raw && <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          {companyId && <><dt className="text-muted-foreground">Firma</dt><dd><Link to="/firmen/$id" params={{ id: companyId }} className="text-primary hover:underline">{cname(companyId) ?? "Firma öffnen"}</Link></dd></>}
-          {Object.entries(raw).filter(([k, v]) => !/(^id$|_id$|^archived|^created_by$|^updated|attendance|_org$)/.test(k) && v !== null && v !== "" && !(Array.isArray(v) && !v.length)).map(([k, v]) => (
+          {companyIds.length > 0 && <><dt className="text-muted-foreground">{raw.company_id ? "Firma" : "Veranstalter / Kooperationspartner"}</dt><dd>{companyIds.map(link)}</dd></>}
+          {coop.length > 0 && <><dt className="text-muted-foreground">Kooperationspartner</dt><dd>{coop.map(link)}</dd></>}
+          {Object.entries(raw).filter(([k, v]) => !/(^id$|_id$|^archived|^created_by$|^updated|attendance|_org$|_ids$)/.test(k) && v !== null && v !== "" && !(Array.isArray(v) && !v.length)).map(([k, v]) => (
             <Fragment key={k}><dt className="text-muted-foreground">{LABELS[k] ?? k}</dt><dd>{typeof v === "boolean" ? (v ? "ja" : "nein") : Array.isArray(v) ? v.join(", ") : /date|_at$/.test(k) ? fmtDate(String(v)) : String(v)}</dd></Fragment>))}
           <dt className="text-muted-foreground">Letzte Änderung</dt><dd>{lastChange(raw)}</dd>
-          <dt className="text-muted-foreground">Partner</dt><dd>{orgs.find((o) => o.id === raw.partner_org_id)?.code}</dd>
+          <dt className="text-muted-foreground">Partner</dt><dd>{(raw.partner_org_ids?.length ? raw.partner_org_ids : [raw.partner_org_id]).map((id: string) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</dd>
           {att.length > 0 && <><dt className="text-muted-foreground">Teilnahme</dt><dd><ul>{att.map((a, i) => <li key={i}>{a.company_id ? <Link to="/firmen/$id" params={{ id: a.company_id }} className="text-primary hover:underline">{cname(a.company_id)}</Link> : a.no_company_type}: {a.attended}/{a.registered}</li>)}</ul></dd></>}
         </dl>}
       </DialogContent></Dialog>

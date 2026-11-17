@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 type Co = { id: string; name: string };
 type Att = { company_id: string | null; no_company_type?: string | null; attended: number; registered?: number };
 
-export function AttendanceCompanies({ attendance, companies, fallbackId }: { attendance: Att[]; companies: Co[]; fallbackId?: string | null }) {
+export function AttendanceCompanies({ attendance, companies, fallbackIds = [] }: { attendance: Att[]; companies: Co[]; fallbackIds?: (string | null | undefined)[] }) {
   const [open, setOpen] = useState(false);
   const name = (a: Att) => (a.company_id ? companies.find((c) => c.id === a.company_id)?.name ?? "Firma" : `Ohne Unternehmen (${a.no_company_type ?? "–"})`);
   const sorted = [...attendance].sort((a, b) => (b.attended || 0) - (a.attended || 0) || (b.registered || 0) - (a.registered || 0) || name(a).localeCompare(name(b)));
@@ -15,8 +15,9 @@ export function AttendanceCompanies({ attendance, companies, fallbackId }: { att
     </div>
   );
   if (!sorted.length) {
-    const f = companies.find((c) => c.id === fallbackId);
-    return f ? <Link to="/firmen/$id" params={{ id: f.id }} className="text-primary hover:underline">{f.name}</Link> : <>–</>;
+    const fs = fallbackIds.map((id) => companies.find((c) => c.id === id)).filter((c): c is Co => !!c);
+    if (!fs.length) return <>–</>;
+    return <div>{fs.map((c) => <div key={c.id}><Link to="/firmen/$id" params={{ id: c.id }} className="text-primary hover:underline">{c.name}</Link></div>)}</div>;
   }
   return (
     <div>

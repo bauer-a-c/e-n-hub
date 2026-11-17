@@ -169,6 +169,13 @@ function Merge() {
     for (const [t, col] of [["visits", "company_id"], ["attendance", "company_id"], ["events", "organizer_company_id"]] as const) {
       const { error } = await (supabase.from(t) as any).update({ [col]: dst }).eq(col, src); if (error) return void toast.error(error.message);
     }
+    for (const col of ["organizer_company_ids", "cooperation_company_ids"] as const) {
+      const { data: evs } = await supabase.from("events").select(`id,${col}`).contains(col, [src]);
+      for (const e of (evs ?? []) as any[]) {
+        const ids = [...new Set((e[col] as string[]).map((x) => (x === src ? dst : x)))];
+        const { error } = await supabase.from("events").update({ [col]: ids } as any).eq("id", e.id); if (error) return void toast.error(error.message);
+      }
+    }
     await supabase.from("companies").update({ archived_at: new Date().toISOString() }).eq("id", src);
     toast.success("Zusammengeführt."); setSrc(undefined); qc.invalidateQueries();
   }

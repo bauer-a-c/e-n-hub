@@ -203,6 +203,7 @@ export type Database = {
       events: {
         Row: {
           archived_at: string | null
+          cooperation_company_ids: string[]
           created_at: string | null
           created_by: string | null
           created_by_initials: string | null
@@ -217,7 +218,9 @@ export type Database = {
           kind: string
           location: string | null
           organizer_company_id: string | null
+          organizer_company_ids: string[]
           partner_org_id: string | null
+          partner_org_ids: string[]
           reached_estimate: number | null
           run_no: number | null
           satisfaction: number | null
@@ -229,6 +232,7 @@ export type Database = {
         }
         Insert: {
           archived_at?: string | null
+          cooperation_company_ids?: string[]
           created_at?: string | null
           created_by?: string | null
           created_by_initials?: string | null
@@ -243,7 +247,9 @@ export type Database = {
           kind: string
           location?: string | null
           organizer_company_id?: string | null
+          organizer_company_ids?: string[]
           partner_org_id?: string | null
+          partner_org_ids?: string[]
           reached_estimate?: number | null
           run_no?: number | null
           satisfaction?: number | null
@@ -255,6 +261,7 @@ export type Database = {
         }
         Update: {
           archived_at?: string | null
+          cooperation_company_ids?: string[]
           created_at?: string | null
           created_by?: string | null
           created_by_initials?: string | null
@@ -269,7 +276,9 @@ export type Database = {
           kind?: string
           location?: string | null
           organizer_company_id?: string | null
+          organizer_company_ids?: string[]
           partner_org_id?: string | null
+          partner_org_ids?: string[]
           reached_estimate?: number | null
           run_no?: number | null
           satisfaction?: number | null
@@ -449,6 +458,7 @@ export type Database = {
           id: string
           kind: string
           partner_org_id: string | null
+          partner_org_ids: string[]
           report_date: string
           title: string
           updated_at: string | null
@@ -467,6 +477,7 @@ export type Database = {
           id?: string
           kind: string
           partner_org_id?: string | null
+          partner_org_ids?: string[]
           report_date?: string
           title: string
           updated_at?: string | null
@@ -485,6 +496,7 @@ export type Database = {
           id?: string
           kind?: string
           partner_org_id?: string | null
+          partner_org_ids?: string[]
           report_date?: string
           title?: string
           updated_at?: string | null
@@ -568,6 +580,7 @@ export type Database = {
           intent: string
           notes: string | null
           partner_org_id: string | null
+          partner_org_ids: string[]
           topics: string[]
           updated_at: string | null
           updated_by: string | null
@@ -588,6 +601,7 @@ export type Database = {
           intent: string
           notes?: string | null
           partner_org_id?: string | null
+          partner_org_ids?: string[]
           topics?: string[]
           updated_at?: string | null
           updated_by?: string | null
@@ -608,6 +622,7 @@ export type Database = {
           intent?: string
           notes?: string | null
           partner_org_id?: string | null
+          partner_org_ids?: string[]
           topics?: string[]
           updated_at?: string | null
           updated_by?: string | null

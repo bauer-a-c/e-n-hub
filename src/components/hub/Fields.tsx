@@ -6,7 +6,8 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { ChevronsUpDown, Plus } from "lucide-react";
-import { useCompanies } from "@/lib/hub";
+import { useCompanies, useOrgs } from "@/lib/hub";
+import { X } from "lucide-react";
 import { CompanyDialog } from "@/components/hub/CompanyDialog";
 
 export function Field({ label, required, children, hint }: { label: string; required?: boolean; children: ReactNode; hint?: string }) {
@@ -68,5 +69,32 @@ export function CompanySearch({ value, onChange }: { value?: string | null | und
       </Popover>
       <CompanyDialog open={create} onOpenChange={setCreate} initialName={q} onSaved={(id) => onChange(id)} />
     </>
+  );
+}
+
+export function OrgMultiSelect({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const orgs = useOrgs();
+  return (
+    <div className="grid grid-cols-2 gap-2 rounded-sm border p-3">
+      {orgs.map((o) => (
+        <label key={o.id} className="flex items-center gap-2 text-sm">
+          <Checkbox checked={value.includes(o.id)} onCheckedChange={(c) => onChange(c ? [...value, o.id] : value.filter((x) => x !== o.id))} />{o.name}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+export function CompanyMultiSearch({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const { data: companies = [] } = useCompanies();
+  return (
+    <div className="space-y-2">
+      {value.length > 0 && <div className="flex flex-wrap gap-1">{value.map((id) => (
+        <span key={id} className="inline-flex items-center gap-1 rounded-sm border bg-muted px-2 py-0.5 text-sm">
+          {companies.find((c) => c.id === id)?.name ?? "Firma"}
+          <button type="button" aria-label="Entfernen" onClick={() => onChange(value.filter((x) => x !== id))}><X className="h-3 w-3" /></button>
+        </span>))}</div>}
+      <CompanySearch key={value.join(",")} value={null} onChange={(id) => !value.includes(id) && onChange([...value, id])} />
+    </div>
   );
 }

@@ -22,10 +22,15 @@ export function quarterOf(date: string): string {
 }
 
 export type Filter = { from?: string | undefined; to?: string | undefined; org?: string | undefined };
-export function inFilter(date: string, org: string | null, f: Filter): boolean {
+/** Partner orgs of a row: multi-select list, falling back to the legacy single column. */
+export function partnersOf(r: { partner_org_ids?: string[] | null; partner_org_id?: string | null }): string[] {
+  return r.partner_org_ids?.length ? r.partner_org_ids : r.partner_org_id ? [r.partner_org_id] : [];
+}
+// A row with several partners matches each partner's filter, but is still one row in totals (no double counting).
+export function inFilter(date: string, org: string | null | string[], f: Filter): boolean {
   if (f.from && date < f.from) return false;
   if (f.to && date > f.to) return false;
-  if (f.org && org !== f.org) return false;
+  if (f.org && !(Array.isArray(org) ? org.includes(f.org) : org === f.org)) return false;
   return true;
 }
 

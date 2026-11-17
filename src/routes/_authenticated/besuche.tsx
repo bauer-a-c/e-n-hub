@@ -5,9 +5,10 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { partnersOf } from "@/lib/kpi";
 import { canEdit, lastChange, fmtDate, isAdmin, useCompanies, useMe, useOptions, useOrgs } from "@/lib/hub";
 import { PageHeader, Empty } from "@/components/hub/PageHeader";
-import { CompanySearch, Field, MultiSelect, OptionSelect } from "@/components/hub/Fields";
+import { CompanySearch, Field, OrgMultiSelect, MultiSelect, OptionSelect } from "@/components/hub/Fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,7 +35,7 @@ function Page() {
         <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Besuch</TableHead><TableHead>Firma</TableHead><TableHead>Partner</TableHead><TableHead>Absicht</TableHead><TableHead>Themen</TableHead><TableHead>Wdh.</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{visits.map((v) => (
             <TableRow key={v.id}><TableCell>{fmtDate(v.visit_date)}</TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setView(v)}>Besuch: {cname(v.company_id)}</button></TableCell><TableCell><Link to="/firmen/$id" params={{ id: v.company_id }} className="text-primary hover:underline">{cname(v.company_id)}</Link></TableCell>
-              <TableCell>{orgs.find((o) => o.id === v.partner_org_id)?.code}</TableCell><TableCell>{v.intent}</TableCell>
+              <TableCell>{partnersOf(v).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell><TableCell>{v.intent}</TableCell>
               <TableCell className="max-w-xs text-xs">{v.topics.join(", ")}</TableCell><TableCell>{repeat(v) && <Badge variant="outline">ja</Badge>}</TableCell>
               <TableCell>{v.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(v)}</TableCell>
               <TableCell className="space-x-1 whitespace-nowrap text-right">{canEdit(me, v) && <Button size="sm" variant="ghost" onClick={() => setEdit(v)}>Bearbeiten</Button>}
@@ -50,11 +51,11 @@ function VisitDialog({ visit, onClose }: { visit: any | null; onClose: () => voi
   const qc = useQueryClient(); const orgs = useOrgs(); const intents = useOptions("intent"); const needs = useOptions("need");
   const { data: workshops = [] } = useQuery({ queryKey: ["workshops"], queryFn: async () => (await supabase.from("events").select("id,title,run_no,date_from").eq("kind", "workshop").is("archived_at", null).order("date_from", { ascending: false })).data ?? [] });
   const [f, setF] = useState<any>({});
-  useEffect(() => { if (visit) setF({ topics: [], in_workshop: false, ...visit, in_workshop_s: visit.in_workshop ? "ja" : visit.id ? "nein" : "" }); }, [visit]);
+  useEffect(() => { if (visit) setF({ topics: [], partner_org_ids: partnersOf(visit), in_workshop: false, ...visit, in_workshop_s: visit.in_workshop ? "ja" : visit.id ? "nein" : "" }); }, [visit]);
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
   async function save() {
-    if (!f.company_id || !f.visit_date || !f.partner_org_id || !f.intent || !f.topics?.length || !f.in_workshop_s || (f.in_workshop_s === "ja" && !f.workshop_id)) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
-    const p = { company_id: f.company_id, visit_date: f.visit_date, partner_org_id: f.partner_org_id, intent: f.intent, topics: f.topics,
+    if (!f.company_id || !f.visit_date || !f.partner_org_ids?.length || !f.intent || !f.topics?.length || !f.in_workshop_s || (f.in_workshop_s === "ja" && !f.workshop_id)) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
+    const p = { company_id: f.company_id, visit_date: f.visit_date, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0], intent: f.intent, topics: f.topics,
       in_workshop: f.in_workshop_s === "ja", workshop_id: f.in_workshop_s === "ja" ? f.workshop_id : null, feedback: f.feedback || null, notes: f.notes || null };
     const r = f.id ? await supabase.from("visits").update(p).eq("id", f.id) : await supabase.from("visits").insert(p);
     if (r.error) return void toast.error(r.error.message);
@@ -67,7 +68,7 @@ function VisitDialog({ visit, onClose }: { visit: any | null; onClose: () => voi
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2"><Field label="Firma" required><CompanySearch value={f.company_id} onChange={set("company_id")} /></Field></div>
           <Field label="Datum" required><Input type="date" value={f.visit_date ?? ""} onChange={(e) => set("visit_date")(e.target.value)} /></Field>
-          <Field label="Verantwortlicher Partner" required><OptionSelect value={f.partner_org_id} onChange={set("partner_org_id")} options={orgs.map((o) => ({ value: o.id, label: o.name }))} /></Field>
+          <Field label="Verantwortliche Partner" required><OrgMultiSelect value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
           <Field label="Besuchsabsicht" required><OptionSelect value={f.intent} onChange={set("intent")} options={intents} /></Field>
           <Field label="Im Rahmen eines Workshops" required><OptionSelect value={f.in_workshop_s} onChange={set("in_workshop_s")} options={["ja", "nein"]} /></Field>
           {f.in_workshop_s === "ja" && <div className="col-span-2"><Field label="Workshop" required><OptionSelect value={f.workshop_id} onChange={set("workshop_id")} options={workshops.map((w) => ({ value: w.id, label: `${w.title}${w.run_no ? ` · Durchlauf ${w.run_no}` : ""} (${fmtDate(w.date_from)})` }))} /></Field></div>}

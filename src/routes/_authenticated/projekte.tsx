@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { partnersOf } from "@/lib/kpi";
 import { canEdit, lastChange, fmtDate, isAdmin, useMe, useOptions, useOrgs } from "@/lib/hub";
 import { PageHeader, Empty } from "@/components/hub/PageHeader";
-import { Field, OptionSelect } from "@/components/hub/Fields";
+import { Field, OrgMultiSelect, OptionSelect } from "@/components/hub/Fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,8 +26,8 @@ function Page() {
   const [f, setF] = useState<any | null>(null);
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
   async function save() {
-    if (!f.title || !f.kind || !f.report_date || !f.partner_org_id) return void toast.error("Bitte Titel, Art, Datum und Partner angeben.");
-    const p = { title: f.title, kind: f.kind, funding: Number(f.funding || 0), description: f.description || null, company_text: f.company_text || null, report_date: f.report_date, partner_org_id: f.partner_org_id };
+    if (!f.title || !f.kind || !f.report_date || !f.partner_org_ids?.length) return void toast.error("Bitte Titel, Art, Datum und Partner angeben.");
+    const p = { title: f.title, kind: f.kind, funding: Number(f.funding || 0), description: f.description || null, company_text: f.company_text || null, report_date: f.report_date, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0] };
     const r = f.id ? await supabase.from("projects").update(p).eq("id", f.id) : await supabase.from("projects").insert(p);
     if (r.error) return void toast.error(r.error.message);
     toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["projects"] }); setF(null);
@@ -34,12 +35,12 @@ function Page() {
   async function archive(id: string) { const { error } = await supabase.from("projects").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["projects"] }); }
   return (
     <>
-      <PageHeader title="Projekte & Skizzen" subtitle="Gezählt wird die Initiierung, nicht die Bewilligung." actions={<Button onClick={() => setF({ report_date: new Date().toISOString().slice(0, 10), partner_org_id: me?.profile?.org_id })}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button>} />
+      <PageHeader title="Projekte & Skizzen" subtitle="Gezählt wird die Initiierung, nicht die Bewilligung." actions={<Button onClick={() => setF({ report_date: new Date().toISOString().slice(0, 10), partner_org_ids: me?.profile?.org_id ? [me.profile.org_id] : [] })}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button>} />
       {rows.length === 0 ? <Empty>Noch keine Projekte erfasst.</Empty> : (
         <Table><TableHeader><TableRow><TableHead>Meldung</TableHead><TableHead>Titel</TableHead><TableHead>Art</TableHead><TableHead className="text-right">Fördermittel</TableHead><TableHead>Partner</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.report_date)}</TableCell><TableCell>{r.title}</TableCell><TableCell>{r.kind}</TableCell><TableCell className="text-right">{eur(Number(r.funding ?? 0))}</TableCell>
-            <TableCell>{orgs.find((o) => o.id === r.partner_org_id)?.code}</TableCell><TableCell>{r.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r)}</TableCell>
-            <TableCell className="whitespace-nowrap text-right">{canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => setF(r)}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => archive(r.id)}>Archivieren</Button>}</TableCell></TableRow>)}</TableBody></Table>)}
+            <TableCell>{partnersOf(r).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell><TableCell>{r.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r)}</TableCell>
+            <TableCell className="whitespace-nowrap text-right">{canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => setF({ ...r, partner_org_ids: partnersOf(r as any) })}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => archive(r.id)}>Archivieren</Button>}</TableCell></TableRow>)}</TableBody></Table>)}
       <Dialog open={!!f} onOpenChange={(o) => !o && setF(null)}>
         <DialogContent className="max-w-xl"><DialogHeader><DialogTitle>{f?.id ? "Eintrag bearbeiten" : "Neues Projekt / neue Skizze"}</DialogTitle></DialogHeader>
           {f && <div className="grid grid-cols-2 gap-4">
@@ -47,7 +48,7 @@ function Page() {
             <Field label="Art" required><OptionSelect value={f.kind} onChange={set("kind")} options={kinds} /></Field>
             <Field label="Fördermittel (Euro)"><Input type="number" min={0} value={f.funding ?? ""} onChange={(e) => set("funding")(e.target.value)} /></Field>
             <Field label="Datum der Meldung" required><Input type="date" value={f.report_date ?? ""} onChange={(e) => set("report_date")(e.target.value)} /></Field>
-            <Field label="Verantwortlicher Partner" required><OptionSelect value={f.partner_org_id} onChange={set("partner_org_id")} options={orgs.map((o) => ({ value: o.id, label: o.name }))} /></Field>
+            <Field label="Verantwortliche Partner" required><OrgMultiSelect value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
             <div className="col-span-2"><Field label="Kurzbeschreibung" hint="Möglichst anonymisiert, ohne Unternehmensname."><Textarea value={f.description ?? ""} onChange={(e) => set("description")(e.target.value)} /></Field></div>
             <div className="col-span-2"><Field label="Beteiligte Firma (optional)"><Input value={f.company_text ?? ""} onChange={(e) => set("company_text")(e.target.value)} /></Field></div>
           </div>}

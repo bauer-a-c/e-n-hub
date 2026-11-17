@@ -1,0 +1,9 @@
+ALTER TABLE public.visits ADD COLUMN partner_org_ids uuid[] NOT NULL DEFAULT '{}';
+ALTER TABLE public.events ADD COLUMN partner_org_ids uuid[] NOT NULL DEFAULT '{}';
+ALTER TABLE public.projects ADD COLUMN partner_org_ids uuid[] NOT NULL DEFAULT '{}';
+ALTER TABLE public.events ADD COLUMN organizer_company_ids uuid[] NOT NULL DEFAULT '{}';
+ALTER TABLE public.events ADD COLUMN cooperation_company_ids uuid[] NOT NULL DEFAULT '{}';
+UPDATE public.visits SET partner_org_ids = ARRAY[partner_org_id] WHERE partner_org_id IS NOT NULL;
+UPDATE public.events SET partner_org_ids = ARRAY[partner_org_id] WHERE partner_org_id IS NOT NULL;
+UPDATE public.projects SET partner_org_ids = ARRAY[partner_org_id] WHERE partner_org_id IS NOT NULL;
+UPDATE public.events SET organizer_company_ids = ARRAY[organizer_company_id] WHERE organizer_company_id IS NOT NULL;

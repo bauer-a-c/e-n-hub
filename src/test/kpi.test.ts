@@ -15,3 +15,14 @@ describe("KPI rules", () => {
     expect(pkpi2([v("2026-01-01"), v("2026-02-01")], [], []).value).toBe(1);
   });
 });
+
+import { inFilter as _inF, partnersOf as _po, pkpi5 as _p5 } from "@/lib/kpi";
+describe("mehrere Partner", () => {
+  it("Eintrag mit zwei Partnern zählt bei jedem Partner, im Gesamtergebnis aber nur einmal", () => {
+    const p = { kind: "Skizze", funding: 0, report_date: "2026-01-01", partner_org_id: "A", partner_org_ids: ["A", "B"] };
+    expect(_inF(p.report_date, _po(p), { org: "A" })).toBe(true);
+    expect(_inF(p.report_date, _po(p), { org: "B" })).toBe(true);
+    expect(_inF(p.report_date, _po(p), { org: "C" })).toBe(false);
+    expect(_p5([p].filter((x) => _inF(x.report_date, _po(x), {}))).value).toBe(1);
+  });
+});
