@@ -9,6 +9,7 @@ import { createHubUser, setHubUserRole } from "@/lib/admin.functions";
 import { LIGHT_CLASS, agoLabel, daysSince, lightFor } from "@/lib/entryStatus";
 import { PageHeader } from "@/components/hub/PageHeader";
 import { Field, OptionSelect } from "@/components/hub/Fields";
+import { ProfilesAdmin } from "@/components/hub/ProjectProfiles";
 import { Logo } from "@/components/hub/Logo";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -132,11 +133,11 @@ function Lists() {
 
 function Content() {
   const qc = useQueryClient();
-  const ov = useSetting<{ text?: string }>("project_overview").data, pa = useSetting<{ text?: string }>("partners").data;
+  const pa = useSetting<{ text?: string }>("partners").data;
   const docs = useSetting<{ items?: { title: string; url: string }[] }>("documents").data;
   const tpl = useSetting<{ sections?: string[] }>("report_template").data;
-  const [o, setO] = useState(""); const [p, setP] = useState(""); const [d, setD] = useState(""); const [t, setT] = useState("");
-  useEffect(() => { setO(ov?.text ?? ""); }, [ov]); useEffect(() => { setP(pa?.text ?? ""); }, [pa]);
+  const [p, setP] = useState(""); const [d, setD] = useState(""); const [t, setT] = useState("");
+  useEffect(() => { setP(pa?.text ?? ""); }, [pa]);
   useEffect(() => { setD((docs?.items ?? []).map((x) => `${x.title} | ${x.url}`).join("\n")); }, [docs]);
   useEffect(() => { setT((tpl?.sections ?? []).join("\n")); }, [tpl]);
   async function save(key: string, value: any) {
@@ -154,7 +155,7 @@ function Content() {
         <Logo className="h-14" /><Input type="file" accept="image/png,image/svg+xml,image/jpeg" onChange={(e) => e.target.files?.[0] && uploadLogo(e.target.files[0])} />
         <Button variant="outline" onClick={() => save("branding", { logo_url: null })}>Platzhalter wiederherstellen</Button>
         <p className="text-xs text-muted-foreground">Erscheint in Kopfzeile, Anmeldeseite und Berichten.</p></CardContent></Card>
-      <Card><CardHeader><CardTitle>Projektübersicht (Dashboard)</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={o} onChange={(e) => setO(e.target.value)} /><Button onClick={() => save("project_overview", { text: o })}>Speichern</Button></CardContent></Card>
+      <ProfilesAdmin />
       <Card><CardHeader><CardTitle>Projektpartner (Dashboard)</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={p} onChange={(e) => setP(e.target.value)} placeholder="Partner und Zuständigkeiten" /><Button onClick={() => save("partners", { text: p })}>Speichern</Button></CardContent></Card>
       <Card><CardHeader><CardTitle>Wichtigste Dokumente</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={d} onChange={(e) => setD(e.target.value)} placeholder="Titel | https://sharepoint-link (eine Zeile je Dokument)" />
         <Button onClick={() => save("documents", { items: d.split("\n").map((l) => l.split("|").map((s) => s.trim())).filter(([a, b]) => a && b).map(([title, url]) => ({ title, url })) })}>Speichern</Button></CardContent></Card>
