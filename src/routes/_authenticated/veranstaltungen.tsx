@@ -72,7 +72,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
     if (f.location?.trim() && !/^\d{5}$/.test(f.location.trim())) return void toast.error("Bitte eine gültige fünfstellige Postleitzahl angeben.");
     if (f.kind === "veranstaltung" && !f.event_mode) return void toast.error("Bitte aktiv oder passiv wählen.");
     if (passive && (!f.organizer_company_ids?.length || f.reached_estimate == null || f.reached_estimate === "")) return void toast.error("Passiv: Veranstalter und erreichte Personen sind Pflicht.");
-    if (!passive && f.signature_list_url?.trim() && !isUrl(f.signature_list_url.trim())) return void toast.error("Bitte einen gültigen Link zur unterschriebenen Teilnehmerliste angeben (beginnend mit https://).");
+    if (!passive && !isUrl(f.signature_list_url?.trim() ?? "")) return void toast.error("Bitte einen gültigen Link zur unterschriebenen Teilnehmerliste angeben (beginnend mit https://).");
     if (needsTable && rows.length === 0) return void toast.error("Bitte die Teilnahme-Tabelle ausfüllen.");
     if (rows.some((r) => !r.company_id && !r.no_company_type)) return void toast.error("Jede Zeile braucht eine Firma oder einen Organisationstyp.");
     const seen = new Set<string>(); const dup = withCo.find((r) => seen.has(r.company_id!) || !seen.add(r.company_id!));
@@ -126,7 +126,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
             <div className="flex items-center justify-between"><h3 className="text-lg">Teilnahme-Tabelle{needsTable && <span className="text-primary"> *</span>}</h3>
               <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setRows([...rows, { company_id: null, no_company_type: null, registered: 0, attended: 0 }])}><Plus className="mr-1 h-4 w-4" />Zeile</Button></div></div>
             <p className="rounded-sm border-l-4 border-primary bg-muted px-3 py-2 text-xs text-muted-foreground">Hinweis: Die unterschriebene Teilnehmerliste ist die offizielle Quelle. Bitte im SharePoint ablegen und hier verlinken.</p>
-            <Field label="Link zur unterschriebenen Teilnehmerliste (SharePoint)"><Input type="url" placeholder="https://…sharepoint.com/…" value={f.signature_list_url ?? ""} onChange={(e) => set("signature_list_url")(e.target.value)} /></Field>
+            <Field label="Link zur unterschriebenen Teilnehmerliste (SharePoint) *"><Input type="url" placeholder="https://…sharepoint.com/…" value={f.signature_list_url ?? ""} onChange={(e) => set("signature_list_url")(e.target.value)} /></Field>
             <Table><TableHeader><TableRow><TableHead className="w-1/2">Unternehmen</TableHead><TableHead>Angemeldet</TableHead><TableHead>Erschienen</TableHead><TableHead>No-Shows</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>{rows.map((r, i) => (
                 <TableRow key={i}><TableCell className="space-y-1">
