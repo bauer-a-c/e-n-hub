@@ -9,6 +9,7 @@ import { createHubUser, setHubUserRole } from "@/lib/admin.functions";
 import { LIGHT_CLASS, agoLabel, daysSince, lightFor } from "@/lib/entryStatus";
 import { PageHeader } from "@/components/hub/PageHeader";
 import { Field, OptionSelect } from "@/components/hub/Fields";
+import { DocumentsAdmin } from "@/components/hub/DocumentsAdmin";
 import { PartnersAdmin } from "@/components/hub/PartnerProfiles";
 import { ProfilesAdmin } from "@/components/hub/ProjectProfiles";
 import { Logo } from "@/components/hub/Logo";
@@ -158,8 +159,7 @@ function Content() {
         <p className="text-xs text-muted-foreground">Erscheint in Kopfzeile, Anmeldeseite und Berichten.</p></CardContent></Card>
       <ProfilesAdmin />
       <PartnersAdmin />
-      <Card><CardHeader><CardTitle>Wichtigste Dokumente</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={d} onChange={(e) => setD(e.target.value)} placeholder="Titel | https://sharepoint-link (eine Zeile je Dokument)" />
-        <Button onClick={() => save("documents", { items: d.split("\n").map((l) => l.split("|").map((s) => s.trim())).filter(([a, b]) => a && b).map(([title, url]) => ({ title, url })) })}>Speichern</Button></CardContent></Card>
+      <DocumentsAdmin />
       <Card><CardHeader><CardTitle>Berichtsvorlage: Abschnitte</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={t} onChange={(e) => setT(e.target.value)} placeholder="Ein Abschnitt je Zeile" />
         <Button onClick={() => save("report_template", { sections: t.split("\n").map((s) => s.trim()).filter(Boolean) })}>Speichern</Button></CardContent></Card>
     </div>
