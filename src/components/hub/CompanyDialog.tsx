@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Field, OptionSelect } from "@/components/hub/Fields";
-import { WZ_2025 } from "@/lib/wz";
+import { WZ_2025, wzSection } from "@/lib/wz";
 import { useCompanies, useOptions } from "@/lib/hub";
 
 export const norm = (s?: string | null) => (s ?? "").toLowerCase().replace(/https?:\/\/|www\.|gmbh|ag|kg|&|co\.?|[^a-z0-9äöüß]/g, "");
@@ -55,7 +55,7 @@ export function CompanyDialog({ open, onOpenChange, company, initialName, onSave
           <div className="col-span-2"><Field label="Name" required><Input value={f.name} onChange={(e) => set("name")(e.target.value)} /></Field></div>
           <Field label="Postleitzahl" required><Input inputMode="numeric" maxLength={5} placeholder="z. B. 86150" value={f.city} onChange={(e) => set("city")(e.target.value)} /></Field>
           <Field label="Ort" required><Input value={f.place ?? ""} onChange={(e) => set("place")(e.target.value)} /></Field>
-          <div className="col-span-2"><Field label="Wirtschaftszweig (WZ 2025)" required><OptionSelect value={f.industry} onChange={set("industry")} options={industries} /></Field></div>
+          <div className="col-span-2"><Field label="Wirtschaftszweig (WZ 2025)" required><OptionSelect value={f.industry} onChange={set("industry")} options={industries} />{f.industry && <p className="mt-1 text-xs text-muted-foreground">Abschnitt: {wzSection(f.industry)}</p>}</Field></div>
           <Field label="Website"><Input value={f.website ?? ""} onChange={(e) => set("website")(e.target.value)} /></Field>
           <Field label="Organisationstyp" required><OptionSelect value={f.org_type} onChange={set("org_type")} options={types} /></Field>
           <Field label="Größe" required><OptionSelect value={f.size} onChange={set("size")} options={sizes} /></Field>

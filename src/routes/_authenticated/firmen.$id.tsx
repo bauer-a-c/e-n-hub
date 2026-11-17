@@ -1,3 +1,4 @@
+import { wzSection } from "@/lib/wz";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -35,7 +36,7 @@ function Profile() {
       <div className="mb-6 grid grid-cols-4 gap-4">{stat.map(([l, v]) => <Card key={l as string}><CardContent className="pt-6"><div className="text-xs uppercase text-muted-foreground">{l}</div><div className="mt-1 font-display text-3xl text-primary">{v}</div></CardContent></Card>)}</div>
       <div className="grid gap-6 md:grid-cols-2">
         <Card><CardHeader><CardTitle>Stammdaten</CardTitle></CardHeader><CardContent className="space-y-1 text-sm">
-          <div>Wirtschaftszweig: {c.industry}</div><div>Organisationstyp: {c.org_type}</div><div>Größe: {c.size}</div>
+          <div>Wirtschaftszweig: {c.industry}</div><div>Abschnitt: {wzSection(c.industry)}</div><div>Organisationstyp: {c.org_type}</div><div>Größe: {c.size}</div>
           <div>Website: {c.website ?? "–"}</div>{c.coop_link && <div><a className="text-primary underline" href={c.coop_link} target="_blank" rel="noreferrer">Kooperationsvereinbarung</a></div>}
           <div className="pt-2 text-xs text-muted-foreground">Angelegt durch: {c.created_by_initials ?? "–"} am {fmtDate(c.created_at)}</div></CardContent></Card>
         <Card><CardHeader><CardTitle>Teilnahmen</CardTitle></CardHeader><CardContent className="text-sm">
