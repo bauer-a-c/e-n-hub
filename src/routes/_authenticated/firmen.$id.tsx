@@ -1,4 +1,5 @@
 import { wzSection } from "@/lib/wz";
+import { exportExcel } from "@/lib/export";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -32,6 +33,11 @@ function Profile() {
     <>
       <PageHeader title={c.name} subtitle={`${c.company_no} · ${c.city} ${c.place ?? ""} · ${c.status}`} actions={<>
         <Button variant="outline" asChild><Link to="/firmen">Zurück</Link></Button>
+        <Button variant="outline" onClick={() => exportExcel(`Firmenprofil_${c.name}.xlsx`, [
+          { name: "Stammdaten", rows: [{ "Firmen-Nr.": c.company_no, Name: c.name, PLZ: c.city, Ort: c.place ?? "", Wirtschaftszweig: c.industry, Abschnitt: wzSection(c.industry), Organisationstyp: c.org_type, "Größe": c.size, Website: c.website ?? "", Status: c.status, Kooperationsvereinbarung: c.coop_agreement ? "ja" : "nein", Kooperationsdatum: c.coop_date ? fmtDate(c.coop_date) : "", Kooperationslink: c.coop_link ?? "", Kontakte: visits.length + parts.length, Teilnahmen: parts.length, Besuche: visits.length, "Angelegt durch": c.created_by_initials ?? "", "Angelegt am": fmtDate(c.created_at), "Letzte Änderung": `${fmtDate(c.updated_at)} · ${c.updated_by_initials ?? ""}` }] },
+          { name: "Besuche", rows: visits.length ? visits.map((v) => ({ Datum: fmtDate(v.visit_date), Anlass: v.intent, Themen: (v.topics ?? []).join(", "), "Angelegt durch": v.created_by_initials ?? "" })) : [{ Hinweis: "Keine Besuche" }] },
+          { name: "Teilnahmen", rows: att.length ? att.map((a: any) => ({ Datum: fmtDate(a.events?.date_from), Titel: a.events?.title ?? "", Durchlauf: a.events?.run_no ?? "", Angemeldet: a.registered, Erschienen: a.attended })) : [{ Hinweis: "Keine Teilnahmen" }] },
+        ])}>Excel-Export</Button>
         {canEdit(me, c) && <Button onClick={() => setEdit(true)}>Bearbeiten</Button>}</>} />
       <div className="mb-6 grid grid-cols-4 gap-4">{stat.map(([l, v]) => <Card key={l as string}><CardContent className="pt-6"><div className="text-xs uppercase text-muted-foreground">{l}</div><div className="mt-1 font-display text-3xl text-primary">{v}</div></CardContent></Card>)}</div>
       <div className="grid gap-6 md:grid-cols-2">
