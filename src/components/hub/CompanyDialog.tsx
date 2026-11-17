@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Field, OptionSelect } from "@/components/hub/Fields";
+import { WZ_2025 } from "@/lib/wz";
 import { useCompanies, useOptions } from "@/lib/hub";
 
 export const norm = (s?: string | null) => (s ?? "").toLowerCase().replace(/https?:\/\/|www\.|gmbh|ag|kg|&|co\.?|[^a-z0-9äöüß]/g, "");
@@ -21,8 +22,8 @@ export function findDupes(all: any[], c: { id?: string; name?: string | null; we
 export function CompanyDialog({ open, onOpenChange, company, initialName, onSaved }: { open: boolean; onOpenChange: (o: boolean) => void; company?: any; initialName?: string; onSaved?: (id: string) => void }) {
   const qc = useQueryClient();
   const { data: all = [] } = useCompanies();
-  const industries = useOptions("industry"), types = useOptions("org_type"), sizes = useOptions("size");
-  const empty = { name: "", city: "", website: "", industry: "", org_type: "", size: "", coop_agreement: false, coop_date: "", coop_link: "" };
+  const industries = WZ_2025, types = useOptions("org_type"), sizes = useOptions("size");
+  const empty = { name: "", city: "", place: "", website: "", industry: "", org_type: "", size: "", coop_agreement: false, coop_date: "", coop_link: "" };
   const [f, setF] = useState<any>(empty);
   useEffect(() => { if (open) setF(company ? { ...empty, ...company } : { ...empty, name: initialName ?? "" }); }, [open]);
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
@@ -35,9 +36,9 @@ export function CompanyDialog({ open, onOpenChange, company, initialName, onSave
   }, [f.name, f.website, f.city, all]);
 
   async function save() {
-    for (const k of ["name", "city", "industry", "org_type", "size"]) if (!f[k]) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
+    for (const k of ["name", "city", "place", "industry", "org_type", "size"]) if (!f[k]) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
     if (!/^\d{5}$/.test(String(f.city).trim())) return void toast.error("Bitte eine gültige fünfstellige Postleitzahl angeben.");
-    const payload = { name: f.name, city: String(f.city).trim(), website: f.website || null, industry: f.industry, org_type: f.org_type, size: f.size,
+    const payload = { name: f.name, city: String(f.city).trim(), place: String(f.place).trim(), website: f.website || null, industry: f.industry, org_type: f.org_type, size: f.size,
       coop_agreement: !!f.coop_agreement, coop_date: f.coop_date || null, coop_link: f.coop_link || null };
     const res = company ? await supabase.from("companies").update(payload).eq("id", company.id).select().single()
                         : await supabase.from("companies").insert(payload).select().single();
@@ -53,8 +54,9 @@ export function CompanyDialog({ open, onOpenChange, company, initialName, onSave
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2"><Field label="Name" required><Input value={f.name} onChange={(e) => set("name")(e.target.value)} /></Field></div>
           <Field label="Postleitzahl" required><Input inputMode="numeric" maxLength={5} placeholder="z. B. 86150" value={f.city} onChange={(e) => set("city")(e.target.value)} /></Field>
+          <Field label="Ort" required><Input value={f.place ?? ""} onChange={(e) => set("place")(e.target.value)} /></Field>
+          <div className="col-span-2"><Field label="Wirtschaftszweig (WZ 2025)" required><OptionSelect value={f.industry} onChange={set("industry")} options={industries} /></Field></div>
           <Field label="Website"><Input value={f.website ?? ""} onChange={(e) => set("website")(e.target.value)} /></Field>
-          <Field label="Branche" required><OptionSelect value={f.industry} onChange={set("industry")} options={industries} /></Field>
           <Field label="Organisationstyp" required><OptionSelect value={f.org_type} onChange={set("org_type")} options={types} /></Field>
           <Field label="Größe" required><OptionSelect value={f.size} onChange={set("size")} options={sizes} /></Field>
           <Field label="Kooperationsvereinbarung"><div className="flex h-9 items-center"><Switch checked={!!f.coop_agreement} onCheckedChange={set("coop_agreement")} /></div></Field>

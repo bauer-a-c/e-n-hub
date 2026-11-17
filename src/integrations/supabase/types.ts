@@ -147,6 +147,7 @@ export type Database = {
           industry: string
           name: string
           org_type: string
+          place: string | null
           size: string
           status: string
           updated_at: string | null
@@ -169,6 +170,7 @@ export type Database = {
           industry: string
           name: string
           org_type: string
+          place?: string | null
           size: string
           status?: string
           updated_at?: string | null
@@ -191,6 +193,7 @@ export type Database = {
           industry?: string
           name?: string
           org_type?: string
+          place?: string | null
           size?: string
           status?: string
           updated_at?: string | null

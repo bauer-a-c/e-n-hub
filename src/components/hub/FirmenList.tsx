@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { WZ_2025 } from "@/lib/wz";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -21,9 +22,9 @@ export function FirmenList() {
   const { data: companies = [] } = useCompanies();
   const [q, setQ] = useState(""); const [open, setOpen] = useState(false); const [imp, setImp] = useState(false);
   const [flt, setFlt] = useState({ industry: ALL, org_type: ALL, size: ALL, status: ALL });
-  const industries = useOptions("industry"), types = useOptions("org_type"), sizes = useOptions("size");
+  const industries = WZ_2025, types = useOptions("org_type"), sizes = useOptions("size");
   const rows = useMemo(() => companies.filter((c) =>
-    (!q || `${c.name} ${c.city}`.toLowerCase().includes(q.toLowerCase())) &&
+    (!q || `${c.name} ${c.city} ${c.place ?? ""}`.toLowerCase().includes(q.toLowerCase())) &&
     (flt.industry === ALL || c.industry === flt.industry) && (flt.org_type === ALL || c.org_type === flt.org_type) &&
     (flt.size === ALL || c.size === flt.size) && (flt.status === ALL || c.status === flt.status)), [companies, q, flt]);
   const sel = (k: keyof typeof flt, opts: string[], label: string) => (
@@ -40,12 +41,12 @@ export function FirmenList() {
   return (
     <>
       <PageHeader title="Firmen" subtitle="Zentrale Datenbank. Alle Reiter greifen über die Firmen-ID zu." actions={<>
-        <Button variant="outline" onClick={() => exportExcel("Firmen.xlsx", [{ name: "Firmen", rows: rows.map((c) => ({ "Firmen-ID": c.company_no, Name: c.name, Postleitzahl: c.city, Website: c.website, Branche: c.industry, Organisationstyp: c.org_type, Größe: c.size, Status: c.status, Kooperation: c.coop_agreement ? "ja" : "nein", "Eingetragen von": c.created_by_initials })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>
+        <Button variant="outline" onClick={() => exportExcel("Firmen.xlsx", [{ name: "Firmen", rows: rows.map((c) => ({ "Firmen-ID": c.company_no, Name: c.name, Postleitzahl: c.city, Website: c.website, Ort: c.place, Wirtschaftszweig: c.industry, Organisationstyp: c.org_type, Größe: c.size, Status: c.status, Kooperation: c.coop_agreement ? "ja" : "nein", "Eingetragen von": c.created_by_initials })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>
         <Button variant="outline" onClick={() => setImp(true)}><Upload className="mr-2 h-4 w-4" />Excel-Import</Button>
         <Button onClick={() => setOpen(true)}><Plus className="mr-2 h-4 w-4" />Neue Firma</Button></>} />
       <div className="mb-4 flex flex-wrap gap-2">
         <Input placeholder="Name oder PLZ suchen" value={q} onChange={(e) => setQ(e.target.value)} className="w-64" />
-        {sel("industry", industries, "Branche")}{sel("org_type", types, "Typ")}{sel("size", sizes, "Größe")}{sel("status", ["ungeprüft", "geprüft"], "Status")}
+        {sel("industry", industries, "Wirtschaftszweig")}{sel("org_type", types, "Typ")}{sel("size", sizes, "Größe")}{sel("status", ["ungeprüft", "geprüft"], "Status")}
       </div>
       {rows.length === 0 ? <Empty>Noch keine Firmen.</Empty> : (
         <Table>
@@ -54,7 +55,7 @@ export function FirmenList() {
             <TableRow key={c.id}>
               <TableCell className="font-mono text-xs">{c.company_no}</TableCell>
               <TableCell><Link to="/firmen/$id" params={{ id: c.id }} className="text-primary hover:underline">{c.name}</Link></TableCell>
-              <TableCell>{c.city}</TableCell><TableCell>{c.industry}</TableCell><TableCell>{c.org_type}</TableCell><TableCell>{c.size}</TableCell>
+              <TableCell>{c.city}{c.place ? ` ${c.place}` : ""}</TableCell><TableCell>{c.industry}</TableCell><TableCell>{c.org_type}</TableCell><TableCell>{c.size}</TableCell>
               <TableCell><Badge variant={c.status === "geprüft" ? "default" : "outline"}>{c.status}</Badge>
                 {me?.role === "lead_admin" && c.status !== "geprüft" && findDupes(companies, c).length > 0 && <Badge variant="destructive" className="ml-1" title={findDupes(companies, c).map((x) => `${x.name} (${x.company_no})`).join("; ")}>Mögliche Dublette</Badge>}</TableCell>
               <TableCell>{c.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(c)}</TableCell>

@@ -9,12 +9,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useCompanies, useOptions } from "@/lib/hub";
 import { download } from "@/lib/export";
+import { WZ_2025 } from "@/lib/wz";
 import { COLUMNS, validateRows, type ImportRow } from "@/lib/companyImport";
 
 export function CompanyImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const qc = useQueryClient();
   const { data: companies = [] } = useCompanies();
-  const opts = { industry: useOptions("industry"), org_type: useOptions("org_type"), size: useOptions("size") };
+  const opts = { industry: WZ_2025, org_type: useOptions("org_type"), size: useOptions("size") };
   const [rows, setRows] = useState<ImportRow[]>([]);
   const [force, setForce] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -24,19 +25,19 @@ export function CompanyImportDialog({ open, onOpenChange }: { open: boolean; onO
     const ExcelJS = (await import("exceljs")).default;
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet("Firmen");
-    ws.addRow(COLUMNS.map((c) => (["Name", "Ort", "Branche", "Organisationstyp", "Größe"].includes(c) ? `${c}*` : c)));
+    ws.addRow(COLUMNS.map((c) => (["Name", "Postleitzahl", "Ort", "Wirtschaftszweig", "Organisationstyp", "Größe"].includes(c) ? `${c}*` : c)));
     ws.getRow(1).font = { bold: true }; ws.columns.forEach((c) => (c.width = 22));
     const v = wb.addWorksheet("Gültige Werte");
-    v.addRow(["Branche", "Organisationstyp", "Größe", "Kooperationsvereinbarung"]); v.getRow(1).font = { bold: true };
+    v.addRow(["Wirtschaftszweig", "Organisationstyp", "Größe", "Kooperationsvereinbarung"]); v.getRow(1).font = { bold: true };
     const n = Math.max(opts.industry.length, opts.org_type.length, opts.size.length, 2);
     for (let i = 0; i < n; i++) v.addRow([opts.industry[i] ?? "", opts.org_type[i] ?? "", opts.size[i] ?? "", ["ja", "nein"][i] ?? ""]);
     v.columns.forEach((c) => (c.width = 28));
-    const lists: [string, string, number][] = [["D", "A", opts.industry.length], ["E", "B", opts.org_type.length], ["F", "C", opts.size.length], ["G", "D", 2]];
+    const lists: [string, string, number][] = [["E", "A", opts.industry.length], ["F", "B", opts.org_type.length], ["G", "C", opts.size.length], ["H", "D", 2]];
     for (const [col, src, len] of lists) {
       if (!len) continue;
       for (let r = 2; r <= 500; r++) ws.getCell(`${col}${r}`).dataValidation = { type: "list", allowBlank: true, formulae: [`'Gültige Werte'!$${src}$2:$${src}$${len + 1}`], showErrorMessage: true, errorTitle: "Ungültiger Wert", error: "Bitte einen Wert aus der Liste wählen." };
     }
-    for (let r = 2; r <= 500; r++) ws.getCell(`H${r}`).numFmt = "dd.mm.yyyy";
+    for (let r = 2; r <= 500; r++) ws.getCell(`I${r}`).numFmt = "dd.mm.yyyy";
     download(new Blob([await wb.xlsx.writeBuffer()]), "Firmen-Importvorlage.xlsx");
   }
 

@@ -36,6 +36,13 @@
       "when": 1794923173081,
       "tag": "0004_signature_list_url",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794924075719,
+      "tag": "0005_company_place",
+      "breakpoints": true
     }
   ]
 }
