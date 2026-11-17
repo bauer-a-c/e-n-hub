@@ -36,8 +36,9 @@ export function MultiSelect({ value, onChange, options }: { value: string[]; onC
   );
 }
 
-export function CompanySearch({ value, onChange }: { value?: string | null | undefined; onChange: (id: string) => void }) {
-  const { data: companies = [] } = useCompanies();
+export function CompanySearch({ value, onChange, exclude = [] }: { value?: string | null | undefined; onChange: (id: string) => void; exclude?: (string | null | undefined)[] }) {
+  const { data: all = [] } = useCompanies();
+  const companies = all.filter((c) => c.id === value || !exclude.includes(c.id));
   const [open, setOpen] = useState(false); const [q, setQ] = useState(""); const [create, setCreate] = useState(false);
   const sel = companies.find((c) => c.id === value);
   return (
@@ -94,7 +95,7 @@ export function CompanyMultiSearch({ value, onChange }: { value: string[]; onCha
           {companies.find((c) => c.id === id)?.name ?? "Firma"}
           <button type="button" aria-label="Entfernen" onClick={() => onChange(value.filter((x) => x !== id))}><X className="h-3 w-3" /></button>
         </span>))}</div>}
-      <CompanySearch key={value.join(",")} value={null} onChange={(id) => !value.includes(id) && onChange([...value, id])} />
+      <CompanySearch key={value.join(",")} value={null} exclude={value} onChange={(id) => !value.includes(id) && onChange([...value, id])} />
     </div>
   );
 }
