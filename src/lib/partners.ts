@@ -1,6 +1,4 @@
-export const PARTNER_DESC_MAX = 500;
-export type PartnerLink = { label: string; url: string };
-export type Partner = { id: string; name: string; logo: string; description: string; role: string; links: PartnerLink[] };
+export type Partner = { id: string; first_name: string; last_name: string; initials: string; org_id: string; responsibility: string; hub_role: string };
 
 export const isValidUrl = (s: string) => {
   try { const u = new URL(s.trim()); return (u.protocol === "http:" || u.protocol === "https:") && /^[^.\s]+(\.[^.\s]+)+$/.test(u.hostname); } catch { return false; }
@@ -9,15 +7,11 @@ export const isValidUrl = (s: string) => {
 /** German error messages; empty = valid. */
 export function validatePartner(p: Partial<Partner>): string[] {
   const e: string[] = [];
-  if (!p.name?.trim()) e.push("Name angeben.");
-  if (!p.logo) e.push("Logo hochladen.");
-  if (!p.description?.trim()) e.push("Kurzbeschreibung angeben.");
-  else if (p.description.length > PARTNER_DESC_MAX) e.push(`Kurzbeschreibung höchstens ${PARTNER_DESC_MAX} Zeichen.`);
-  if (!p.role?.trim()) e.push("Rolle im Projekt angeben.");
-  (p.links ?? []).forEach((l, i) => {
-    if (!l.label?.trim() && !l.url?.trim()) return;
-    if (!l.label?.trim()) e.push(`Link ${i + 1}: Name des Links angeben.`);
-    if (!isValidUrl(l.url ?? "")) e.push(`Link ${i + 1}: ungültige URL (z. B. https://beispiel.de).`);
-  });
+  if (!p.first_name?.trim()) e.push("Vorname angeben.");
+  if (!p.last_name?.trim()) e.push("Name angeben.");
+  if (!p.initials) e.push("Kürzel wählen.");
+  if (!p.org_id) e.push("Organisation wählen.");
+  if (!p.responsibility?.trim()) e.push("Zuständigkeit angeben.");
+  if (!p.hub_role?.trim()) e.push("Rolle im Hub angeben.");
   return e;
 }
