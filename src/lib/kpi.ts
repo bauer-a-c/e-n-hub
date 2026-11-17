@@ -113,3 +113,19 @@ export function pkpi6(visits: Visit[]) {
   const series = [...m.entries()].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
   return { value: series.reduce((s, x) => s + x.value, 0), series };
 }
+
+export type NoShowPart = { registered: number; attended: number; noShows: number; pct: number | null };
+/** No-show quote over workshops and active events (rows with attendance). */
+export function noShowStats(events: Pick<EventRow, "id" | "kind">[], attendance: Attendance[]) {
+  const kind = new Map(events.map((e) => [e.id, e.kind]));
+  const mk = (): NoShowPart => ({ registered: 0, attended: 0, noShows: 0, pct: null });
+  const r = { total: mk(), workshop: mk(), veranstaltung: mk() };
+  attendance.forEach((a) => {
+    const k = kind.get(a.event_id); if (!k) return;
+    for (const p of [r.total, k === "workshop" ? r.workshop : r.veranstaltung]) {
+      p.registered += a.registered || 0; p.attended += a.attended || 0; p.noShows += noShows(a.registered, a.attended);
+    }
+  });
+  for (const p of Object.values(r)) p.pct = p.registered > 0 ? Math.round((p.noShows / p.registered) * 1000) / 10 : null;
+  return r;
+}

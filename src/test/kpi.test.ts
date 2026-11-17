@@ -26,3 +26,17 @@ describe("mehrere Partner", () => {
     expect(_p5([p].filter((x) => _inF(x.report_date, _po(x), {}))).value).toBe(1);
   });
 });
+
+import { noShowStats } from "@/lib/kpi";
+describe("noShowStats", () => {
+  it("splits workshops and events and ignores unknown events", () => {
+    const ev = [{ id: "w", kind: "workshop" }, { id: "v", kind: "veranstaltung" }];
+    const s = noShowStats(ev, [
+      { event_id: "w", company_id: null, registered: 10, attended: 8 },
+      { event_id: "v", company_id: null, registered: 10, attended: 5 },
+      { event_id: "x", company_id: null, registered: 50, attended: 0 },
+    ]);
+    expect(s.workshop.pct).toBe(20); expect(s.veranstaltung.pct).toBe(50); expect(s.total.pct).toBe(35);
+  });
+  it("returns null without registrations", () => expect(noShowStats([], []).total.pct).toBeNull());
+});
