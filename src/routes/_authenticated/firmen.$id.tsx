@@ -37,7 +37,7 @@ function Profile() {
         <Card><CardHeader><CardTitle>Stammdaten</CardTitle></CardHeader><CardContent className="space-y-1 text-sm">
           <div>Branche: {c.industry}</div><div>Organisationstyp: {c.org_type}</div><div>Größe: {c.size}</div>
           <div>Website: {c.website ?? "–"}</div>{c.coop_link && <div><a className="text-primary underline" href={c.coop_link} target="_blank" rel="noreferrer">Kooperationsvereinbarung</a></div>}
-          <div className="pt-2 text-xs text-muted-foreground">Eingetragen von {c.created_by_initials} am {fmtDate(c.created_at)}</div></CardContent></Card>
+          <div className="pt-2 text-xs text-muted-foreground">Angelegt durch: {c.created_by_initials ?? "–"} am {fmtDate(c.created_at)}</div></CardContent></Card>
         <Card><CardHeader><CardTitle>Teilnahmen</CardTitle></CardHeader><CardContent className="text-sm">
           {att.length === 0 ? "Keine." : <ul className="space-y-1">{att.map((a: any) => <li key={a.id}>{fmtDate(a.events?.date_from)} · {a.events?.title}{a.events?.run_no ? ` (Durchlauf ${a.events.run_no})` : ""} – {a.attended}/{a.registered} erschienen</li>)}</ul>}</CardContent></Card>
         <Card className="md:col-span-2"><CardHeader><CardTitle>Besuche</CardTitle></CardHeader><CardContent className="text-sm">
