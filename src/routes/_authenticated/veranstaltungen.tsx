@@ -11,7 +11,7 @@ import { canEdit, lastChange, fmtDate, isAdmin, useCompanies, useMe, useOptions,
 import { noShows } from "@/lib/kpi";
 import { exportExcel } from "@/lib/export";
 import { PageHeader, Empty } from "@/components/hub/PageHeader";
-import { CompanyMultiSearch, CompanySearch, Field, OrgMultiSelect, MultiSelect, OptionSelect } from "@/components/hub/Fields";
+import { CompanyMultiSearch, CompanySearch, Field, OrgMultiSelect, OptionSelect } from "@/components/hub/Fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -51,7 +51,7 @@ function Page() {
 
 function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
   const qc = useQueryClient(); const orgs = useOrgs(); const { data: companies = [] } = useCompanies();
-  const formats = useOptions("format"), topics = useOptions("topic"), districts = useOptions("district"), noTypes = useOptions("no_company_type");
+  const formats = useOptions("format"), topics = useOptions("topic"), noTypes = useOptions("no_company_type");
   const [f, setF] = useState<any>({}); const [rows, setRows] = useState<Att[]>([]);
   useEffect(() => { if (ev) { setF({ districts: [], cooperation_company_ids: [], ...ev, partner_org_ids: partnersOf(ev), organizer_company_ids: ev.organizer_company_ids?.length ? ev.organizer_company_ids : ev.organizer_company_id ? [ev.organizer_company_id] : [] }); setRows((ev.attendance ?? []).map((a: any) => ({ company_id: a.company_id, no_company_type: a.no_company_type, registered: a.registered, attended: a.attended }))); } }, [ev]);
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
@@ -67,8 +67,10 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
     if (f.date_to && f.date_to < f.date_from) return void toast.error("Das Enddatum darf nicht vor dem Startdatum liegen.");
     if (!passive && f.feedback_link?.trim() && !isUrl(f.feedback_link.trim())) return void toast.error("Bitte einen gültigen Link zur Forms-Umfrage angeben (beginnend mit https://).");
     if (ws && (!f.run_no || !f.feedback_link || f.satisfaction == null || f.satisfaction === "")) return void toast.error("Workshop: Durchlauf, Link zur Bewertung und Zufriedenheit sind Pflicht.");
+    if (!passive && f.satisfaction != null && f.satisfaction !== "" && (Number(f.satisfaction) < 1 || Number(f.satisfaction) > 5)) return void toast.error("Die Zufriedenheit muss zwischen 1 und 5 Sternen liegen.");
+    if (f.location?.trim() && !/^\d{5}$/.test(f.location.trim())) return void toast.error("Bitte eine gültige fünfstellige Postleitzahl angeben.");
     if (f.kind === "veranstaltung" && !f.event_mode) return void toast.error("Bitte aktiv oder passiv wählen.");
-    if (passive && (!f.organizer_company_ids?.length || !f.districts?.length || f.reached_estimate == null || f.reached_estimate === "")) return void toast.error("Passiv: Veranstalter, Landkreise und erreichte Personen sind Pflicht.");
+    if (passive && (!f.organizer_company_ids?.length || f.reached_estimate == null || f.reached_estimate === "")) return void toast.error("Passiv: Veranstalter und erreichte Personen sind Pflicht.");
     if (needsTable && rows.length === 0) return void toast.error("Bitte die Teilnahme-Tabelle ausfüllen.");
     if (rows.some((r) => !r.company_id && !r.no_company_type)) return void toast.error("Jede Zeile braucht eine Firma oder einen Organisationstyp.");
     const seen = new Set<string>(); const dup = withCo.find((r) => seen.has(r.company_id!) || !seen.add(r.company_id!));
@@ -110,17 +112,16 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
             <Field label="Verantwortliche Partner" required><OrgMultiSelect value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
             <Field label="Durchführungsform" required><OptionSelect value={f.format} onChange={set("format")} options={formats} /></Field>
             <Field label="Thema" required><OptionSelect value={f.topic} onChange={set("topic")} options={topics} /></Field>
-            <Field label="Ort"><Input value={f.location ?? ""} onChange={(e) => set("location")(e.target.value)} /></Field>
+            <Field label="Postleitzahl"><Input inputMode="numeric" maxLength={5} placeholder="z. B. 86150" value={f.location ?? ""} onChange={(e) => set("location")(e.target.value)} /></Field>
             {ws && <div className="col-span-2"><Field label="Kooperationspartner" hint="Optional – Firmen aus der Datenbank."><CompanyMultiSearch value={f.cooperation_company_ids ?? []} onChange={set("cooperation_company_ids")} /></Field></div>}
             {ws && <Field label="Durchlauf" required><Input type="number" min={1} value={f.run_no ?? ""} onChange={(e) => set("run_no")(e.target.value)} /></Field>}
             {!passive && <>
             <Field label="Bewertung: Link zur Forms-Umfrage" required={ws}><Input type="url" placeholder="https://forms.office.com/…" value={f.feedback_link ?? ""} onChange={(e) => set("feedback_link")(e.target.value)} /></Field>
-            <Field label="Zufriedenheit (Mittelwert)" required={ws}><Input type="number" step="0.1" value={f.satisfaction ?? ""} onChange={(e) => set("satisfaction")(e.target.value)} /></Field>
+            <Field label="Zufriedenheit in Sternen (1-5)" required={ws}><Input type="number" min={1} max={5} step="0.1" value={f.satisfaction ?? ""} onChange={(e) => set("satisfaction")(e.target.value)} /></Field>
             </>}
             {f.kind === "veranstaltung" && <>
               <Field label="Veranstalter / Kooperationspartner" required={passive}><CompanyMultiSearch value={f.organizer_company_ids ?? []} onChange={set("organizer_company_ids")} /></Field>
               {passive && <Field label="Erreichte Personen (Schätzung)" required><Input type="number" min={0} value={f.reached_estimate ?? ""} onChange={(e) => set("reached_estimate")(e.target.value)} /></Field>}
-              <div className="col-span-2"><Field label="Landkreise" required={passive}><MultiSelect value={f.districts ?? []} onChange={set("districts")} options={districts} /></Field></div>
             </>}
           </>}
         </div>

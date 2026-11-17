@@ -36,7 +36,8 @@ export function CompanyDialog({ open, onOpenChange, company, initialName, onSave
 
   async function save() {
     for (const k of ["name", "city", "industry", "org_type", "size"]) if (!f[k]) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
-    const payload = { name: f.name, city: f.city, website: f.website || null, industry: f.industry, org_type: f.org_type, size: f.size,
+    if (!/^\d{5}$/.test(String(f.city).trim())) return void toast.error("Bitte eine gültige fünfstellige Postleitzahl angeben.");
+    const payload = { name: f.name, city: String(f.city).trim(), website: f.website || null, industry: f.industry, org_type: f.org_type, size: f.size,
       coop_agreement: !!f.coop_agreement, coop_date: f.coop_date || null, coop_link: f.coop_link || null };
     const res = company ? await supabase.from("companies").update(payload).eq("id", company.id).select().single()
                         : await supabase.from("companies").insert(payload).select().single();
@@ -51,7 +52,7 @@ export function CompanyDialog({ open, onOpenChange, company, initialName, onSave
         <DialogHeader><DialogTitle>{company ? `Firma bearbeiten (${company.company_no})` : "Neue Firma"}</DialogTitle></DialogHeader>
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2"><Field label="Name" required><Input value={f.name} onChange={(e) => set("name")(e.target.value)} /></Field></div>
-          <Field label="Ort" required><Input value={f.city} onChange={(e) => set("city")(e.target.value)} /></Field>
+          <Field label="Postleitzahl" required><Input inputMode="numeric" maxLength={5} placeholder="z. B. 86150" value={f.city} onChange={(e) => set("city")(e.target.value)} /></Field>
           <Field label="Website"><Input value={f.website ?? ""} onChange={(e) => set("website")(e.target.value)} /></Field>
           <Field label="Branche" required><OptionSelect value={f.industry} onChange={set("industry")} options={industries} /></Field>
           <Field label="Organisationstyp" required><OptionSelect value={f.org_type} onChange={set("org_type")} options={types} /></Field>

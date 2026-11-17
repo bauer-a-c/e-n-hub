@@ -29,7 +29,7 @@ function Profile() {
   const stat = [["Kontakte", visits.length + parts.length], ["Teilnahmen", parts.length], ["Besuche", visits.length], ["Kooperation", c.coop_agreement ? `ja${c.coop_date ? ` (${fmtDate(c.coop_date)})` : ""}` : "nein"]];
   return (
     <>
-      <PageHeader title={c.name} subtitle={`${c.company_no} · ${c.city} · ${c.status}`} actions={<>
+      <PageHeader title={c.name} subtitle={`${c.company_no} · PLZ ${c.city} · ${c.status}`} actions={<>
         <Button variant="outline" asChild><Link to="/firmen">Zurück</Link></Button>
         {canEdit(me, c) && <Button onClick={() => setEdit(true)}>Bearbeiten</Button>}</>} />
       <div className="mb-6 grid grid-cols-4 gap-4">{stat.map(([l, v]) => <Card key={l as string}><CardContent className="pt-6"><div className="text-xs uppercase text-muted-foreground">{l}</div><div className="mt-1 font-display text-3xl text-primary">{v}</div></CardContent></Card>)}</div>

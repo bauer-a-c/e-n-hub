@@ -1,6 +1,6 @@
 // Pure parsing/validation for the company Excel import (tested).
-export const COLUMNS = ["Name", "Ort", "Website", "Branche", "Organisationstyp", "Größe", "Kooperationsvereinbarung", "Kooperationsdatum", "Kooperationslink"] as const;
-const KEY: Record<string, string> = { name: "name", ort: "city", website: "website", branche: "industry", organisationstyp: "org_type", größe: "size", groesse: "size", kooperationsvereinbarung: "coop_agreement", kooperationsdatum: "coop_date", kooperationslink: "coop_link" };
+export const COLUMNS = ["Name", "Postleitzahl", "Website", "Branche", "Organisationstyp", "Größe", "Kooperationsvereinbarung", "Kooperationsdatum", "Kooperationslink"] as const;
+const KEY: Record<string, string> = { name: "name", ort: "city", postleitzahl: "city", plz: "city", website: "website", branche: "industry", organisationstyp: "org_type", größe: "size", groesse: "size", kooperationsvereinbarung: "coop_agreement", kooperationsdatum: "coop_date", kooperationslink: "coop_link" };
 
 export const norm = (s?: string | null) => (s ?? "").toLowerCase().replace(/https?:\/\/|www\.|gmbh|ag|kg|&|co\.?|[^a-z0-9äöüß]/g, "");
 export function isDupe(a: { name?: string | null; website?: string | null }, b: { name?: string | null; website?: string | null }) {
@@ -36,7 +36,7 @@ export function validateRows(raw: any[][], opts: Options, existing: { name: stri
     map.forEach((k, j) => { if (k) r[k] = cellText(cells[j]); });
     if (!Object.values(r).some(Boolean)) return;
     const errors: string[] = [];
-    for (const [k, l] of [["name", "Name"], ["city", "Ort"], ["industry", "Branche"], ["org_type", "Organisationstyp"], ["size", "Größe"]]) if (!r[k!]) errors.push(`${l} fehlt`);
+    for (const [k, l] of [["name", "Name"], ["city", "Postleitzahl"], ["industry", "Branche"], ["org_type", "Organisationstyp"], ["size", "Größe"]]) if (!r[k!]) errors.push(`${l} fehlt`);
     const data: any = { name: r.name ?? "", city: r.city ?? "", website: r.website || null, industry: r.industry ?? "", org_type: r.org_type ?? "", size: r.size ?? "",
       coop_agreement: parseBool(r.coop_agreement ?? ""), coop_date: null, coop_link: r.coop_link || null };
     for (const [k, l] of [["industry", "Branche"], ["org_type", "Organisationstyp"], ["size", "Größe"]] as const) {

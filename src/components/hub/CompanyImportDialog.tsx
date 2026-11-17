@@ -81,7 +81,7 @@ export function CompanyImportDialog({ open, onOpenChange }: { open: boolean; onO
           <p className="text-sm"><strong>{willImport.length}</strong> werden angelegt, <strong>{rows.length - willImport.length - bad}</strong> übersprungen (Dublette), <strong>{bad}</strong> fehlerhaft.</p>
           <div className="max-h-[50vh] overflow-auto">
             <Table>
-              <TableHeader><TableRow><TableHead>Zeile</TableHead><TableHead>Name</TableHead><TableHead>Ort</TableHead><TableHead>Branche</TableHead><TableHead>Typ</TableHead><TableHead>Größe</TableHead><TableHead>Hinweise</TableHead><TableHead>Trotzdem anlegen</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>Zeile</TableHead><TableHead>Name</TableHead><TableHead>PLZ</TableHead><TableHead>Branche</TableHead><TableHead>Typ</TableHead><TableHead>Größe</TableHead><TableHead>Hinweise</TableHead><TableHead>Trotzdem anlegen</TableHead></TableRow></TableHeader>
               <TableBody>{rows.map((r) => (
                 <TableRow key={r.line} className={r.errors.length ? "bg-destructive/10" : r.dupes.length ? "bg-accent" : ""}>
                   <TableCell>{r.line}</TableCell><TableCell>{r.data.name}</TableCell><TableCell>{r.data.city}</TableCell>

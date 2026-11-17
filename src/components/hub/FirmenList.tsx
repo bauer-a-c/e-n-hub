@@ -40,16 +40,16 @@ export function FirmenList() {
   return (
     <>
       <PageHeader title="Firmen" subtitle="Zentrale Datenbank. Alle Reiter greifen über die Firmen-ID zu." actions={<>
-        <Button variant="outline" onClick={() => exportExcel("Firmen.xlsx", [{ name: "Firmen", rows: rows.map((c) => ({ "Firmen-ID": c.company_no, Name: c.name, Ort: c.city, Website: c.website, Branche: c.industry, Organisationstyp: c.org_type, Größe: c.size, Status: c.status, Kooperation: c.coop_agreement ? "ja" : "nein", "Eingetragen von": c.created_by_initials })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>
+        <Button variant="outline" onClick={() => exportExcel("Firmen.xlsx", [{ name: "Firmen", rows: rows.map((c) => ({ "Firmen-ID": c.company_no, Name: c.name, Postleitzahl: c.city, Website: c.website, Branche: c.industry, Organisationstyp: c.org_type, Größe: c.size, Status: c.status, Kooperation: c.coop_agreement ? "ja" : "nein", "Eingetragen von": c.created_by_initials })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>
         <Button variant="outline" onClick={() => setImp(true)}><Upload className="mr-2 h-4 w-4" />Excel-Import</Button>
         <Button onClick={() => setOpen(true)}><Plus className="mr-2 h-4 w-4" />Neue Firma</Button></>} />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Input placeholder="Name oder Ort suchen" value={q} onChange={(e) => setQ(e.target.value)} className="w-64" />
+        <Input placeholder="Name oder PLZ suchen" value={q} onChange={(e) => setQ(e.target.value)} className="w-64" />
         {sel("industry", industries, "Branche")}{sel("org_type", types, "Typ")}{sel("size", sizes, "Größe")}{sel("status", ["ungeprüft", "geprüft"], "Status")}
       </div>
       {rows.length === 0 ? <Empty>Noch keine Firmen.</Empty> : (
         <Table>
-          <TableHeader><TableRow><TableHead>ID</TableHead><TableHead>Name</TableHead><TableHead>Ort</TableHead><TableHead>Branche</TableHead><TableHead>Typ</TableHead><TableHead>Größe</TableHead><TableHead>Status</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead /></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead>ID</TableHead><TableHead>Name</TableHead><TableHead>PLZ</TableHead><TableHead>Branche</TableHead><TableHead>Typ</TableHead><TableHead>Größe</TableHead><TableHead>Status</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{rows.map((c) => (
             <TableRow key={c.id}>
               <TableCell className="font-mono text-xs">{c.company_no}</TableCell>

@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { validateRows, parseDate } from "@/lib/companyImport";
 const opts = { industry: ["Automotive"], org_type: ["Unternehmen"], size: ["KMU"] };
-const head = ["Name*", "Ort*", "Website", "Branche*", "Organisationstyp*", "Größe*", "Kooperationsvereinbarung", "Kooperationsdatum", "Kooperationslink"];
+const head = ["Name*", "Postleitzahl*", "Website", "Branche*", "Organisationstyp*", "Größe*", "Kooperationsvereinbarung", "Kooperationsdatum", "Kooperationslink"];
 describe("company import", () => {
   it("flags missing required fields", () => {
     const r = validateRows([head, ["Foo", "", "", "Automotive", "Unternehmen", "KMU"]], opts, []);
-    expect(r[0]!.errors).toContain("Ort fehlt");
+    expect(r[0]!.errors).toContain("Postleitzahl fehlt");
   });
   it("matches options case-insensitively and rejects unknown", () => {
     const r = validateRows([head, ["Foo", "Ulm", "", "automotive", "Unternehmen", "Riesig"]], opts, []);
