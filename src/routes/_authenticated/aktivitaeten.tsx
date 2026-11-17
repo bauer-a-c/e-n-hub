@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ActivityDetail } from "@/components/hub/ActivityDetail";
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
-import { fmtDate, useOrgs } from "@/lib/hub";
+import { fmtDate, lastChange, useOrgs } from "@/lib/hub";
 import { useAllData } from "@/lib/useKpi";
 import { exportExcel } from "@/lib/export";
 import { PageHeader, Empty } from "@/components/hub/PageHeader";
@@ -36,15 +36,15 @@ function Page() {
   const code = (id: string | null) => orgs.find((o) => o.id === id)?.code ?? "";
   return (
     <>
-      <PageHeader title="Aktivitäten" subtitle="Reine Leseübersicht aller Einträge." actions={<Button variant="outline" onClick={() => exportExcel("Aktivitaeten.xlsx", [{ name: "Aktivitäten", rows: rows.map((r) => ({ Datum: fmtDate(r.date), Art: r.art, Titel: r.titel, Details: r.detail, Partner: code(r.org), Kürzel: r.kuerzel, "Eingetragen am": fmtDate(r.am) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>} />
+      <PageHeader title="Aktivitäten" subtitle="Reine Leseübersicht aller Einträge." actions={<Button variant="outline" onClick={() => exportExcel("Aktivitaeten.xlsx", [{ name: "Aktivitäten", rows: rows.map((r) => ({ Datum: fmtDate(r.date), Art: r.art, Titel: r.titel, Details: r.detail, Partner: code(r.org), Kürzel: r.kuerzel, "Eingetragen am": fmtDate(r.am), "Letzte Änderung": lastChange(r.raw) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>} />
       <FilterBar value={f} onChange={setF} />
       <div className="no-print mb-4 flex gap-3">
         <div className="w-60"><OptionSelect value={kind} onChange={setKind} options={[{ value: "__all", label: "Alle Arten" }, ...kinds.map((k) => ({ value: k, label: k }))]} /></div>
         <div className="w-44"><OptionSelect value={ini} onChange={setIni} options={[{ value: "__all", label: "Alle Kürzel" }, ...inis.map((k) => ({ value: k, label: k }))]} /></div>
       </div>
       {rows.length === 0 ? <Empty>Keine Aktivitäten im gewählten Zeitraum.</Empty> : (
-        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Aktivität</TableHead><TableHead>Firma</TableHead><TableHead>Details</TableHead><TableHead>Partner</TableHead><TableHead>Kürzel</TableHead></TableRow></TableHeader>
-          <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.date)}</TableCell><TableCell><Badge variant="outline">{r.art}</Badge></TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setOpen(r)}>{r.art === "Unternehmensbesuch" ? `Besuch: ${r.titel}` : r.titel}</button></TableCell><TableCell>{r.att ? <AttendanceCompanies attendance={r.att} companies={data?.companies ?? []} fallbackId={r.companyId} /> : r.companyId ? <Link to="/firmen/$id" params={{ id: r.companyId }} className="text-primary hover:underline">{data?.companies.find((c) => c.id === r.companyId)?.name}</Link> : "–"}</TableCell><TableCell className="max-w-sm text-xs text-muted-foreground">{r.detail}</TableCell><TableCell>{code(r.org)}</TableCell><TableCell>{r.kuerzel}</TableCell></TableRow>)}</TableBody></Table>)}
+        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Aktivität</TableHead><TableHead>Firma</TableHead><TableHead>Details</TableHead><TableHead>Partner</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead></TableRow></TableHeader>
+          <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.date)}</TableCell><TableCell><Badge variant="outline">{r.art}</Badge></TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setOpen(r)}>{r.art === "Unternehmensbesuch" ? `Besuch: ${r.titel}` : r.titel}</button></TableCell><TableCell>{r.att ? <AttendanceCompanies attendance={r.att} companies={data?.companies ?? []} fallbackId={r.companyId} /> : r.companyId ? <Link to="/firmen/$id" params={{ id: r.companyId }} className="text-primary hover:underline">{data?.companies.find((c) => c.id === r.companyId)?.name}</Link> : "–"}</TableCell><TableCell className="max-w-sm text-xs text-muted-foreground">{r.detail}</TableCell><TableCell>{code(r.org)}</TableCell><TableCell>{r.kuerzel}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r.raw)}</TableCell></TableRow>)}</TableBody></Table>)}
       <ActivityDetail title={open ? `${open.art}: ${open.titel}` : ""} raw={open?.raw ?? null} onClose={() => setOpen(null)} />
     </>
   );

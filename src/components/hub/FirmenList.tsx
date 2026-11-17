@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Download, Plus, Upload } from "lucide-react";
 import { CompanyImportDialog } from "@/components/hub/CompanyImportDialog";
 import { supabase } from "@/integrations/supabase/client";
-import { useCompanies, useMe, useOptions } from "@/lib/hub";
+import { useCompanies, useMe, useOptions, lastChange } from "@/lib/hub";
 import { exportExcel } from "@/lib/export";
 import { PageHeader, Empty } from "@/components/hub/PageHeader";
 import { CompanyDialog, findDupes } from "@/components/hub/CompanyDialog";
@@ -49,7 +49,7 @@ export function FirmenList() {
       </div>
       {rows.length === 0 ? <Empty>Noch keine Firmen.</Empty> : (
         <Table>
-          <TableHeader><TableRow><TableHead>ID</TableHead><TableHead>Name</TableHead><TableHead>Ort</TableHead><TableHead>Branche</TableHead><TableHead>Typ</TableHead><TableHead>Größe</TableHead><TableHead>Status</TableHead><TableHead>Kürzel</TableHead><TableHead /></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead>ID</TableHead><TableHead>Name</TableHead><TableHead>Ort</TableHead><TableHead>Branche</TableHead><TableHead>Typ</TableHead><TableHead>Größe</TableHead><TableHead>Status</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{rows.map((c) => (
             <TableRow key={c.id}>
               <TableCell className="font-mono text-xs">{c.company_no}</TableCell>
@@ -57,7 +57,7 @@ export function FirmenList() {
               <TableCell>{c.city}</TableCell><TableCell>{c.industry}</TableCell><TableCell>{c.org_type}</TableCell><TableCell>{c.size}</TableCell>
               <TableCell><Badge variant={c.status === "geprüft" ? "default" : "outline"}>{c.status}</Badge>
                 {me?.role === "lead_admin" && c.status !== "geprüft" && findDupes(companies, c).length > 0 && <Badge variant="destructive" className="ml-1" title={findDupes(companies, c).map((x) => `${x.name} (${x.company_no})`).join("; ")}>Mögliche Dublette</Badge>}</TableCell>
-              <TableCell>{c.created_by_initials}</TableCell>
+              <TableCell>{c.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(c)}</TableCell>
               <TableCell>{me?.role === "lead_admin" && c.status !== "geprüft" && <Button size="sm" variant="outline" onClick={() => approve(c.id)}>Freigeben</Button>}</TableCell>
             </TableRow>))}
           </TableBody>

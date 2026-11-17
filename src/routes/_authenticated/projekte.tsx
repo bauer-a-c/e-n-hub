@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { canEdit, fmtDate, isAdmin, useMe, useOptions, useOrgs } from "@/lib/hub";
+import { canEdit, lastChange, fmtDate, isAdmin, useMe, useOptions, useOrgs } from "@/lib/hub";
 import { PageHeader, Empty } from "@/components/hub/PageHeader";
 import { Field, OptionSelect } from "@/components/hub/Fields";
 import { Button } from "@/components/ui/button";
@@ -36,9 +36,9 @@ function Page() {
     <>
       <PageHeader title="Projekte & Skizzen" subtitle="Gezählt wird die Initiierung, nicht die Bewilligung." actions={<Button onClick={() => setF({ report_date: new Date().toISOString().slice(0, 10), partner_org_id: me?.profile?.org_id })}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button>} />
       {rows.length === 0 ? <Empty>Noch keine Projekte erfasst.</Empty> : (
-        <Table><TableHeader><TableRow><TableHead>Meldung</TableHead><TableHead>Titel</TableHead><TableHead>Art</TableHead><TableHead className="text-right">Fördermittel</TableHead><TableHead>Partner</TableHead><TableHead>Kürzel</TableHead><TableHead /></TableRow></TableHeader>
+        <Table><TableHeader><TableRow><TableHead>Meldung</TableHead><TableHead>Titel</TableHead><TableHead>Art</TableHead><TableHead className="text-right">Fördermittel</TableHead><TableHead>Partner</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.report_date)}</TableCell><TableCell>{r.title}</TableCell><TableCell>{r.kind}</TableCell><TableCell className="text-right">{eur(Number(r.funding ?? 0))}</TableCell>
-            <TableCell>{orgs.find((o) => o.id === r.partner_org_id)?.code}</TableCell><TableCell>{r.created_by_initials}</TableCell>
+            <TableCell>{orgs.find((o) => o.id === r.partner_org_id)?.code}</TableCell><TableCell>{r.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r)}</TableCell>
             <TableCell className="whitespace-nowrap text-right">{canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => setF(r)}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => archive(r.id)}>Archivieren</Button>}</TableCell></TableRow>)}</TableBody></Table>)}
       <Dialog open={!!f} onOpenChange={(o) => !o && setF(null)}>
         <DialogContent className="max-w-xl"><DialogHeader><DialogTitle>{f?.id ? "Eintrag bearbeiten" : "Neues Projekt / neue Skizze"}</DialogTitle></DialogHeader>

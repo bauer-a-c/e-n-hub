@@ -45,4 +45,5 @@ export function useSetting<T = any>(key: string) {
 }
 
 export const fmtDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString("de-DE") : "");
+export const lastChange = (r?: { updated_at?: string | null; updated_by_initials?: string | null } | null) => (r?.updated_at ? `${fmtDate(r.updated_at)}${r.updated_by_initials ? ` · ${r.updated_by_initials}` : ""}` : "–");
 export const fmtDateTime = (d?: string | null) => (d ? new Date(d).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "");

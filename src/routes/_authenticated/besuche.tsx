@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { canEdit, fmtDate, isAdmin, useCompanies, useMe, useOptions, useOrgs } from "@/lib/hub";
+import { canEdit, lastChange, fmtDate, isAdmin, useCompanies, useMe, useOptions, useOrgs } from "@/lib/hub";
 import { PageHeader, Empty } from "@/components/hub/PageHeader";
 import { CompanySearch, Field, MultiSelect, OptionSelect } from "@/components/hub/Fields";
 import { Button } from "@/components/ui/button";
@@ -31,12 +31,12 @@ function Page() {
     <>
       <PageHeader title="Unternehmensbesuche" subtitle="Erfasst wird nach dem Besuch." actions={<Button onClick={() => setEdit({})}><Plus className="mr-2 h-4 w-4" />Neuer Besuch</Button>} />
       {visits.length === 0 ? <Empty>Noch keine Besuche erfasst.</Empty> : (
-        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Besuch</TableHead><TableHead>Firma</TableHead><TableHead>Partner</TableHead><TableHead>Absicht</TableHead><TableHead>Themen</TableHead><TableHead>Wdh.</TableHead><TableHead>Kürzel</TableHead><TableHead /></TableRow></TableHeader>
+        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Besuch</TableHead><TableHead>Firma</TableHead><TableHead>Partner</TableHead><TableHead>Absicht</TableHead><TableHead>Themen</TableHead><TableHead>Wdh.</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{visits.map((v) => (
             <TableRow key={v.id}><TableCell>{fmtDate(v.visit_date)}</TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setView(v)}>Besuch: {cname(v.company_id)}</button></TableCell><TableCell><Link to="/firmen/$id" params={{ id: v.company_id }} className="text-primary hover:underline">{cname(v.company_id)}</Link></TableCell>
               <TableCell>{orgs.find((o) => o.id === v.partner_org_id)?.code}</TableCell><TableCell>{v.intent}</TableCell>
               <TableCell className="max-w-xs text-xs">{v.topics.join(", ")}</TableCell><TableCell>{repeat(v) && <Badge variant="outline">ja</Badge>}</TableCell>
-              <TableCell>{v.created_by_initials}</TableCell>
+              <TableCell>{v.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(v)}</TableCell>
               <TableCell className="space-x-1 whitespace-nowrap text-right">{canEdit(me, v) && <Button size="sm" variant="ghost" onClick={() => setEdit(v)}>Bearbeiten</Button>}
                 {isAdmin(me?.role) && canEdit(me, v) && <Button size="sm" variant="ghost" onClick={() => archive(v.id)}>Archivieren</Button>}</TableCell></TableRow>))}
           </TableBody></Table>)}
