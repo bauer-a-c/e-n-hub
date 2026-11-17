@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { ROLE_LABEL, canEdit, fmtDate, fmtDateTime, useCompanies, useMe, useOrgs, useSetting, type Role } from "@/lib/hub";
 import { createHubUser, setHubUserRole } from "@/lib/admin.functions";
+import { LIGHT_CLASS, agoLabel, daysSince, lightFor } from "@/lib/entryStatus";
 import { PageHeader } from "@/components/hub/PageHeader";
 import { Field, OptionSelect } from "@/components/hub/Fields";
 import { Logo } from "@/components/hub/Logo";
@@ -52,10 +53,13 @@ function useProfiles() {
 function Stats() {
   const { data: me } = useMe(); const { data: profiles = [] } = useProfiles(); const orgs = useOrgs(); const [days, setDays] = useState(14);
   const { data: counts = {} } = useQuery({ queryKey: ["entrycounts"], queryFn: async () => {
-    const res: Record<string, { n: number; last?: string }> = {};
+    const res: Record<string, { n: number; last?: string; act: number; timely: number }> = {};
+    const dateCol = { visits: "visit_date", events: "date_from", projects: "report_date", companies: null } as const;
     for (const t of ["visits", "events", "projects", "companies"] as const) {
-      const { data } = await supabase.from(t).select("created_by, created_at");
-      (data ?? []).forEach((r) => { const k = r.created_by ?? ""; const e = (res[k] ??= { n: 0 }); e.n++; if (!e.last || r.created_at! > e.last) e.last = r.created_at!; });
+      const col = dateCol[t];
+      const { data } = await supabase.from(t).select(col ? `created_by, created_at, ${col}` : "created_by, created_at");
+      (data as any[] ?? []).forEach((r) => { const k = r.created_by ?? ""; const e = (res[k] ??= { n: 0, act: 0, timely: 0 }); e.n++; if (!e.last || r.created_at! > e.last) e.last = r.created_at!;
+        if (col && r[col] && r.created_at) { e.act++; const a = new Date(r[col]); a.setHours(0,0,0,0); const c = new Date(r.created_at); c.setHours(0,0,0,0); if ((+c - +a) / 864e5 <= 7) e.timely++; } });
     }
     return res;
   } });
@@ -70,10 +74,11 @@ function Stats() {
   return (
     <>
       <div className="mb-4 flex items-center gap-2 text-sm">Inaktiv seit mehr als <Input type="number" className="w-20" value={days} onChange={(e) => setDays(Number(e.target.value))} /> Tagen markieren</div>
-      <Table><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Kürzel</TableHead><TableHead>Organisation</TableHead><TableHead>Letzte Anmeldung</TableHead><TableHead className="text-right">Einträge</TableHead><TableHead>Letzter Eintrag</TableHead><TableHead /></TableRow></TableHeader>
+      <Table><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Kürzel</TableHead><TableHead>Organisation</TableHead><TableHead>Letzte Anmeldung</TableHead><TableHead className="text-right">Einträge</TableHead><TableHead>Letzter Eintrag</TableHead><TableHead className="text-right">Zeitnah (≤ 7 Tage)</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>{list.map((p) => <TableRow key={p.id} className={inactive(p) ? "bg-accent/50" : ""}>
           <TableCell>{p.full_name}</TableCell><TableCell>{p.initials}</TableCell><TableCell>{orgs.find((o) => o.id === p.org_id)?.code}</TableCell>
-          <TableCell>{fmtDateTime(p.last_seen_at)}</TableCell><TableCell className="text-right">{counts[p.id]?.n ?? 0}</TableCell><TableCell>{fmtDateTime(counts[p.id]?.last)}</TableCell>
+          <TableCell>{fmtDateTime(p.last_seen_at)}</TableCell><TableCell className="text-right">{counts[p.id]?.n ?? 0}</TableCell><TableCell>{(() => { const d = daysSince(counts[p.id]?.last); return <span className="flex items-center gap-2" title={fmtDateTime(counts[p.id]?.last)}><span className={`h-3 w-3 rounded-full ${LIGHT_CLASS[lightFor(d)]}`} />{agoLabel(d)}</span>; })()}</TableCell>
+          <TableCell className="text-right">{counts[p.id]?.act ? `${Math.round((counts[p.id]!.timely / counts[p.id]!.act) * 100)} %` : "–"}</TableCell>
           <TableCell>{p.id !== me?.user.id && <Button size="sm" variant="outline" onClick={() => notify(p.id)}>Hinweis senden</Button>}</TableCell></TableRow>)}</TableBody></Table>
     </>
   );

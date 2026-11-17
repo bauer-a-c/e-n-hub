@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe, useOrgs, useSetting } from "@/lib/hub";
 import { useAllData } from "@/lib/useKpi";
+import { LIGHT_CLASS, agoLabel, daysSince, lastEntry, lightFor, timelyQuota, type Entry } from "@/lib/entryStatus";
 import { useKpiBoard } from "@/components/hub/KpiBoard";
 import { PageHeader } from "@/components/hub/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -56,9 +57,24 @@ function DocsBlock() {
 function StatusBlock() {
   const { data: me } = useMe(); const { data } = useAllData(); const orgs = useOrgs();
   if (!data || !me) return null;
-  const all = [...data.visits, ...data.events, ...data.projects];
-  const mine = all.filter((r) => r.created_by === me.user.id).length;
-  const org = all.filter((r) => r.created_by_org === me.profile?.org_id).length;
-  const items = [["Meine Einträge", mine], [`Einträge ${orgs.find((o) => o.id === me.profile?.org_id)?.code ?? "Organisation"}`, org], ["Einträge gesamt", all.length]];
-  return <div className="grid grid-cols-3 gap-4">{items.map(([l, v]) => <Card key={l as string}><CardHeader className="pb-1"><CardTitle className="text-sm font-normal text-muted-foreground">{l}</CardTitle></CardHeader><CardContent className="font-display text-4xl text-primary">{v}</CardContent></Card>)}</div>;
+  const all: (Entry & { created_by: string | null; created_by_org: string | null })[] = [
+    ...data.visits.map((r: any) => ({ ...r, activity_date: r.visit_date })),
+    ...data.events.map((r: any) => ({ ...r, activity_date: r.date_from })),
+    ...data.projects.map((r: any) => ({ ...r, activity_date: r.report_date })),
+  ];
+  const mine = all.filter((r) => r.created_by === me.user.id);
+  const org = all.filter((r) => r.created_by_org === me.profile?.org_id);
+  const orgCode = orgs.find((o) => o.id === me.profile?.org_id)?.code ?? "Organisation";
+  const tile = (label: string, rows: Entry[]) => {
+    const d = daysSince(lastEntry(rows)); const q = timelyQuota(rows);
+    return <Card key={label}><CardHeader className="pb-1"><CardTitle className="text-sm font-normal text-muted-foreground">{label}</CardTitle></CardHeader>
+      <CardContent className="space-y-3">
+        <div className="flex items-center gap-3"><span className={`h-5 w-5 rounded-full ${LIGHT_CLASS[lightFor(d)]}`} aria-label={`Ampel ${lightFor(d)}`} />
+          <span className="font-display text-2xl">{agoLabel(d)}</span></div>
+        <div><div className="font-display text-4xl text-primary">{q.pct === null ? "–" : `${q.pct} %`}</div>
+          <p className="text-xs text-muted-foreground">{q.total ? `${q.timely} von ${q.total} Einträgen innerhalb von 7 Tagen nach der Aktivität erfasst${q.pct! >= 80 ? " – stark!" : ""}` : "Noch keine Einträge"}</p>
+          {q.pct !== null && <div className="mt-2 h-2 rounded bg-muted"><div className="h-2 rounded bg-primary" style={{ width: `${q.pct}%` }} /></div>}</div>
+      </CardContent></Card>;
+  };
+  return <div className="grid gap-4 md:grid-cols-3">{tile("Ich", mine)}{tile(`Organisation ${orgCode}`, org)}{tile("Projekt gesamt", all)}</div>;
 }

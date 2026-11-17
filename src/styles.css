@@ -30,6 +30,9 @@
  */
 
 @theme inline {
+  --color-status-green: var(--status-green);
+  --color-status-yellow: var(--status-yellow);
+  --color-status-red: var(--status-red);
   --font-sans: "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
   --font-display: "Lato", Arial, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
@@ -75,6 +78,9 @@
 }
 
 :root {
+  --status-green: oklch(0.65 0.17 145);
+  --status-yellow: oklch(0.82 0.16 85);
+  --status-red: oklch(0.5 0.19 27);
   --radius: 0.25rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.28 0.003 107);
