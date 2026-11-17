@@ -6,6 +6,7 @@ import { useMe, useOrgs, useSetting } from "@/lib/hub";
 import { useAllData } from "@/lib/useKpi";
 import { LIGHT_CLASS, agoLabel, daysSince, lastEntry, lightFor, timelyQuota, type Entry } from "@/lib/entryStatus";
 import { useKpiBoard } from "@/components/hub/KpiBoard";
+import { PartnersBlock } from "@/components/hub/PartnerProfiles";
 import { ProfilesBlock } from "@/components/hub/ProjectProfiles";
 import { PageHeader } from "@/components/hub/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,7 @@ function Page() {
             <div className="flex gap-1"><Button size="icon" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="h-4 w-4" /></Button>
               <Button size="icon" variant="ghost" disabled={i === layout.length - 1} onClick={() => move(i, 1)}><ArrowDown className="h-4 w-4" /></Button>
               <Button size="icon" variant="ghost" onClick={() => save(layout.filter((x) => x !== b))}><X className="h-4 w-4" /></Button></div></div>
-          {b === "kpi" && <KpiBlock />}{b === "overview" && <ProfilesBlock />}{b === "partners" && <TextBlock k="partners" />}
+          {b === "kpi" && <KpiBlock />}{b === "overview" && <ProfilesBlock />}{b === "partners" && <PartnersBlock />}
           {b === "documents" && <DocsBlock />}{b === "status" && <StatusBlock />}
         </section>))}
         {layout.length === 0 && <p className="text-muted-foreground">Noch keine Bausteine gewählt.</p>}

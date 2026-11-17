@@ -9,6 +9,7 @@ import { createHubUser, setHubUserRole } from "@/lib/admin.functions";
 import { LIGHT_CLASS, agoLabel, daysSince, lightFor } from "@/lib/entryStatus";
 import { PageHeader } from "@/components/hub/PageHeader";
 import { Field, OptionSelect } from "@/components/hub/Fields";
+import { PartnersAdmin } from "@/components/hub/PartnerProfiles";
 import { ProfilesAdmin } from "@/components/hub/ProjectProfiles";
 import { Logo } from "@/components/hub/Logo";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -156,7 +157,7 @@ function Content() {
         <Button variant="outline" onClick={() => save("branding", { logo_url: null })}>Platzhalter wiederherstellen</Button>
         <p className="text-xs text-muted-foreground">Erscheint in Kopfzeile, Anmeldeseite und Berichten.</p></CardContent></Card>
       <ProfilesAdmin />
-      <Card><CardHeader><CardTitle>Projektpartner (Dashboard)</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={p} onChange={(e) => setP(e.target.value)} placeholder="Partner und Zuständigkeiten" /><Button onClick={() => save("partners", { text: p })}>Speichern</Button></CardContent></Card>
+      <PartnersAdmin />
       <Card><CardHeader><CardTitle>Wichtigste Dokumente</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={d} onChange={(e) => setD(e.target.value)} placeholder="Titel | https://sharepoint-link (eine Zeile je Dokument)" />
         <Button onClick={() => save("documents", { items: d.split("\n").map((l) => l.split("|").map((s) => s.trim())).filter(([a, b]) => a && b).map(([title, url]) => ({ title, url })) })}>Speichern</Button></CardContent></Card>
       <Card><CardHeader><CardTitle>Berichtsvorlage: Abschnitte</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={t} onChange={(e) => setT(e.target.value)} placeholder="Ein Abschnitt je Zeile" />
