@@ -467,6 +467,8 @@ export type Database = {
           partner_org_ids: string[]
           report_date: string
           title: string
+          trigger_activity_id: string | null
+          trigger_activity_type: string | null
           updated_at: string | null
           updated_by: string | null
           updated_by_initials: string | null
@@ -486,6 +488,8 @@ export type Database = {
           partner_org_ids?: string[]
           report_date?: string
           title: string
+          trigger_activity_id?: string | null
+          trigger_activity_type?: string | null
           updated_at?: string | null
           updated_by?: string | null
           updated_by_initials?: string | null
@@ -505,6 +509,8 @@ export type Database = {
           partner_org_ids?: string[]
           report_date?: string
           title?: string
+          trigger_activity_id?: string | null
+          trigger_activity_type?: string | null
           updated_at?: string | null
           updated_by?: string | null
           updated_by_initials?: string | null

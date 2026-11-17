@@ -1,0 +1,1 @@
+ALTER TABLE public.projects ADD COLUMN trigger_activity_type text CHECK (trigger_activity_type IN ('visit','event')), ADD COLUMN trigger_activity_id uuid;

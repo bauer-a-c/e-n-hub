@@ -2,7 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { Plus, Download } from "lucide-react";
+import { exportExcel } from "@/lib/export";
+import { ActivityDetail } from "@/components/hub/ActivityDetail";
+import { useCompanies } from "@/lib/hub";
 import { supabase } from "@/integrations/supabase/client";
 import { partnersOf } from "@/lib/kpi";
 import { canEdit, lastChange, fmtDate, isAdmin, useMe, useOptions, useOrgs } from "@/lib/hub";
@@ -23,11 +26,19 @@ const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", curren
 function Page() {
   const { data: me } = useMe(); const orgs = useOrgs(); const kinds = useOptions("project_kind"); const qc = useQueryClient();
   const { data: rows = [] } = useQuery({ queryKey: ["projects"], queryFn: async () => (await supabase.from("projects").select("*").is("archived_at", null).order("report_date", { ascending: false })).data ?? [] });
+  const { data: companies = [] } = useCompanies();
+  const { data: acts = [] } = useQuery({ queryKey: ["trigger-acts"], queryFn: async () => {
+    const [v, e, a] = await Promise.all([supabase.from("visits").select("*").is("archived_at", null), supabase.from("events").select("*").is("archived_at", null), supabase.from("attendance").select("*").is("archived_at", null)]);
+    return [...(v.data ?? []).map((x: any) => ({ type: "visit", id: x.id, date: x.visit_date, raw: x })), ...(e.data ?? []).map((x: any) => ({ type: "event", id: x.id, date: x.date_from, raw: { ...x, attendance: (a.data ?? []).filter((t: any) => t.event_id === x.id) } }))].sort((p, q) => q.date.localeCompare(p.date));
+  } });
+  const actLabel = (a: any) => a.type === "visit" ? `Besuch: ${companies.find((c) => c.id === a.raw.company_id)?.name ?? "Firma"}` : `${a.raw.kind === "workshop" ? "Workshop" : "Veranstaltung"}: ${a.raw.title}`;
+  const actOf = (r: any) => acts.find((a) => a.id === r.trigger_activity_id && a.type === r.trigger_activity_type);
+  const [open, setOpen] = useState<any | null>(null);
   const [f, setF] = useState<any | null>(null);
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
   async function save() {
     if (!f.title || !f.kind || !f.report_date || !f.partner_org_ids?.length) return void toast.error("Bitte Titel, Art, Datum und Partner angeben.");
-    const p = { title: f.title, kind: f.kind, funding: Number(f.funding || 0), description: f.description || null, company_text: f.company_text || null, report_date: f.report_date, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0] };
+    const p = { title: f.title, kind: f.kind, funding: Number(f.funding || 0), description: f.description || null, company_text: f.company_text || null, report_date: f.report_date, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0], trigger_activity_type: f.trigger_activity_id ? f.trigger_activity_type : null, trigger_activity_id: f.trigger_activity_id || null };
     const r = f.id ? await supabase.from("projects").update(p).eq("id", f.id) : await supabase.from("projects").insert(p);
     if (r.error) return void toast.error(r.error.message);
     toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["projects"] }); setF(null);
@@ -35,11 +46,11 @@ function Page() {
   async function archive(id: string) { const { error } = await supabase.from("projects").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["projects"] }); }
   return (
     <>
-      <PageHeader title="Projekte & Skizzen" subtitle="Gezählt wird die Initiierung, nicht die Bewilligung." actions={<Button onClick={() => setF({ report_date: new Date().toISOString().slice(0, 10), partner_org_ids: me?.profile?.org_id ? [me.profile.org_id] : [] })}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button>} />
+      <PageHeader title="Projekte & Skizzen" subtitle="Gezählt wird die Initiierung, nicht die Bewilligung." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel("Projekte_Skizzen.xlsx", [{ name: "Projekte & Skizzen", rows: rows.map((r: any) => { const a = actOf(r); return { Meldung: fmtDate(r.report_date), Titel: r.title, Art: r.kind, "Fördermittel (€)": Number(r.funding ?? 0), Partner: partnersOf(r).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), "Auslösende Aktivität": a ? `${actLabel(a)} (${fmtDate(a.date)})` : "", "Beteiligte Firma": r.company_text ?? "", Kurzbeschreibung: r.description ?? "", "Angelegt durch": r.created_by_initials ?? "", "Letzte Änderung": lastChange(r) }; }) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setF({ report_date: new Date().toISOString().slice(0, 10), partner_org_ids: me?.profile?.org_id ? [me.profile.org_id] : [] })}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button></div>} />
       {rows.length === 0 ? <Empty>Noch keine Projekte erfasst.</Empty> : (
-        <Table><TableHeader><TableRow><TableHead>Meldung</TableHead><TableHead>Titel</TableHead><TableHead>Art</TableHead><TableHead className="text-right">Fördermittel</TableHead><TableHead>Partner</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead /></TableRow></TableHeader>
+        <Table><TableHeader><TableRow><TableHead>Meldung</TableHead><TableHead>Titel</TableHead><TableHead>Art</TableHead><TableHead className="text-right">Fördermittel</TableHead><TableHead>Partner</TableHead><TableHead>Auslösende Aktivität</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.report_date)}</TableCell><TableCell>{r.title}</TableCell><TableCell>{r.kind}</TableCell><TableCell className="text-right">{eur(Number(r.funding ?? 0))}</TableCell>
-            <TableCell>{partnersOf(r).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell><TableCell>{r.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r)}</TableCell>
+            <TableCell>{partnersOf(r).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell><TableCell>{(() => { const a = actOf(r); return a ? <button className="text-left text-primary hover:underline" onClick={() => setOpen(a)}>{actLabel(a)}</button> : "–"; })()}</TableCell><TableCell>{r.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r)}</TableCell>
             <TableCell className="whitespace-nowrap text-right">{canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => setF({ ...r, partner_org_ids: partnersOf(r as any) })}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => archive(r.id)}>Archivieren</Button>}</TableCell></TableRow>)}</TableBody></Table>)}
       <Dialog open={!!f} onOpenChange={(o) => !o && setF(null)}>
         <DialogContent className="max-w-xl"><DialogHeader><DialogTitle>{f?.id ? "Eintrag bearbeiten" : "Neues Projekt / neue Skizze"}</DialogTitle></DialogHeader>
@@ -50,10 +61,12 @@ function Page() {
             <Field label="Datum der Meldung" required><Input type="date" value={f.report_date ?? ""} onChange={(e) => set("report_date")(e.target.value)} /></Field>
             <Field label="Verantwortliche Partner" required><OrgMultiSelect value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
             <div className="col-span-2"><Field label="Kurzbeschreibung" hint="Möglichst anonymisiert, ohne Unternehmensname."><Textarea value={f.description ?? ""} onChange={(e) => set("description")(e.target.value)} /></Field></div>
+            <div className="col-span-2"><Field label="Auslösende Aktivität (optional)"><OptionSelect value={f.trigger_activity_id ? `${f.trigger_activity_type}:${f.trigger_activity_id}` : "__none"} onChange={(v: string) => setF((p: any) => v === "__none" ? { ...p, trigger_activity_id: null, trigger_activity_type: null } : { ...p, trigger_activity_type: v.split(":")[0], trigger_activity_id: v.split(":")[1] })} options={[{ value: "__none", label: "Keine" }, ...acts.map((a) => ({ value: `${a.type}:${a.id}`, label: `${fmtDate(a.date)} · ${actLabel(a)}` }))]} /></Field></div>
             <div className="col-span-2"><Field label="Beteiligte Firma (optional)"><Input value={f.company_text ?? ""} onChange={(e) => set("company_text")(e.target.value)} /></Field></div>
           </div>}
           <DialogFooter><Button variant="outline" onClick={() => setF(null)}>Abbrechen</Button><Button onClick={save}>Speichern</Button></DialogFooter></DialogContent>
       </Dialog>
+      <ActivityDetail title={open ? actLabel(open) : ""} raw={open?.raw ?? null} onClose={() => setOpen(null)} />
     </>
   );
 }

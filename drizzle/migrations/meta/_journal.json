@@ -43,6 +43,13 @@
       "when": 1794924075719,
       "tag": "0005_company_place",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794924959687,
+      "tag": "0006_project_trigger_activity",
+      "breakpoints": true
     }
   ]
 }
