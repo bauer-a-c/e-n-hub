@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Download } from "lucide-react";
+import { Download, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/hub";
 import { useAllData } from "@/lib/useKpi";
@@ -22,11 +22,11 @@ export const Route = createFileRoute("/_authenticated/kpi")({
 });
 
 function Page() {
-  const [f, setF] = useState<Filter>({}); const { data: me } = useMe();
+  const [f, setF] = useState<Filter>({}); const [busy, setBusy] = useState(false); const { data: me } = useMe();
   const board = useKpiBoard(f, { regional: true });
   return (
     <>
-      <PageHeader title="KPI-Verwaltung" subtitle="Projekt-KPIs berechnen sich automatisch. Regionale KPIs werden gepflegt. Fortschritt = Anteil am Zielwert." actions={<Button variant="outline" onClick={() => board.exportXlsx()}><Download className="mr-2 h-4 w-4" />Excel mit Grafiken</Button>} />
+      <PageHeader title="KPI-Verwaltung" subtitle="Projekt-KPIs berechnen sich automatisch. Regionale KPIs werden gepflegt. Fortschritt = Anteil am Zielwert." actions={<Button variant="outline" disabled={busy} onClick={async () => { setBusy(true); try { await board.exportXlsx(); } finally { setBusy(false); } }}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}{busy ? "Excel wird vorbereitet …" : "Excel mit Grafiken"}</Button>} />
       <FilterBar value={f} onChange={setF} hideOrg />
       {board.node}
       {me?.role === "lead_admin" && <LeadTools />}

@@ -42,8 +42,8 @@ export function useKpiBoard(filter: Filter, opts: { regional?: boolean; charts?:
     </div>
   );
   async function exportXlsx(filename = "KPIs.xlsx") {
-    const images: { title: string; dataUrl: string }[] = [];
-    for (const r of rows) { const el = refs.current[r.KPI]; if (el) { const u = await elementToImage(el); if (u) images.push({ title: `${r.KPI} ${r.Name}`, dataUrl: u }); } }
+    const results = await Promise.all(rows.map(async (r) => { const el = refs.current[r.KPI]; const u = el ? await elementToImage(el) : null; return u ? { title: `${r.KPI} ${r.Name}`, dataUrl: u } : null; }));
+    const images = results.filter((x): x is { title: string; dataUrl: string } => !!x);
     await exportExcel(filename, [{ name: "KPIs", rows, images }]);
   }
   return { node, exportXlsx, rows };
