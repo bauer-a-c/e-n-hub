@@ -82,7 +82,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
     void miss;
     const p = { responsible_initials: f.responsible_initials, work_package: f.work_package, sub_item: f.sub_item, kind: f.kind, title: f.title, date_from: f.date_from, date_to: f.date_to || null, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0], format: f.format, topic: f.topic,
       location: f.location || null, run_no: ws ? Number(f.run_no) : null, feedback_link: passive ? null : f.feedback_link?.trim() || null, satisfaction: passive || f.satisfaction === "" || f.satisfaction == null ? null : Number(f.satisfaction),
-      event_mode: ws ? null : f.event_mode, organizer_company_ids: ws ? [] : f.organizer_company_ids ?? [], organizer_company_id: ws ? null : f.organizer_company_ids?.[0] ?? null, cooperation_company_ids: ws ? f.cooperation_company_ids ?? [] : [], districts: f.districts ?? [], reached_estimate: passive ? Number(f.reached_estimate) : null, signature_list_url: passive ? null : f.signature_list_url?.trim() || null, notes: ws ? f.notes?.trim() || null : null };
+      event_mode: ws ? null : f.event_mode, organizer_company_ids: ws ? [] : f.organizer_company_ids ?? [], organizer_company_id: ws ? null : f.organizer_company_ids?.[0] ?? null, cooperation_company_ids: ws ? f.cooperation_company_ids ?? [] : [], districts: f.districts ?? [], reached_estimate: passive ? Number(f.reached_estimate) : null, signature_list_url: passive ? null : f.signature_list_url?.trim() || null, notes: f.notes?.trim() || null };
     const r = f.id ? await supabase.from("events").update(p).eq("id", f.id).select().single() : await supabase.from("events").insert(p).select().single();
     if (r.error) return void toast.error(r.error.message);
     const id = r.data.id;
@@ -115,7 +115,6 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
             <Field label="Thema" required><OptionSelect value={f.topic} onChange={set("topic")} options={topics} /></Field>
             <Field label="Postleitzahl"><Input inputMode="numeric" maxLength={5} placeholder="z. B. 86150" value={f.location ?? ""} onChange={(e) => set("location")(e.target.value)} /></Field>
             {ws && <div className="col-span-2"><Field label="Kooperationspartner" hint="Optional – Firmen aus der Datenbank."><CompanyMultiSearch value={f.cooperation_company_ids ?? []} onChange={set("cooperation_company_ids")} /></Field></div>}
-            {ws && <div className="col-span-2"><Field label="Bemerkungen"><Textarea value={f.notes ?? ""} onChange={(e) => set("notes")(e.target.value)} /></Field></div>}
             {ws && <Field label="Durchlauf" required><Input type="number" min={1} value={f.run_no ?? ""} onChange={(e) => set("run_no")(e.target.value)} /></Field>}
             {!passive && <>
             <Field label="Bewertung: Link zur Forms-Umfrage" required={ws}><Input type="url" placeholder="https://forms.office.com/…" value={f.feedback_link ?? ""} onChange={(e) => set("feedback_link")(e.target.value)} /></Field>
@@ -125,6 +124,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
               <Field label="Veranstalter / Kooperationspartner" required={passive}><CompanyMultiSearch value={f.organizer_company_ids ?? []} onChange={set("organizer_company_ids")} /></Field>
               {passive && <Field label="Erreichte Personen (Schätzung)" required><Input type="number" min={0} value={f.reached_estimate ?? ""} onChange={(e) => set("reached_estimate")(e.target.value)} /></Field>}
             </>}
+            <div className="col-span-2"><Field label="Bemerkungen"><Textarea value={f.notes ?? ""} onChange={(e) => set("notes")(e.target.value)} /></Field></div>
           </>}
         </div>
         {f.kind && !passive && (
