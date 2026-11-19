@@ -44,7 +44,7 @@ export function AttendanceTab({ data, f, af, setAf, onOpen }: { data: any; f: Fi
   const compView = byCompany(filtered).filter(keep);
   const offerView = byOffer(filtered).filter(keep);
   const shown = af.view === "row" ? rowView : af.view === "company" ? compView : offerView;
-  const tot = sums(shown as any);
+  const tot = (() => { const reg = shown.reduce((a, x: any) => a + x.registered, 0); const ns = shown.reduce((a, x: any) => a + x.noShows, 0); return { registered: reg, attended: shown.reduce((a, x: any) => a + x.attended, 0), noShows: ns, pct: quote(ns, reg) }; })();
 
   const firm = (id: string | null, name: string) => id ? <Link to="/firmen/$id" params={{ id }} className="text-primary hover:underline">{name}</Link> : <span>{name}</span>;
   const nums = (x: any) => <><TableCell className="text-right">{x.registered}</TableCell><TableCell className="text-right">{x.attended}</TableCell><TableCell className="text-right font-semibold text-primary">{x.noShows}</TableCell><TableCell className="text-right">{pctTxt(x.pct)}</TableCell></>;
