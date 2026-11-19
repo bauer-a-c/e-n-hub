@@ -1,3 +1,4 @@
+import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { useWorkPackages, useSubItems } from "@/lib/workPackages";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -48,14 +49,16 @@ function Page() {
     toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["projects"] }); setF(null);
   }
   async function archive(id: string) { const { error } = await supabase.from("projects").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["projects"] }); }
+  const xc = useExtraColumns(rows, ['report_date','title','kind','funding','created_by_initials']);
   return (
     <>
       <PageHeader title="Projekte & Skizzen" subtitle="Gezählt wird die Initiierung, nicht die Bewilligung." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel("Projekte_Skizzen.xlsx", [{ name: "Projekte & Skizzen", rows: rows.map((r: any) => { const a = actOf(r); return { Meldung: fmtDate(r.report_date), Titel: r.title, Art: r.kind, "Fördermittel (€)": Number(r.funding ?? 0), Partner: partnersOf(r).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), "Auslösende Aktivität": a ? `${actLabel(a)} (${fmtDate(a.date)})` : "", "Beteiligte Firma": r.company_text ?? "", Kurzbeschreibung: r.description ?? "", "Angelegt durch": r.created_by_initials ?? "", "Letzte Änderung": lastChange(r) }; }) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setF({ report_date: new Date().toISOString().slice(0, 10), partner_org_ids: me?.profile?.org_id ? [me.profile.org_id] : [] })}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button></div>} />
+      <div className="mb-3 flex justify-end">{xc.controls}</div>
       {rows.length === 0 ? <Empty>Noch keine Projekte erfasst.</Empty> : (
-        <Table><TableHeader><TableRow><TableHead>Meldung</TableHead><TableHead>Titel</TableHead><TableHead>Art</TableHead><TableHead className="text-right">Fördermittel</TableHead><TableHead>Partner</TableHead><TableHead>Auslösende Aktivität</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead /></TableRow></TableHeader>
+        <Table><TableHeader><TableRow><TableHead>Meldung</TableHead><TableHead>Titel</TableHead><TableHead>Art</TableHead><TableHead className="text-right">Fördermittel</TableHead><TableHead>Partner</TableHead><TableHead>Auslösende Aktivität</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead />{xc.heads}</TableRow></TableHeader>
           <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.report_date)}</TableCell><TableCell>{r.title}</TableCell><TableCell>{r.kind}</TableCell><TableCell className="text-right">{eur(Number(r.funding ?? 0))}</TableCell>
             <TableCell>{partnersOf(r).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell><TableCell>{(() => { const a = actOf(r); return a ? <button className="text-left text-primary hover:underline" onClick={() => setOpen(a)}>{actLabel(a)}</button> : "–"; })()}</TableCell><TableCell>{r.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r)}</TableCell>
-            <TableCell className="whitespace-nowrap text-right">{canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => setF({ ...r, partner_org_ids: partnersOf(r as any), company_ids: (r as any).company_ids ?? [] })}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => archive(r.id)}>Archivieren</Button>}</TableCell></TableRow>)}</TableBody></Table>)}
+            <TableCell className="whitespace-nowrap text-right">{canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => setF({ ...r, partner_org_ids: partnersOf(r as any), company_ids: (r as any).company_ids ?? [] })}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => archive(r.id)}>Archivieren</Button>}</TableCell>{xc.cells(r)}</TableRow>)}</TableBody></Table>)}
       <Dialog open={!!f} onOpenChange={(o) => !o && setF(null)}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto"><DialogHeader><DialogTitle>{f?.id ? "Eintrag bearbeiten" : "Neues Projekt / neue Skizze"}</DialogTitle></DialogHeader>
           {f && <div className="grid grid-cols-2 gap-4">

@@ -1,3 +1,4 @@
+import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { Link } from "@tanstack/react-router";
 import { WZ_2025, wzSection } from "@/lib/wz";
 import { useMemo, useState } from "react";
@@ -38,6 +39,7 @@ export function FirmenList() {
     if (error) toast.error(error.message); else { toast.success("Freigegeben."); qc.invalidateQueries({ queryKey: ["companies"] }); }
   }
 
+  const xc = useExtraColumns(rows, ['company_no','name','city','industry','org_type','size','status','created_by_initials']);
   return (
     <>
       <PageHeader title="Firmen" subtitle="Zentrale Datenbank. Alle Reiter greifen über die Firmen-ID zu." actions={<>
@@ -48,9 +50,10 @@ export function FirmenList() {
         <Input placeholder="Name oder PLZ suchen" value={q} onChange={(e) => setQ(e.target.value)} className="w-64" />
         {sel("industry", industries, "Wirtschaftszweig")}{sel("org_type", types, "Typ")}{sel("size", sizes, "Größe")}{sel("status", ["ungeprüft", "geprüft"], "Status")}
       </div>
+      <div className="mb-3 flex justify-end">{xc.controls}</div>
       {rows.length === 0 ? <Empty>Noch keine Firmen.</Empty> : (
         <Table>
-          <TableHeader><TableRow><TableHead>ID</TableHead><TableHead>Name</TableHead><TableHead>PLZ</TableHead><TableHead>Branche</TableHead><TableHead>Typ</TableHead><TableHead>Größe</TableHead><TableHead>Status</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead /></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead>ID</TableHead><TableHead>Name</TableHead><TableHead>PLZ</TableHead><TableHead>Branche</TableHead><TableHead>Typ</TableHead><TableHead>Größe</TableHead><TableHead>Status</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead />{xc.heads}</TableRow></TableHeader>
           <TableBody>{rows.map((c) => (
             <TableRow key={c.id}>
               <TableCell className="font-mono text-xs">{c.company_no}</TableCell>
@@ -60,7 +63,7 @@ export function FirmenList() {
                 {me?.role === "lead_admin" && c.status !== "geprüft" && findDupes(companies, c).length > 0 && <Badge variant="destructive" className="ml-1" title={findDupes(companies, c).map((x) => `${x.name} (${x.company_no})`).join("; ")}>Mögliche Dublette</Badge>}</TableCell>
               <TableCell>{c.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(c)}</TableCell>
               <TableCell>{me?.role === "lead_admin" && c.status !== "geprüft" && <Button size="sm" variant="outline" onClick={() => approve(c.id)}>Freigeben</Button>}</TableCell>
-            </TableRow>))}
+            {xc.cells(c)}</TableRow>))}
           </TableBody>
         </Table>)}
       <CompanyDialog open={open} onOpenChange={setOpen} />

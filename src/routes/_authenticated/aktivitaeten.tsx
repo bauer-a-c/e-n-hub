@@ -1,3 +1,4 @@
+import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { AttendanceCompanies } from "@/components/hub/AttendanceCompanies";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ActivityDetail } from "@/components/hub/ActivityDetail";
@@ -34,6 +35,7 @@ function Page() {
   const kinds = [...new Set(all.map((a) => a.art))]; const inis = [...new Set(all.map((a) => a.kuerzel).filter(Boolean))] as string[];
   const rows = all.filter((a) => inFilter(a.date, a.org, f) && (kind === "__all" || a.art === kind) && (ini === "__all" || a.kuerzel === ini));
   const code = (ids: string[]) => ids.map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ");
+  const xc = useExtraColumns(rows, ['created_by_initials'], (x: any) => x.raw);
   return (
     <>
       <PageHeader title="Aktivitäten" subtitle="Reine Leseübersicht aller Einträge." actions={<Button variant="outline" onClick={() => exportExcel("Aktivitaeten.xlsx", [{ name: "Aktivitäten", rows: rows.map((r) => ({ Datum: fmtDate(r.date), Art: r.art, Titel: r.titel, Details: r.detail, Partner: code(r.org), Kürzel: r.kuerzel, "Eingetragen am": fmtDate(r.am), "Letzte Änderung": lastChange(r.raw) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>} />
@@ -42,9 +44,10 @@ function Page() {
         <div className="w-60"><OptionSelect value={kind} onChange={setKind} options={[{ value: "__all", label: "Alle Arten" }, ...kinds.map((k) => ({ value: k, label: k }))]} /></div>
         <div className="w-44"><OptionSelect value={ini} onChange={setIni} options={[{ value: "__all", label: "Alle Kürzel" }, ...inis.map((k) => ({ value: k, label: k }))]} /></div>
       </div>
+      <div className="mb-3 flex justify-end">{xc.controls}</div>
       {rows.length === 0 ? <Empty>Keine Aktivitäten im gewählten Zeitraum.</Empty> : (
-        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Aktivität</TableHead><TableHead>Firma</TableHead><TableHead>Details</TableHead><TableHead>Partner</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead></TableRow></TableHeader>
-          <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.date)}</TableCell><TableCell><Badge variant="outline">{r.art}</Badge></TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setOpen(r)}>{r.art === "Unternehmensbesuch" ? `Besuch: ${r.titel}` : r.titel}</button></TableCell><TableCell>{r.att ? <AttendanceCompanies attendance={r.att} companies={data?.companies ?? []} fallbackIds={(r as any).companyIds ?? [r.companyId]} /> : r.companyId ? <Link to="/firmen/$id" params={{ id: r.companyId }} className="text-primary hover:underline">{data?.companies.find((c) => c.id === r.companyId)?.name}</Link> : "–"}</TableCell><TableCell className="max-w-sm text-xs text-muted-foreground">{r.detail}</TableCell><TableCell>{code(r.org)}</TableCell><TableCell>{r.kuerzel}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r.raw)}</TableCell></TableRow>)}</TableBody></Table>)}
+        <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Aktivität</TableHead><TableHead>Firma</TableHead><TableHead>Details</TableHead><TableHead>Partner</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead>{xc.heads}</TableRow></TableHeader>
+          <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.date)}</TableCell><TableCell><Badge variant="outline">{r.art}</Badge></TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setOpen(r)}>{r.art === "Unternehmensbesuch" ? `Besuch: ${r.titel}` : r.titel}</button></TableCell><TableCell>{r.att ? <AttendanceCompanies attendance={r.att} companies={data?.companies ?? []} fallbackIds={(r as any).companyIds ?? [r.companyId]} /> : r.companyId ? <Link to="/firmen/$id" params={{ id: r.companyId }} className="text-primary hover:underline">{data?.companies.find((c) => c.id === r.companyId)?.name}</Link> : "–"}</TableCell><TableCell className="max-w-sm text-xs text-muted-foreground">{r.detail}</TableCell><TableCell>{code(r.org)}</TableCell><TableCell>{r.kuerzel}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r.raw)}</TableCell>{xc.cells(r)}</TableRow>)}</TableBody></Table>)}
       <ActivityDetail title={open ? `${open.art}: ${open.titel}` : ""} raw={open?.raw ?? null} onClose={() => setOpen(null)} />
     </>
   );
