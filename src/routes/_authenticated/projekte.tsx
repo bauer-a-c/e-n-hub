@@ -1,4 +1,4 @@
-import { WORK_PACKAGES, SUB_ITEMS } from "@/lib/workPackages";
+import { useWorkPackages, useSubItems } from "@/lib/workPackages";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -26,7 +26,7 @@ const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", curren
 const actCompanies = (a: any): string[] => { if (!a) return []; if (a.type === "visit") return a.raw.company_id ? [a.raw.company_id] : []; const ids = [...(a.raw.attendance ?? []).map((t: any) => t.company_id), ...(a.raw.cooperation_company_ids ?? []), ...(a.raw.organizer_company_ids ?? [])].filter(Boolean); return [...new Set(ids)] as string[]; };
 
 function Page() {
-  const { data: me } = useMe(); const orgs = useOrgs(); const kinds = useOptions("project_kind"); const qc = useQueryClient();
+  const { data: me } = useMe(); const workPackages = useWorkPackages(), subItems = useSubItems(); const orgs = useOrgs(); const kinds = useOptions("project_kind"); const qc = useQueryClient();
   const { data: rows = [] } = useQuery({ queryKey: ["projects"], queryFn: async () => (await supabase.from("projects").select("*").is("archived_at", null).order("report_date", { ascending: false })).data ?? [] });
   const { data: companies = [] } = useCompanies();
   const { data: acts = [] } = useQuery({ queryKey: ["trigger-acts"], queryFn: async () => {
@@ -61,8 +61,8 @@ function Page() {
             <div className="col-span-2"><Field label="Titel" required><Input value={f.title ?? ""} onChange={(e) => set("title")(e.target.value)} /></Field></div>
             <Field label="Art" required><OptionSelect value={f.kind} onChange={set("kind")} options={kinds} /></Field>
             <Field label="Fördermittel (Euro)"><Input type="number" min={0} step="0.01" inputMode="decimal" placeholder="0,00" value={f.funding ?? ""} onChange={(e) => set("funding")(e.target.value)} /></Field>
-            <Field label="Arbeitspaket" required><OptionSelect value={f.work_package} onChange={set("work_package")} options={WORK_PACKAGES} /></Field>
-            <Field label="Unterpunkt" required><OptionSelect value={f.sub_item} onChange={set("sub_item")} options={SUB_ITEMS} /></Field>
+            <Field label="Arbeitspaket" required><OptionSelect value={f.work_package} onChange={set("work_package")} options={workPackages} /></Field>
+            <Field label="Unterpunkt" required><OptionSelect value={f.sub_item} onChange={set("sub_item")} options={subItems} /></Field>
             <Field label="Datum der Meldung" required><Input type="date" value={f.report_date ?? ""} onChange={(e) => set("report_date")(e.target.value)} /></Field>
             <Field label="Verantwortliche Partner" required><OrgMultiSelect value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
             <div className="col-span-2"><Field label="Kurzbeschreibung" hint="Möglichst anonymisiert, ohne Unternehmensname."><Textarea value={f.description ?? ""} onChange={(e) => set("description")(e.target.value)} /></Field></div>

@@ -116,7 +116,7 @@ function Users() {
   );
 }
 
-const LISTS: Record<string, string> = { topic: "Thema", need: "Themen und Bedarfe", intent: "Besuchsabsicht", format: "Durchführungsform", district: "Landkreise", industry: "Branche", org_type: "Organisationstyp", size: "Größe", project_kind: "Projektart", no_company_type: "Ohne Unternehmen: Typ" };
+const LISTS: Record<string, string> = { topic: "Thema", need: "Themen und Bedarfe", intent: "Besuchsabsicht", format: "Durchführungsform", district: "Landkreise", industry: "Branche", org_type: "Organisationstyp", size: "Größe", project_kind: "Projektart", no_company_type: "Ohne Unternehmen: Typ", work_package: "Arbeitspaket", sub_item: "Unterpunkt" };
 function Lists() {
   const qc = useQueryClient(); const [key, setKey] = useState("topic"); const [val, setVal] = useState("");
   const { data = [] } = useQuery({ queryKey: ["options"], queryFn: async () => (await supabase.from("option_lists").select("*").order("sort")).data ?? [] });
@@ -128,6 +128,7 @@ function Lists() {
       <Table><TableBody>{rows.map((o) => <TableRow key={o.id}><TableCell>{o.value}</TableCell><TableCell className="w-40"><label className="flex items-center gap-2 text-sm"><Switch checked={!!o.active} onCheckedChange={async (c) => { await supabase.from("option_lists").update({ active: c }).eq("id", o.id); r(); }} />{o.active ? "sichtbar" : "ausgeblendet"}</label></TableCell></TableRow>)}</TableBody></Table>
       <div className="flex gap-2"><Input placeholder="Neuer Wert" value={val} onChange={(e) => setVal(e.target.value)} />
         <Button onClick={async () => { if (!val) return; const { error } = await supabase.from("option_lists").insert({ list_key: key, value: val, sort: rows.length + 1 }); if (error) toast.error(error.message); else { setVal(""); r(); } }}>Hinzufügen</Button></div>
+      {(key === "work_package" || key === "sub_item") && rows.length === 0 && <p className="text-xs text-muted-foreground">Solange hier keine Werte stehen, werden die Platzhalter angezeigt. Sobald du einen Wert hinzufügst, ersetzt die Liste die Platzhalter.</p>}
       <p className="text-xs text-muted-foreground">Werte werden ausgeblendet statt gelöscht, damit erfasste Daten erhalten bleiben.</p>
     </div>
   );

@@ -1,4 +1,4 @@
-import { WORK_PACKAGES, SUB_ITEMS } from "@/lib/workPackages";
+import { useWorkPackages, useSubItems } from "@/lib/workPackages";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AttendancePopup } from "@/components/hub/AttendancePopup";
 import { ActivityDetail } from "@/components/hub/ActivityDetail";
@@ -52,7 +52,7 @@ function Page() {
 
 function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
   const qc = useQueryClient(); const orgs = useOrgs(); const { data: companies = [] } = useCompanies();
-  const formats = useOptions("format"), topics = useOptions("topic"), noTypes = useOptions("no_company_type");
+  const workPackages = useWorkPackages(), subItems = useSubItems(); const formats = useOptions("format"), topics = useOptions("topic"), noTypes = useOptions("no_company_type");
   const [f, setF] = useState<any>({}); const [rows, setRows] = useState<Att[]>([]);
   useEffect(() => { if (ev) { setF({ districts: [], cooperation_company_ids: [], ...ev, partner_org_ids: partnersOf(ev), organizer_company_ids: ev.organizer_company_ids?.length ? ev.organizer_company_ids : ev.organizer_company_id ? [ev.organizer_company_id] : [] }); setRows((ev.attendance ?? []).map((a: any) => ({ company_id: a.company_id, no_company_type: a.no_company_type, registered: a.registered, attended: a.attended }))); } }, [ev]);
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
@@ -102,8 +102,8 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
           <Field label="Art des Eintrags" required><OptionSelect value={f.kind} onChange={set("kind")} options={[{ value: "workshop", label: "Workshop" }, { value: "veranstaltung", label: "Veranstaltung" }]} /></Field>
           {f.kind === "veranstaltung" && <Field label="Art der Veranstaltung" required hint="Aktiv = wir veranstalten. Passiv = wir sind mit Stand o. Ä. dabei."><OptionSelect value={f.event_mode} onChange={set("event_mode")} options={["aktiv", "passiv"]} /></Field>}
           {f.kind && <>
-            <Field label="Arbeitspaket" required><OptionSelect value={f.work_package} onChange={set("work_package")} options={WORK_PACKAGES} /></Field>
-            <Field label="Unterpunkt" required><OptionSelect value={f.sub_item} onChange={set("sub_item")} options={SUB_ITEMS} /></Field>
+            <Field label="Arbeitspaket" required><OptionSelect value={f.work_package} onChange={set("work_package")} options={workPackages} /></Field>
+            <Field label="Unterpunkt" required><OptionSelect value={f.sub_item} onChange={set("sub_item")} options={subItems} /></Field>
             <div className="col-span-2"><Field label="Titel" required hint="Optional mit Zusatz wie Auftakt oder Abschluss."><Input value={f.title ?? ""} onChange={(e) => set("title")(e.target.value)} /></Field></div>
             <Field label="Datum von" required><Input type="date" value={f.date_from ?? ""} max={f.date_to || undefined} onChange={(e) => { const v = e.target.value; setF((p: any) => ({ ...p, date_from: v, date_to: p.date_to && v && p.date_to < v ? "" : p.date_to })); }} /></Field>
             <Field label="Datum bis"><Input type="date" value={f.date_to ?? ""} min={f.date_from || undefined} onChange={(e) => set("date_to")(e.target.value)} /></Field>
