@@ -5,7 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { ChevronsUpDown, Plus } from "lucide-react";
+import { Check, ChevronsUpDown, Plus } from "lucide-react";
 import { useCompanies, useOrgs } from "@/lib/hub";
 import { X } from "lucide-react";
 import { CompanyDialog } from "@/components/hub/CompanyDialog";
@@ -106,15 +106,37 @@ export function CompanyMultiSearch({ value, onChange }: { value: string[]; onCha
 
 export function InitialsMultiSelect({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const { data: kz = [] } = useActiveInitials();
+  const [open, setOpen] = useState(false);
   const all = [...new Set([...kz, ...value])].sort();
+  const toggle = (k: string) => onChange(value.includes(k) ? value.filter((x) => x !== k) : [...value, k]);
   return (
-    <div className="grid grid-cols-4 gap-2 rounded-sm border p-3">
-      {all.length === 0 && <span className="col-span-4 text-sm text-muted-foreground">Keine aktiven Mitarbeiter mit Kürzel.</span>}
-      {all.map((k) => (
-        <label key={k} className="flex items-center gap-2 text-sm">
-          <Checkbox checked={value.includes(k)} onCheckedChange={(c) => onChange(c ? [...value, k] : value.filter((x) => x !== k))} />{k}
-        </label>
-      ))}
+    <div className="space-y-2">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button type="button" variant="outline" className="w-full justify-between font-normal">
+            {value.length ? value.join(", ") : "Kürzel auswählen …"}<ChevronsUpDown className="h-4 w-4 opacity-50" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+          <Command>
+            <CommandInput placeholder="Kürzel suchen …" />
+            <CommandList>
+              <CommandEmpty>Keine aktiven Mitarbeiter mit Kürzel.</CommandEmpty>
+              <CommandGroup>
+                {all.map((k) => (
+                  <CommandItem key={k} value={k} onSelect={() => toggle(k)}>
+                    <Check className={`mr-2 h-4 w-4 ${value.includes(k) ? "opacity-100" : "opacity-0"}`} />{k}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </PopoverContent>
+      </Popover>
+      {value.length > 0 && <div className="flex flex-wrap gap-1">{value.map((k) => (
+        <span key={k} className="inline-flex items-center gap-1 rounded-sm border bg-muted px-2 py-0.5 text-sm">
+          {k}<button type="button" aria-label="Entfernen" onClick={() => toggle(k)}><X className="h-3 w-3" /></button>
+        </span>))}</div>}
     </div>
   );
 }
