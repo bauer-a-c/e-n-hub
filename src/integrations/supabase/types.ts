@@ -466,6 +466,7 @@ export type Database = {
       projects: {
         Row: {
           archived_at: string | null
+          company_ids: string[]
           company_text: string | null
           created_at: string | null
           created_by: string | null
@@ -490,6 +491,7 @@ export type Database = {
         }
         Insert: {
           archived_at?: string | null
+          company_ids?: string[]
           company_text?: string | null
           created_at?: string | null
           created_by?: string | null
@@ -514,6 +516,7 @@ export type Database = {
         }
         Update: {
           archived_at?: string | null
+          company_ids?: string[]
           company_text?: string | null
           created_at?: string | null
           created_by?: string | null

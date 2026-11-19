@@ -1,0 +1,1 @@
+ALTER TABLE public.projects ADD COLUMN company_ids uuid[] NOT NULL DEFAULT '{}';

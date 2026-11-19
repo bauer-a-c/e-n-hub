@@ -78,6 +78,13 @@
       "when": 1795083156955,
       "tag": "0010_visit_extra_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795083892368,
+      "tag": "0011_project_company_ids",
+      "breakpoints": true
     }
   ]
 }
