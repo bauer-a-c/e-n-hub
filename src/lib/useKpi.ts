@@ -9,7 +9,7 @@ export function useAllData() {
       supabase.from("events").select("*").is("archived_at", null),
       supabase.from("attendance").select("*"),
       supabase.from("projects").select("*").is("archived_at", null),
-      supabase.from("companies").select("id,org_type,size,name,company_no").is("archived_at", null),
+      supabase.from("companies").select("id,org_type,size,name,company_no,industry,city,place").is("archived_at", null),
       supabase.from("kpi_targets").select("*").order("sort"),
       supabase.from("regional_values").select("*").order("year"),
     ]);
