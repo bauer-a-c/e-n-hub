@@ -38,7 +38,7 @@ function Page() {
   const xc = useExtraColumns(rows, ['created_by_initials'], (x: any) => x.raw);
   return (
     <>
-      <PageHeader title="Aktivitäten" subtitle="Reine Leseübersicht aller Einträge." actions={<Button variant="outline" onClick={() => exportExcel("Aktivitaeten.xlsx", [{ name: "Aktivitäten", rows: rows.map((r) => ({ Datum: fmtDate(r.date), Art: r.art, Titel: r.titel, Details: r.detail, Partner: code(r.org), Kürzel: r.kuerzel, "Eingetragen am": fmtDate(r.am), "Letzte Änderung": lastChange(r.raw) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>} />
+      <PageHeader title="Aktivitäten" subtitle="Reine Leseübersicht aller Einträge." actions={<Button variant="outline" onClick={() => exportExcel("Aktivitaeten.xlsx", [{ name: "Aktivitäten", rows: rows.map((r) => ({ Datum: fmtDate(r.date), Art: r.art, Titel: r.titel, Details: r.detail, Partner: code(r.org), Kürzel: r.kuerzel, "Eingetragen am": fmtDate(r.am), "Letzte Änderung": lastChange(r.raw), ...xc.exportRow(r) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>} />
       <FilterBar value={f} onChange={setF} />
       <div className="no-print mb-4 flex gap-3">
         <div className="w-60"><OptionSelect value={kind} onChange={setKind} options={[{ value: "__all", label: "Alle Arten" }, ...kinds.map((k) => ({ value: k, label: k }))]} /></div>

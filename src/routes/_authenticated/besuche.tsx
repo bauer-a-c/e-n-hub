@@ -5,7 +5,8 @@ import { ActivityDetail } from "@/components/hub/ActivityDetail";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { Plus, Download } from "lucide-react";
+import { exportExcel } from "@/lib/export";
 import { supabase } from "@/integrations/supabase/client";
 import { partnersOf } from "@/lib/kpi";
 import { canEdit, lastChange, fmtDate, isAdmin, useCompanies, useMe, useOptions, useOrgs } from "@/lib/hub";
@@ -33,7 +34,7 @@ function Page() {
   const xc = useExtraColumns(visits, ['visit_date','company_id','intent','topics','created_by_initials']);
   return (
     <>
-      <PageHeader title="Unternehmensbesuche" subtitle="Erfasst wird nach dem Besuch." actions={<Button onClick={() => setEdit({})}><Plus className="mr-2 h-4 w-4" />Neuer Besuch</Button>} />
+      <PageHeader title="Unternehmensbesuche" subtitle="Erfasst wird nach dem Besuch." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel("Unternehmensbesuche.xlsx", [{ name: "Besuche", rows: visits.map((v) => ({ Datum: fmtDate(v.visit_date), Firma: cname(v.company_id), Partner: partnersOf(v).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), Absicht: v.intent ?? "", Themen: (v.topics ?? []).join(", "), Wiederholung: repeat(v) ? "ja" : "nein", Kürzel: v.created_by_initials ?? "", "Letzte Änderung": lastChange(v), ...xc.exportRow(v) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setEdit({})}><Plus className="mr-2 h-4 w-4" />Neuer Besuch</Button></div>} />
       <div className="mb-3 flex justify-end">{xc.controls}</div>
       {visits.length === 0 ? <Empty>Noch keine Besuche erfasst.</Empty> : (
         <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Besuch</TableHead><TableHead>Firma</TableHead><TableHead>Partner</TableHead><TableHead>Absicht</TableHead><TableHead>Themen</TableHead><TableHead>Wdh.</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead />{xc.heads}</TableRow></TableHeader>

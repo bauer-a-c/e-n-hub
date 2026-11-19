@@ -43,7 +43,7 @@ export function FirmenList() {
   return (
     <>
       <PageHeader title="Firmen" subtitle="Zentrale Datenbank. Alle Reiter greifen über die Firmen-ID zu." actions={<>
-        <Button variant="outline" onClick={() => exportExcel("Firmen.xlsx", [{ name: "Firmen", rows: rows.map((c) => ({ "Firmen-ID": c.company_no, Name: c.name, Postleitzahl: c.city, Website: c.website, Ort: c.place, Wirtschaftszweig: c.industry, Abschnitt: wzSection(c.industry), Organisationstyp: c.org_type, Größe: c.size, Status: c.status, Kooperation: c.coop_agreement ? "ja" : "nein", "Eingetragen von": c.created_by_initials })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>
+        <Button variant="outline" onClick={() => exportExcel("Firmen.xlsx", [{ name: "Firmen", rows: rows.map((c) => ({ "Firmen-ID": c.company_no, Name: c.name, Postleitzahl: c.city, Website: c.website, Ort: c.place, Wirtschaftszweig: c.industry, Abschnitt: wzSection(c.industry), Organisationstyp: c.org_type, Größe: c.size, Status: c.status, Kooperation: c.coop_agreement ? "ja" : "nein", "Eingetragen von": c.created_by_initials, ...xc.exportRow(c) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>
         <Button variant="outline" onClick={() => setImp(true)}><Upload className="mr-2 h-4 w-4" />Excel-Import</Button>
         <Button onClick={() => setOpen(true)}><Plus className="mr-2 h-4 w-4" />Neue Firma</Button></>} />
       <div className="mb-4 flex flex-wrap gap-2">

@@ -44,5 +44,6 @@ export function useExtraColumns(rows: any[], shown: string[], getRaw: (r: any) =
   );
   const heads = active.map((k) => <TableHead key={`x-${k}`} className="whitespace-nowrap">{colLabel(k)}</TableHead>);
   const cells = (r: any) => active.map((k) => <TableCell key={`x-${k}`} className="max-w-xs text-xs">{fmtValue(k, getRaw(r)?.[k])}</TableCell>);
-  return { controls, heads, cells };
+  const exportRow = (r: any) => Object.fromEntries(active.map((k) => [colLabel(k), fmtValue(k, getRaw(r)?.[k])]));
+  return { controls, heads, cells, exportRow };
 }

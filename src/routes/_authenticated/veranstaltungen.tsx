@@ -7,7 +7,8 @@ import { ActivityDetail } from "@/components/hub/ActivityDetail";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Download } from "lucide-react";
+import { exportExcel } from "@/lib/export";
 import { supabase } from "@/integrations/supabase/client";
 import { partnersOf } from "@/lib/kpi";
 import { canEdit, lastChange, fmtDate, isAdmin, useCompanies, useMe, useOptions, useOrgs } from "@/lib/hub";
@@ -35,7 +36,7 @@ function Page() {
   const xc = useExtraColumns(events, ['date_from','kind','run_no','event_mode','title','reached_estimate','signature_list_url','created_by_initials']);
   return (
     <>
-      <PageHeader title="Workshops & Veranstaltungen" subtitle="Erfasst wird nach der Aktivität. Es werden keine Personen erfasst, nur Zahlen je Unternehmen." actions={<Button onClick={() => setEdit({})}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button>} />
+      <PageHeader title="Workshops & Veranstaltungen" subtitle="Erfasst wird nach der Aktivität. Es werden keine Personen erfasst, nur Zahlen je Unternehmen." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel("Workshops_Veranstaltungen.xlsx", [{ name: "Veranstaltungen", rows: events.map((e: any) => ({ Datum: fmtDate(e.date_from), Art: e.kind === "workshop" ? `Workshop${e.run_no ? ` · DL ${e.run_no}` : ""}` : `Veranstaltung · ${e.event_mode}`, Titel: e.title, Partner: partnersOf(e).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), Teilnehmende: e.event_mode === "passiv" ? (e.reached_estimate ?? 0) : (e.attendance ?? []).reduce((s: number, a: any) => s + a.attended, 0), Kürzel: e.created_by_initials ?? "", "Letzte Änderung": lastChange(e), ...xc.exportRow(e) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setEdit({})}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button></div>} />
       <div className="mb-3 flex justify-end">{xc.controls}</div>
       {events.length === 0 ? <Empty>Noch nichts erfasst.</Empty> : (
         <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Titel</TableHead><TableHead>Partner</TableHead><TableHead className="text-right">Teilnehmende</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead />{xc.heads}</TableRow></TableHeader>
