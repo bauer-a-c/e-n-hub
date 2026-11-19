@@ -8,7 +8,7 @@ import { LABELS } from "@/components/hub/ActivityDetail";
 import { fmtDate } from "@/lib/hub";
 
 const HIDDEN = /(^id$|_id$|^archived|^created_by$|^updated|attendance|_org$|_ids$|logo|image)/;
-const EXTRA_LABELS: Record<string, string> = { name: "Name", city: "Postleitzahl", place: "Ort", website: "Website", industry: "Wirtschaftszweig", org_type: "Organisationstyp", size: "Größe", status: "Status", coop_agreement: "Kooperation", company_no: "Firmen-ID", company_id: "Firma", need: "Bedarfe", needs: "Bedarfe", follow_up_none: "Folgetermin: keine Angabe" };
+const EXTRA_LABELS: Record<string, string> = { name: "Name", city: "Postleitzahl", place: "Ort", website: "Website", industry: "Wirtschaftszweig", org_type: "Organisationstyp", size: "Größe", status: "Status", coop_agreement: "Kooperation", company_no: "Firmen-ID", company_id: "Firma", need: "Bedarfe", needs: "Bedarfe", follow_up_none: "Folgetermin: keine Angabe", coop_date: "Kooperation seit", coop_link: "Link Kooperationsvereinbarung", no_company_type: "Ohne Unternehmen", trigger_activity_type: "Auslösende Aktivität (Art)", organizer: "Veranstalter", contact_name: "Gesprächspartner", phone: "Telefon", email: "E-Mail" };
 export const colLabel = (k: string) => LABELS[k] ?? EXTRA_LABELS[k] ?? k;
 
 export function fmtValue(k: string, v: any): string {
