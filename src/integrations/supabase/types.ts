@@ -603,15 +603,18 @@ export type Database = {
         Row: {
           archived_at: string | null
           company_id: string
+          contact_role: string | null
           created_at: string | null
           created_by: string | null
           created_by_initials: string | null
           created_by_org: string | null
           feedback: string | null
+          follow_up_date: string | null
           id: string
           in_workshop: boolean
           intent: string
           notes: string | null
+          offer_interest: string | null
           partner_org_id: string | null
           partner_org_ids: string[]
           responsible_initials: string[]
@@ -627,15 +630,18 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           company_id: string
+          contact_role?: string | null
           created_at?: string | null
           created_by?: string | null
           created_by_initials?: string | null
           created_by_org?: string | null
           feedback?: string | null
+          follow_up_date?: string | null
           id?: string
           in_workshop?: boolean
           intent: string
           notes?: string | null
+          offer_interest?: string | null
           partner_org_id?: string | null
           partner_org_ids?: string[]
           responsible_initials?: string[]
@@ -651,15 +657,18 @@ export type Database = {
         Update: {
           archived_at?: string | null
           company_id?: string
+          contact_role?: string | null
           created_at?: string | null
           created_by?: string | null
           created_by_initials?: string | null
           created_by_org?: string | null
           feedback?: string | null
+          follow_up_date?: string | null
           id?: string
           in_workshop?: boolean
           intent?: string
           notes?: string | null
+          offer_interest?: string | null
           partner_org_id?: string | null
           partner_org_ids?: string[]
           responsible_initials?: string[]
