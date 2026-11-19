@@ -24,6 +24,7 @@ export function PartnersBlock() {
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((p) => (
         <div key={p.id} className="flex flex-col rounded-sm border bg-card p-4">
+          {p.image_url && <img src={p.image_url} alt={`${p.first_name} ${p.last_name}`} className="mb-3 h-16 w-16 rounded-sm object-cover" />}
           <h3 className="font-semibold text-primary">{p.first_name} {p.last_name} <span className="font-normal text-muted-foreground">({p.initials})</span></h3>
           <p className="text-sm text-muted-foreground">{orgs.find((o) => o.id === p.org_id)?.name ?? "–"}</p>
           <p className="mt-2 text-sm"><span className="font-medium">Zuständigkeit: </span>{p.responsibility}</p>
@@ -66,6 +67,12 @@ export function PartnersAdmin() {
         <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
           <DialogHeader><DialogTitle>{f?.id ? "Partner bearbeiten" : "Neuer Projektpartner"}</DialogTitle></DialogHeader>
           {f && <div className="space-y-3">
+            <div><Label>Bild (optional, max. 300 KB)</Label>
+              <div className="mt-1 flex items-center gap-3">
+                {f.image_url && <img src={f.image_url} alt="" className="h-16 w-16 rounded-sm border object-cover" />}
+                <Input type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; if (file.size > 300_000) return void toast.error("Bitte ein Bild unter 300 KB verwenden."); const url = await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.readAsDataURL(file); }); set("image_url", url); }} />
+                {f.image_url && <Button size="sm" variant="ghost" onClick={() => set("image_url", undefined)}>Entfernen</Button>}
+              </div></div>
             <div className="grid grid-cols-2 gap-3">
               <div><Label>Vorname *</Label><Input value={f.first_name ?? ""} onChange={(e) => set("first_name", e.target.value)} /></div>
               <div><Label>Name *</Label><Input value={f.last_name ?? ""} onChange={(e) => set("last_name", e.target.value)} /></div>

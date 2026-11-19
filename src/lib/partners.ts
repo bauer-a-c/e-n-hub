@@ -1,4 +1,4 @@
-export type Partner = { id: string; first_name: string; last_name: string; initials: string; org_id: string; responsibility: string; hub_role: string };
+export type Partner = { id: string; first_name: string; last_name: string; initials: string; org_id: string; responsibility: string; hub_role: string; image_url?: string };
 
 export const isValidUrl = (s: string) => {
   try { const u = new URL(s.trim()); return (u.protocol === "http:" || u.protocol === "https:") && /^[^.\s]+(\.[^.\s]+)+$/.test(u.hostname); } catch { return false; }
