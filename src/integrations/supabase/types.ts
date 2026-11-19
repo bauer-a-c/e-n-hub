@@ -225,6 +225,7 @@ export type Database = {
           partner_org_id: string | null
           partner_org_ids: string[]
           reached_estimate: number | null
+          responsible_initials: string[]
           run_no: number | null
           satisfaction: number | null
           signature_list_url: string | null
@@ -257,6 +258,7 @@ export type Database = {
           partner_org_id?: string | null
           partner_org_ids?: string[]
           reached_estimate?: number | null
+          responsible_initials?: string[]
           run_no?: number | null
           satisfaction?: number | null
           signature_list_url?: string | null
@@ -289,6 +291,7 @@ export type Database = {
           partner_org_id?: string | null
           partner_org_ids?: string[]
           reached_estimate?: number | null
+          responsible_initials?: string[]
           run_no?: number | null
           satisfaction?: number | null
           signature_list_url?: string | null
@@ -472,6 +475,7 @@ export type Database = {
           partner_org_id: string | null
           partner_org_ids: string[]
           report_date: string
+          responsible_initials: string[]
           sub_item: string | null
           title: string
           trigger_activity_id: string | null
@@ -495,6 +499,7 @@ export type Database = {
           partner_org_id?: string | null
           partner_org_ids?: string[]
           report_date?: string
+          responsible_initials?: string[]
           sub_item?: string | null
           title: string
           trigger_activity_id?: string | null
@@ -518,6 +523,7 @@ export type Database = {
           partner_org_id?: string | null
           partner_org_ids?: string[]
           report_date?: string
+          responsible_initials?: string[]
           sub_item?: string | null
           title?: string
           trigger_activity_id?: string | null
@@ -605,6 +611,7 @@ export type Database = {
           notes: string | null
           partner_org_id: string | null
           partner_org_ids: string[]
+          responsible_initials: string[]
           sub_item: string | null
           topics: string[]
           updated_at: string | null
@@ -628,6 +635,7 @@ export type Database = {
           notes?: string | null
           partner_org_id?: string | null
           partner_org_ids?: string[]
+          responsible_initials?: string[]
           sub_item?: string | null
           topics?: string[]
           updated_at?: string | null
@@ -651,6 +659,7 @@ export type Database = {
           notes?: string | null
           partner_org_id?: string | null
           partner_org_ids?: string[]
+          responsible_initials?: string[]
           sub_item?: string | null
           topics?: string[]
           updated_at?: string | null

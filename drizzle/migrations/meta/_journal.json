@@ -57,6 +57,13 @@
       "when": 1795077064319,
       "tag": "0007_work_package_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795080115523,
+      "tag": "0008_responsible_initials",
+      "breakpoints": true
     }
   ]
 }

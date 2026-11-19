@@ -11,7 +11,7 @@ import { partnersOf } from "@/lib/kpi";
 import { canEdit, lastChange, fmtDate, isAdmin, useCompanies, useMe, useOptions, useOrgs } from "@/lib/hub";
 import { noShows } from "@/lib/kpi";
 import { PageHeader, Empty } from "@/components/hub/PageHeader";
-import { CompanyMultiSearch, CompanySearch, Field, OrgMultiSelect, OptionSelect } from "@/components/hub/Fields";
+import { CompanyMultiSearch, CompanySearch, Field, OrgMultiSelect, OptionSelect, InitialsMultiSelect } from "@/components/hub/Fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -64,6 +64,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
 
   async function save() {
     const miss = (c: boolean) => c;
+    if (!f.responsible_initials?.length) return void toast.error("Bitte mindestens ein Kürzel unter Zuständigkeit wählen.");
     if (!f.work_package || !f.sub_item || !f.kind || !f.title || !f.date_from || !f.partner_org_ids?.length || !f.format || !f.topic) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
     if (f.date_to && f.date_to < f.date_from) return void toast.error("Das Enddatum darf nicht vor dem Startdatum liegen.");
     if (!passive && f.feedback_link?.trim() && !isUrl(f.feedback_link.trim())) return void toast.error("Bitte einen gültigen Link zur Forms-Umfrage angeben (beginnend mit https://).");
@@ -78,7 +79,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
     const seen = new Set<string>(); const dup = withCo.find((r) => seen.has(r.company_id!) || !seen.add(r.company_id!));
     if (dup) return void toast.error(`Das Unternehmen „${companies.find((c) => c.id === dup.company_id)?.name ?? ""}" ist in der Teilnahme-Tabelle bereits erfasst.`);
     void miss;
-    const p = { work_package: f.work_package, sub_item: f.sub_item, kind: f.kind, title: f.title, date_from: f.date_from, date_to: f.date_to || null, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0], format: f.format, topic: f.topic,
+    const p = { responsible_initials: f.responsible_initials, work_package: f.work_package, sub_item: f.sub_item, kind: f.kind, title: f.title, date_from: f.date_from, date_to: f.date_to || null, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0], format: f.format, topic: f.topic,
       location: f.location || null, run_no: ws ? Number(f.run_no) : null, feedback_link: passive ? null : f.feedback_link?.trim() || null, satisfaction: passive || f.satisfaction === "" || f.satisfaction == null ? null : Number(f.satisfaction),
       event_mode: ws ? null : f.event_mode, organizer_company_ids: ws ? [] : f.organizer_company_ids ?? [], organizer_company_id: ws ? null : f.organizer_company_ids?.[0] ?? null, cooperation_company_ids: ws ? f.cooperation_company_ids ?? [] : [], districts: f.districts ?? [], reached_estimate: passive ? Number(f.reached_estimate) : null, signature_list_url: passive ? null : f.signature_list_url?.trim() || null };
     const r = f.id ? await supabase.from("events").update(p).eq("id", f.id).select().single() : await supabase.from("events").insert(p).select().single();
@@ -102,6 +103,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
           <Field label="Art des Eintrags" required><OptionSelect value={f.kind} onChange={set("kind")} options={[{ value: "workshop", label: "Workshop" }, { value: "veranstaltung", label: "Veranstaltung" }]} /></Field>
           {f.kind === "veranstaltung" && <Field label="Art der Veranstaltung" required hint="Aktiv = wir veranstalten. Passiv = wir sind mit Stand o. Ä. dabei."><OptionSelect value={f.event_mode} onChange={set("event_mode")} options={["aktiv", "passiv"]} /></Field>}
           {f.kind && <>
+            <div className="col-span-2"><Field label="Zuständigkeit" required><InitialsMultiSelect value={f.responsible_initials ?? []} onChange={set("responsible_initials")} /></Field></div>
             <Field label="Arbeitspaket" required><OptionSelect value={f.work_package} onChange={set("work_package")} options={workPackages} /></Field>
             <Field label="Unterpunkt" required><OptionSelect value={f.sub_item} onChange={set("sub_item")} options={subItems} /></Field>
             <div className="col-span-2"><Field label="Titel" required hint="Optional mit Zusatz wie Auftakt oder Abschluss."><Input value={f.title ?? ""} onChange={(e) => set("title")(e.target.value)} /></Field></div>

@@ -9,6 +9,10 @@ import { ChevronsUpDown, Plus } from "lucide-react";
 import { useCompanies, useOrgs } from "@/lib/hub";
 import { X } from "lucide-react";
 import { CompanyDialog } from "@/components/hub/CompanyDialog";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+export const useActiveInitials = () => useQuery({ queryKey: ["active-initials"], queryFn: async () => ((await supabase.from("profiles").select("initials").eq("active", true)).data ?? []).map((x) => x.initials).filter(Boolean) as string[] });
 
 export function Field({ label, required, children, hint }: { label: string; required?: boolean; children: ReactNode; hint?: string }) {
   return <div className="space-y-1.5"><Label>{label}{required && <span className="text-primary"> *</span>}</Label>{children}{hint && <p className="text-xs text-muted-foreground">{hint}</p>}</div>;
@@ -96,6 +100,21 @@ export function CompanyMultiSearch({ value, onChange }: { value: string[]; onCha
           <button type="button" aria-label="Entfernen" onClick={() => onChange(value.filter((x) => x !== id))}><X className="h-3 w-3" /></button>
         </span>))}</div>}
       <CompanySearch key={value.join(",")} value={null} exclude={value} onChange={(id) => !value.includes(id) && onChange([...value, id])} />
+    </div>
+  );
+}
+
+export function InitialsMultiSelect({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const { data: kz = [] } = useActiveInitials();
+  const all = [...new Set([...kz, ...value])].sort();
+  return (
+    <div className="grid grid-cols-4 gap-2 rounded-sm border p-3">
+      {all.length === 0 && <span className="col-span-4 text-sm text-muted-foreground">Keine aktiven Mitarbeiter mit Kürzel.</span>}
+      {all.map((k) => (
+        <label key={k} className="flex items-center gap-2 text-sm">
+          <Checkbox checked={value.includes(k)} onCheckedChange={(c) => onChange(c ? [...value, k] : value.filter((x) => x !== k))} />{k}
+        </label>
+      ))}
     </div>
   );
 }
