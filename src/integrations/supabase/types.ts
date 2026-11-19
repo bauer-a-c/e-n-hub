@@ -220,6 +220,7 @@ export type Database = {
           id: string
           kind: string
           location: string | null
+          notes: string | null
           organizer_company_id: string | null
           organizer_company_ids: string[]
           partner_org_id: string | null
@@ -253,6 +254,7 @@ export type Database = {
           id?: string
           kind: string
           location?: string | null
+          notes?: string | null
           organizer_company_id?: string | null
           organizer_company_ids?: string[]
           partner_org_id?: string | null
@@ -286,6 +288,7 @@ export type Database = {
           id?: string
           kind?: string
           location?: string | null
+          notes?: string | null
           organizer_company_id?: string | null
           organizer_company_ids?: string[]
           partner_org_id?: string | null

@@ -64,6 +64,13 @@
       "when": 1795080115523,
       "tag": "0008_responsible_initials",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795082059940,
+      "tag": "0009_event_notes",
+      "breakpoints": true
     }
   ]
 }
