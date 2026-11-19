@@ -21,10 +21,10 @@ const wzCode = (s?: string | null) => (s ?? "").match(/^\d{2}/)?.[0] ?? "";
 export function AttendanceTab({ data, f, af, setAf, onOpen }: { data: any; f: Filter; af: AttFilter; setAf: (a: AttFilter) => void; onOpen: (e: any) => void }) {
   const set = (p: Partial<AttFilter>) => setAf({ ...af, ...p });
   const events = useMemo(() => (data?.events ?? []).filter((e: any) => e.kind === "workshop" || e.event_mode !== "passiv"), [data]);
-  const base = useMemo(() => {
+  const base = useMemo((): (AttRow & { ev: any; comp: any })[] => {
     const comp = new Map<string, any>((data?.companies ?? []).map((c: any) => [c.id, c]));
     const ev = new Map<string, any>(events.map((e: any) => [e.id, e]));
-    return (data?.attendance ?? []).filter((a: any) => ev.has(a.event_id) && !a.archived_at).map((a: any) => {
+    return ((data?.attendance ?? []) as any[]).filter((a: any) => ev.has(a.event_id) && !a.archived_at).map((a: any) => {
       const e = ev.get(a.event_id); const c = a.company_id ? comp.get(a.company_id) : null;
       return { companyId: a.company_id, companyName: c?.name ?? (a.no_company_type ? `Ohne Firma (${a.no_company_type})` : "Ohne Firma"), companyNo: c?.company_no ?? "", eventId: e.id, title: e.title, art: e.kind === "workshop" ? "Workshop" : "Aktive Veranstaltung", date: e.date_from, registered: a.registered || 0, attended: a.attended || 0, ev: e, comp: c } as AttRow & { ev: any; comp: any };
     });
