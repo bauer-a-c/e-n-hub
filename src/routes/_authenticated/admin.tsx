@@ -116,7 +116,7 @@ function Users() {
   );
 }
 
-const LISTS: Record<string, string> = { topic: "Thema", need: "Themen und Bedarfe", intent: "Besuchsabsicht", format: "Durchführungsform", district: "Landkreise", industry: "Branche", org_type: "Organisationstyp", size: "Größe", project_kind: "Projektart", no_company_type: "Ohne Unternehmen: Typ", work_package: "Arbeitspaket", sub_item: "Unterpunkt" };
+const LISTS: Record<string, string> = { topic: "Thema", need: "Themen und Bedarfe", intent: "Besuchsabsicht", format: "Durchführungsform", org_type: "Organisationstyp", size: "Größe", project_kind: "Projektart", no_company_type: "Ohne Unternehmen: Typ", work_package: "Arbeitspaket", sub_item: "Unterpunkt" };
 function Lists() {
   const qc = useQueryClient(); const [key, setKey] = useState("topic"); const [val, setVal] = useState("");
   const { data = [] } = useQuery({ queryKey: ["options"], queryFn: async () => (await supabase.from("option_lists").select("*").order("sort")).data ?? [] });
