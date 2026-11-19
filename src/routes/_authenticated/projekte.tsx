@@ -57,7 +57,7 @@ function Page() {
             <TableCell>{partnersOf(r).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell><TableCell>{(() => { const a = actOf(r); return a ? <button className="text-left text-primary hover:underline" onClick={() => setOpen(a)}>{actLabel(a)}</button> : "–"; })()}</TableCell><TableCell>{r.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r)}</TableCell>
             <TableCell className="whitespace-nowrap text-right">{canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => setF({ ...r, partner_org_ids: partnersOf(r as any) })}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => archive(r.id)}>Archivieren</Button>}</TableCell></TableRow>)}</TableBody></Table>)}
       <Dialog open={!!f} onOpenChange={(o) => !o && setF(null)}>
-        <DialogContent className="max-w-xl"><DialogHeader><DialogTitle>{f?.id ? "Eintrag bearbeiten" : "Neues Projekt / neue Skizze"}</DialogTitle></DialogHeader>
+        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto"><DialogHeader><DialogTitle>{f?.id ? "Eintrag bearbeiten" : "Neues Projekt / neue Skizze"}</DialogTitle></DialogHeader>
           {f && <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2"><Field label="Titel" required><Input value={f.title ?? ""} onChange={(e) => set("title")(e.target.value)} /></Field></div>
             <Field label="Art" required><OptionSelect value={f.kind} onChange={set("kind")} options={kinds} /></Field>
