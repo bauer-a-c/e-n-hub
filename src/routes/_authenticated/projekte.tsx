@@ -1,3 +1,4 @@
+import { WORK_PACKAGES, SUB_ITEMS } from "@/lib/workPackages";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -39,8 +40,8 @@ function Page() {
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
   async function save() {
     if (f.funding !== "" && f.funding != null && !(Number(String(f.funding).replace(",", ".")) >= 0)) return void toast.error("Fördermittel bitte als Betrag angeben, z. B. 1234,56.");
-    if (!f.title || !f.kind || !f.report_date || !f.partner_org_ids?.length) return void toast.error("Bitte Titel, Art, Datum und Partner angeben.");
-    const p = { title: f.title, kind: f.kind, funding: Math.round(Number(String(f.funding ?? "").replace(",", ".") || 0) * 100) / 100, description: f.description || null, company_text: f.company_text || null, report_date: f.report_date, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0], trigger_activity_type: f.trigger_activity_id ? f.trigger_activity_type : null, trigger_activity_id: f.trigger_activity_id || null };
+    if (!f.title || !f.kind || !f.report_date || !f.partner_org_ids?.length || !f.work_package || !f.sub_item) return void toast.error("Bitte Titel, Art, Datum, Partner, Arbeitspaket und Unterpunkt angeben.");
+    const p = { work_package: f.work_package, sub_item: f.sub_item, title: f.title, kind: f.kind, funding: Math.round(Number(String(f.funding ?? "").replace(",", ".") || 0) * 100) / 100, description: f.description || null, company_text: f.company_text || null, report_date: f.report_date, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0], trigger_activity_type: f.trigger_activity_id ? f.trigger_activity_type : null, trigger_activity_id: f.trigger_activity_id || null };
     const r = f.id ? await supabase.from("projects").update(p).eq("id", f.id) : await supabase.from("projects").insert(p);
     if (r.error) return void toast.error(r.error.message);
     toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["projects"] }); setF(null);
@@ -60,6 +61,8 @@ function Page() {
             <div className="col-span-2"><Field label="Titel" required><Input value={f.title ?? ""} onChange={(e) => set("title")(e.target.value)} /></Field></div>
             <Field label="Art" required><OptionSelect value={f.kind} onChange={set("kind")} options={kinds} /></Field>
             <Field label="Fördermittel (Euro)"><Input type="number" min={0} step="0.01" inputMode="decimal" placeholder="0,00" value={f.funding ?? ""} onChange={(e) => set("funding")(e.target.value)} /></Field>
+            <Field label="Arbeitspaket" required><OptionSelect value={f.work_package} onChange={set("work_package")} options={WORK_PACKAGES} /></Field>
+            <Field label="Unterpunkt" required><OptionSelect value={f.sub_item} onChange={set("sub_item")} options={SUB_ITEMS} /></Field>
             <Field label="Datum der Meldung" required><Input type="date" value={f.report_date ?? ""} onChange={(e) => set("report_date")(e.target.value)} /></Field>
             <Field label="Verantwortliche Partner" required><OrgMultiSelect value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
             <div className="col-span-2"><Field label="Kurzbeschreibung" hint="Möglichst anonymisiert, ohne Unternehmensname."><Textarea value={f.description ?? ""} onChange={(e) => set("description")(e.target.value)} /></Field></div>

@@ -1,3 +1,4 @@
+import { WORK_PACKAGES, SUB_ITEMS } from "@/lib/workPackages";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ActivityDetail } from "@/components/hub/ActivityDetail";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -54,9 +55,9 @@ function VisitDialog({ visit, onClose }: { visit: any | null; onClose: () => voi
   useEffect(() => { if (visit) setF({ topics: [], partner_org_ids: partnersOf(visit), in_workshop: false, ...visit, in_workshop_s: visit.in_workshop ? "ja" : visit.id ? "nein" : "" }); }, [visit]);
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
   async function save() {
-    if (!f.company_id || !f.visit_date || !f.partner_org_ids?.length || !f.intent || !f.topics?.length || !f.in_workshop_s || (f.in_workshop_s === "ja" && !f.workshop_id)) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
+    if (!f.work_package || !f.sub_item || !f.company_id || !f.visit_date || !f.partner_org_ids?.length || !f.intent || !f.topics?.length || !f.in_workshop_s || (f.in_workshop_s === "ja" && !f.workshop_id)) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
     const p = { company_id: f.company_id, visit_date: f.visit_date, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0], intent: f.intent, topics: f.topics,
-      in_workshop: f.in_workshop_s === "ja", workshop_id: f.in_workshop_s === "ja" ? f.workshop_id : null, feedback: f.feedback || null, notes: f.notes || null };
+      in_workshop: f.in_workshop_s === "ja", workshop_id: f.in_workshop_s === "ja" ? f.workshop_id : null, work_package: f.work_package, sub_item: f.sub_item, feedback: f.feedback || null, notes: f.notes || null };
     const r = f.id ? await supabase.from("visits").update(p).eq("id", f.id) : await supabase.from("visits").insert(p);
     if (r.error) return void toast.error(r.error.message);
     toast.success("Besuch gespeichert."); qc.invalidateQueries({ queryKey: ["visits"] }); onClose();
@@ -69,7 +70,9 @@ function VisitDialog({ visit, onClose }: { visit: any | null; onClose: () => voi
           <div className="col-span-2"><Field label="Firma" required><CompanySearch value={f.company_id} onChange={set("company_id")} /></Field></div>
           <Field label="Datum" required><Input type="date" value={f.visit_date ?? ""} onChange={(e) => set("visit_date")(e.target.value)} /></Field>
           <Field label="Verantwortliche Partner" required><OrgMultiSelect value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
-          <Field label="Besuchsabsicht" required><OptionSelect value={f.intent} onChange={set("intent")} options={intents} /></Field>
+          <Field label="Arbeitspaket" required><OptionSelect value={f.work_package} onChange={set("work_package")} options={WORK_PACKAGES} /></Field>
+            <Field label="Unterpunkt" required><OptionSelect value={f.sub_item} onChange={set("sub_item")} options={SUB_ITEMS} /></Field>
+            <Field label="Besuchsabsicht" required><OptionSelect value={f.intent} onChange={set("intent")} options={intents} /></Field>
           <Field label="Im Rahmen eines Workshops" required><OptionSelect value={f.in_workshop_s} onChange={set("in_workshop_s")} options={["ja", "nein"]} /></Field>
           {f.in_workshop_s === "ja" && <div className="col-span-2"><Field label="Workshop" required><OptionSelect value={f.workshop_id} onChange={set("workshop_id")} options={workshops.map((w) => ({ value: w.id, label: `${w.title}${w.run_no ? ` · Durchlauf ${w.run_no}` : ""} (${fmtDate(w.date_from)})` }))} /></Field></div>}
           <div className="col-span-2"><Field label="Themen und Bedarfe" required><MultiSelect value={f.topics ?? []} onChange={set("topics")} options={needs} /></Field></div>

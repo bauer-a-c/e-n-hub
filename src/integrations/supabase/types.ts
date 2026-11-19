@@ -228,11 +228,13 @@ export type Database = {
           run_no: number | null
           satisfaction: number | null
           signature_list_url: string | null
+          sub_item: string | null
           title: string
           topic: string | null
           updated_at: string | null
           updated_by: string | null
           updated_by_initials: string | null
+          work_package: string | null
         }
         Insert: {
           archived_at?: string | null
@@ -258,11 +260,13 @@ export type Database = {
           run_no?: number | null
           satisfaction?: number | null
           signature_list_url?: string | null
+          sub_item?: string | null
           title: string
           topic?: string | null
           updated_at?: string | null
           updated_by?: string | null
           updated_by_initials?: string | null
+          work_package?: string | null
         }
         Update: {
           archived_at?: string | null
@@ -288,11 +292,13 @@ export type Database = {
           run_no?: number | null
           satisfaction?: number | null
           signature_list_url?: string | null
+          sub_item?: string | null
           title?: string
           topic?: string | null
           updated_at?: string | null
           updated_by?: string | null
           updated_by_initials?: string | null
+          work_package?: string | null
         }
         Relationships: [
           {
@@ -466,12 +472,14 @@ export type Database = {
           partner_org_id: string | null
           partner_org_ids: string[]
           report_date: string
+          sub_item: string | null
           title: string
           trigger_activity_id: string | null
           trigger_activity_type: string | null
           updated_at: string | null
           updated_by: string | null
           updated_by_initials: string | null
+          work_package: string | null
         }
         Insert: {
           archived_at?: string | null
@@ -487,12 +495,14 @@ export type Database = {
           partner_org_id?: string | null
           partner_org_ids?: string[]
           report_date?: string
+          sub_item?: string | null
           title: string
           trigger_activity_id?: string | null
           trigger_activity_type?: string | null
           updated_at?: string | null
           updated_by?: string | null
           updated_by_initials?: string | null
+          work_package?: string | null
         }
         Update: {
           archived_at?: string | null
@@ -508,12 +518,14 @@ export type Database = {
           partner_org_id?: string | null
           partner_org_ids?: string[]
           report_date?: string
+          sub_item?: string | null
           title?: string
           trigger_activity_id?: string | null
           trigger_activity_type?: string | null
           updated_at?: string | null
           updated_by?: string | null
           updated_by_initials?: string | null
+          work_package?: string | null
         }
         Relationships: [
           {
@@ -593,11 +605,13 @@ export type Database = {
           notes: string | null
           partner_org_id: string | null
           partner_org_ids: string[]
+          sub_item: string | null
           topics: string[]
           updated_at: string | null
           updated_by: string | null
           updated_by_initials: string | null
           visit_date: string
+          work_package: string | null
           workshop_id: string | null
         }
         Insert: {
@@ -614,11 +628,13 @@ export type Database = {
           notes?: string | null
           partner_org_id?: string | null
           partner_org_ids?: string[]
+          sub_item?: string | null
           topics?: string[]
           updated_at?: string | null
           updated_by?: string | null
           updated_by_initials?: string | null
           visit_date: string
+          work_package?: string | null
           workshop_id?: string | null
         }
         Update: {
@@ -635,11 +651,13 @@ export type Database = {
           notes?: string | null
           partner_org_id?: string | null
           partner_org_ids?: string[]
+          sub_item?: string | null
           topics?: string[]
           updated_at?: string | null
           updated_by?: string | null
           updated_by_initials?: string | null
           visit_date?: string
+          work_package?: string | null
           workshop_id?: string | null
         }
         Relationships: [
