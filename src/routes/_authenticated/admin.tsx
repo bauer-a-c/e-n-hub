@@ -22,7 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Administration – Trafo-Hub" }, { name: "description", content: "Benutzer, Auswahllisten, Inhalte und Statistik." }, { property: "og:title", content: "Administration – Trafo-Hub" }, { property: "og:description", content: "Administration des Trafo-Hubs." }] }),
+  head: () => ({ meta: [{ title: "Administration – Trafo-Hub" }, { name: "description", content: "Benutzer, Drop-Downs, Inhalte und Statistik." }, { property: "og:title", content: "Administration – Trafo-Hub" }, { property: "og:description", content: "Administration des Trafo-Hubs." }] }),
   component: Page,
 });
 
@@ -35,7 +35,7 @@ function Page() {
       <Tabs defaultValue="stats">
         <TabsList className="mb-6">
           <TabsTrigger value="stats">Nutzerstatistik</TabsTrigger><TabsTrigger value="archive">Archiv</TabsTrigger>
-          {lead && <><TabsTrigger value="users">Benutzer</TabsTrigger><TabsTrigger value="lists">Auswahllisten</TabsTrigger>
+          {lead && <><TabsTrigger value="users">Benutzer</TabsTrigger><TabsTrigger value="lists">Drop-Downs anpassen</TabsTrigger>
             <TabsTrigger value="content">Inhalte & Logo</TabsTrigger><TabsTrigger value="merge">Firmen zusammenführen</TabsTrigger><TabsTrigger value="log">Änderungsprotokoll</TabsTrigger></>}
         </TabsList>
         <TabsContent value="stats"><Stats /></TabsContent><TabsContent value="archive"><Archive /></TabsContent>
