@@ -16,7 +16,7 @@ export function sums(rows: { registered: number; attended: number }[]): Sums {
 export function byCompany(rows: AttRow[]) {
   const m = new Map<string, AttRow[]>();
   rows.forEach((r) => { const k = r.companyId ?? `—${r.companyName}`; m.set(k, [...(m.get(k) ?? []), r]); });
-  return [...m.values()].map((g) => ({ companyId: g[0].companyId, companyName: g[0].companyName, companyNo: g[0].companyNo, activities: new Set(g.map((r) => r.eventId)).size, ...sums(g) }))
+  return [...m.values()].map((g) => ({ companyId: g[0]!.companyId, companyName: g[0]!.companyName, companyNo: g[0]!.companyNo, activities: new Set(g.map((r) => r.eventId)).size, ...sums(g) }))
     .sort((a, b) => b.noShows - a.noShows || a.companyName.localeCompare(b.companyName));
 }
 
@@ -24,6 +24,6 @@ export function byCompany(rows: AttRow[]) {
 export function byOffer(rows: AttRow[]) {
   const m = new Map<string, AttRow[]>();
   rows.forEach((r) => { const k = r.title.trim().toLowerCase(); m.set(k, [...(m.get(k) ?? []), r]); });
-  return [...m.values()].map((g) => ({ title: g[0].title, art: [...new Set(g.map((r) => r.art))].join(", "), runs: new Set(g.map((r) => r.eventId)).size, ...sums(g) }))
+  return [...m.values()].map((g) => ({ title: g[0]!.title, art: [...new Set(g.map((r) => r.art))].join(", "), runs: new Set(g.map((r) => r.eventId)).size, ...sums(g) }))
     .sort((a, b) => b.noShows - a.noShows || a.title.localeCompare(b.title));
 }
