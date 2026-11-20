@@ -5,6 +5,7 @@ import { fmtDate } from "@/lib/hub";
 import { partnersOf, inFilter, noShows, type Filter } from "@/lib/kpi";
 import { sums, byCompany, byOffer, quote, type AttRow } from "@/lib/attendanceStats";
 import { WZ_DIVISIONS } from "@/lib/wz";
+import { useWz } from "@/lib/useWz";
 import { exportExcel } from "@/lib/export";
 import { OptionSelect } from "@/components/hub/Fields";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,8 @@ export function AttendanceTab({ data, f, af, setAf, onOpen }: { data: any; f: Fi
   const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.filter(Boolean) as string[])].sort();
   const cats = uniq(events.map((e: any) => e.format)); const topics = uniq(events.map((e: any) => e.topic));
   const companies = [...new Map(base.filter((r) => r.companyId).map((r) => [r.companyId!, r.companyName])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
-  const wzs = uniq(base.map((r) => wzCode(r.comp?.industry)));
+  const { divisions } = useWz();
+  const wzs = divisions.map((d) => d.code);
   const min = af.minPct === "" ? null : Number(af.minPct.replace(",", "."));
 
   const filtered = base.filter((r) => inFilter(r.date, partnersOf(r.ev), f)

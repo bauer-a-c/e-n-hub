@@ -9,13 +9,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useCompanies, useOptions } from "@/lib/hub";
 import { download } from "@/lib/export";
-import { WZ_2025 } from "@/lib/wz";
+import { useWz } from "@/lib/useWz";
 import { COLUMNS, validateRows, type ImportRow } from "@/lib/companyImport";
 
 export function CompanyImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const qc = useQueryClient();
   const { data: companies = [] } = useCompanies();
-  const opts = { industry: WZ_2025, org_type: useOptions("org_type"), size: useOptions("size") };
+  const { options: industries } = useWz();
+  const opts = { industry: industries, org_type: useOptions("org_type"), size: useOptions("size") };
   const [rows, setRows] = useState<ImportRow[]>([]);
   const [force, setForce] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);

@@ -18,12 +18,12 @@ export function Field({ label, required, children, hint }: { label: string; requ
   return <div className="space-y-1.5"><Label>{label}{required && <span className="text-primary"> *</span>}</Label>{children}{hint && <p className="text-xs text-muted-foreground">{hint}</p>}</div>;
 }
 
-export function OptionSelect({ value, onChange, options, placeholder = "Bitte wählen" }: { value?: string | null | undefined; onChange: (v: string) => void; options: (string | { value: string; label: string })[]; placeholder?: string }) {
-  const opts = options.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
+export function OptionSelect({ value, onChange, options, placeholder = "Bitte wählen" }: { value?: string | null | undefined; onChange: (v: string) => void; options: (string | { value: string; label: string; disabled?: boolean })[]; placeholder?: string }) {
+  const opts = options.map((o) => (typeof o === "string" ? { value: o, label: o, disabled: false } : o));
   return (
     <Select {...(value ? { value } : {})} onValueChange={onChange}>
       <SelectTrigger><SelectValue placeholder={placeholder} /></SelectTrigger>
-      <SelectContent>{opts.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+      <SelectContent>{opts.map((o) => <SelectItem key={o.value} value={o.value} disabled={o.disabled ?? false}>{o.label}</SelectItem>)}</SelectContent>
     </Select>
   );
 }

@@ -1,6 +1,7 @@
 import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { Link } from "@tanstack/react-router";
-import { WZ_2025, wzSection } from "@/lib/wz";
+import { wzSection } from "@/lib/wz";
+import { useWz } from "@/lib/useWz";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -23,7 +24,8 @@ export function FirmenList() {
   const { data: companies = [] } = useCompanies();
   const [q, setQ] = useState(""); const [open, setOpen] = useState(false); const [imp, setImp] = useState(false);
   const [flt, setFlt] = useState({ industry: ALL, org_type: ALL, size: ALL, status: ALL });
-  const industries = WZ_2025, types = useOptions("org_type"), sizes = useOptions("size");
+  const { options: industries } = useWz();
+  const types = useOptions("org_type"), sizes = useOptions("size");
   const rows = useMemo(() => companies.filter((c) =>
     (!q || `${c.name} ${c.city} ${c.place ?? ""}`.toLowerCase().includes(q.toLowerCase())) &&
     (flt.industry === ALL || c.industry === flt.industry) && (flt.org_type === ALL || c.org_type === flt.org_type) &&
