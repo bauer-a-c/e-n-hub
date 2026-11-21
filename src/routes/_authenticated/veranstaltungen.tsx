@@ -3,12 +3,13 @@ import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { Textarea } from "@/components/ui/textarea";
 import { useWorkPackages, useSubItems } from "@/lib/workPackages";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ParticipantListUpload, type UploadedAttendance } from "@/components/hub/ParticipantListUpload";
 import { AttendancePopup } from "@/components/hub/AttendancePopup";
 import { ActivityDetail } from "@/components/hub/ActivityDetail";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2, Download } from "lucide-react";
+import { Plus, Trash2, Download, Upload } from "lucide-react";
 import { exportExcel } from "@/lib/export";
 import { supabase } from "@/integrations/supabase/client";
 import { partnersOf } from "@/lib/kpi";
@@ -59,7 +60,8 @@ function Page() {
 function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
   const qc = useQueryClient(); const orgs = useOrgs(); const { data: companies = [] } = useCompanies();
   const workPackages = useWorkPackages(), subItems = useSubItems(); const formats = useOptions("format"), topics = useOptions("topic"), noTypes = useOptions("no_company_type");
-  const [f, setF] = useState<any>({}); const [rows, setRows] = useState<Att[]>([]);
+  const [f, setF] = useState<any>({}); const [rows, setRows] = useState<Att[]>([]); const [up, setUp] = useState(false);
+  const applyUpload = (list: UploadedAttendance[]) => setRows((prev) => { const out = [...prev.filter((r) => r.company_id || r.no_company_type !== null)]; for (const u of list) { const i = out.findIndex((r) => r.company_id === u.company_id); const row = { company_id: u.company_id, no_company_type: null, registered: u.registered, attended: u.registered }; if (i >= 0) out[i] = row; else out.push(row); } return out; });
   useEffect(() => { if (ev) { setF({ districts: [], cooperation_company_ids: [], ...ev, partner_org_ids: partnersOf(ev), organizer_company_ids: ev.organizer_company_ids?.length ? ev.organizer_company_ids : ev.organizer_company_id ? [ev.organizer_company_id] : [] }); setRows((ev.attendance ?? []).map((a: any) => ({ company_id: a.company_id, no_company_type: a.no_company_type, registered: a.registered, attended: a.attended }))); } }, [ev]);
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
   const ws = f.kind === "workshop", passive = f.kind === "veranstaltung" && f.event_mode === "passiv";
@@ -79,7 +81,8 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
     if (f.location?.trim() && !/^\d{5}$/.test(f.location.trim())) return void toast.error("Bitte eine gültige fünfstellige Postleitzahl angeben.");
     if (f.kind === "veranstaltung" && !f.event_mode) return void toast.error("Bitte aktiv oder passiv wählen.");
     if (passive && (!f.organizer_company_ids?.length || f.reached_estimate == null || f.reached_estimate === "")) return void toast.error("Passiv: Veranstalter und erreichte Personen sind Pflicht.");
-    if (!passive && !isUrl(f.signature_list_url?.trim() ?? "")) return void toast.error("Bitte einen gültigen Link zur unterschriebenen Teilnehmerliste angeben (beginnend mit https://).");
+    if (ws && !isUrl(f.signature_list_url?.trim() ?? "")) return void toast.error("Bitte einen gültigen Link zur unterschriebenen Teilnehmerliste angeben (beginnend mit https://).");
+    if (!ws && !passive && f.signature_list_url?.trim() && !isUrl(f.signature_list_url.trim())) return void toast.error("Der Link zur Teilnehmerliste ist ungültig (beginnend mit https://).");
     if (needsTable && rows.length === 0) return void toast.error("Bitte die Teilnahme-Tabelle ausfüllen.");
     if (rows.some((r) => !r.company_id && !r.no_company_type)) return void toast.error("Jede Zeile braucht ein Unternehmen oder einen Organisationstyp.");
     const seen = new Set<string>(); const dup = withCo.find((r) => seen.has(r.company_id!) || !seen.add(r.company_id!));
@@ -135,9 +138,9 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
         {f.kind && !passive && (
           <div className="mt-4 space-y-3">
             <div className="flex items-center justify-between"><h3 className="text-lg">Teilnahme-Tabelle{needsTable && <span className="text-primary"> *</span>}</h3>
-              <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setRows([...rows, { company_id: null, no_company_type: null, registered: 0, attended: 0 }])}><Plus className="mr-1 h-4 w-4" />Zeile</Button></div></div>
-            <p className="rounded-sm border-l-4 border-primary bg-muted px-3 py-2 text-xs text-muted-foreground">Hinweis: Die unterschriebene Teilnehmerliste ist die offizielle Quelle. Bitte im SharePoint ablegen und hier verlinken.</p>
-            <Field label="Link zur unterschriebenen Teilnehmerliste (SharePoint) *"><Input type="url" placeholder="https://…sharepoint.com/…" value={f.signature_list_url ?? ""} onChange={(e) => set("signature_list_url")(e.target.value)} /></Field>
+              <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setUp(true)}><Upload className="mr-1 h-4 w-4" />Teilnehmerliste hochladen</Button><Button size="sm" variant="outline" onClick={() => setRows([...rows, { company_id: null, no_company_type: null, registered: 0, attended: 0 }])}><Plus className="mr-1 h-4 w-4" />Zeile</Button></div></div>
+            <p className="rounded-sm border-l-4 border-primary bg-muted px-3 py-2 text-xs text-muted-foreground">{ws ? "Hinweis: Die unterschriebene Teilnehmerliste ist die offizielle Quelle. Bitte im SharePoint ablegen und hier verlinken." : "Hinweis: „Erschienen“ ist mit „Angemeldet“ vorausgefüllt. Bitte nur bei Abweichungen laut Notiz ändern."}</p>
+            {ws && <Field label="Link zur unterschriebenen Teilnehmerliste (SharePoint) *"><Input type="url" placeholder="https://…sharepoint.com/…" value={f.signature_list_url ?? ""} onChange={(e) => set("signature_list_url")(e.target.value)} /></Field>}
             <Table><TableHeader><TableRow><TableHead className="w-1/2">Unternehmen</TableHead><TableHead>Angemeldet</TableHead><TableHead>Erschienen</TableHead><TableHead>No-Shows</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>{rows.map((r, i) => (
                 <TableRow key={i}><TableCell className="space-y-1">
@@ -156,6 +159,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
               <div>Unternehmen: <strong>{withCo.length}</strong></div><div>davon KMU: <strong>{kmu}</strong></div></div>
           </div>)}
         <DialogFooter><Button variant="outline" onClick={onClose}>Abbrechen</Button><Button onClick={save}>Speichern</Button></DialogFooter>
+        <ParticipantListUpload open={up} onOpenChange={setUp} mode="attendance" onDone={applyUpload} />
       </DialogContent>
     </Dialog>
   );
