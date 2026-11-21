@@ -38,7 +38,7 @@ function Page() {
   } });
   const actLabel = (a: any) => a.type === "visit" ? `Besuch: ${companies.find((c) => c.id === a.raw.company_id)?.name ?? "Firma"}` : `${a.raw.kind === "workshop" ? "Workshop" : "Veranstaltung"}: ${a.raw.title}`;
   const actOf = (r: any) => acts.find((a) => a.id === r.trigger_activity_id && a.type === r.trigger_activity_type);
-  const [open, setOpen] = useState<any | null>(null);
+  const [open, setOpen] = useState<any | null>(null); const [pview, setPview] = useState<any | null>(null);
   const [f, setF] = useState<any | null>(null);
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
   async function save() {
@@ -58,7 +58,7 @@ function Page() {
       <div className="mb-3 flex justify-end">{xc.controls}</div>
       {rows.length === 0 ? <Empty>Noch keine Projekte erfasst.</Empty> : (
         <Table><TableHeader><TableRow><TableHead>Meldung</TableHead><TableHead>Titel</TableHead><TableHead>Art</TableHead><TableHead className="text-right">Fördermittel</TableHead><TableHead>Partner</TableHead><TableHead>Auslösende Aktivität</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead />{xc.heads}</TableRow></TableHeader>
-          <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.report_date)}</TableCell><TableCell>{r.title}</TableCell><TableCell>{r.kind}</TableCell><TableCell className="text-right">{eur(Number(r.funding ?? 0))}</TableCell>
+          <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.report_date)}</TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setPview(r)}>{r.title}</button></TableCell><TableCell>{r.kind}</TableCell><TableCell className="text-right">{eur(Number(r.funding ?? 0))}</TableCell>
             <TableCell>{partnersOf(r).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell><TableCell>{(() => { const a = actOf(r); return a ? <button className="text-left text-primary hover:underline" onClick={() => setOpen(a)}>{actLabel(a)}</button> : (r as any).trigger_activity_text ? <span className="inline-flex items-center gap-1" title="Nicht verknüpft – Aktivität bitte nachtragen"><AlertTriangle className="h-4 w-4 text-status-yellow" />{(r as any).trigger_activity_text}</span> : "–"; })()}</TableCell><TableCell>{r.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r)}</TableCell>
             <TableCell className="whitespace-nowrap text-right">{canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => setF({ ...r, partner_org_ids: partnersOf(r as any), company_ids: (r as any).company_ids ?? [] })}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => archive(r.id)}>Archivieren</Button>}</TableCell>{xc.cells(r)}</TableRow>)}</TableBody></Table>)}
       <Dialog open={!!f} onOpenChange={(o) => !o && setF(null)}>
@@ -79,6 +79,7 @@ function Page() {
           <DialogFooter><Button variant="outline" onClick={() => setF(null)}>Abbrechen</Button><Button onClick={save}>Speichern</Button></DialogFooter></DialogContent>
       </Dialog>
       <ActivityDetail title={open ? actLabel(open) : ""} raw={open?.raw ?? null} onClose={() => setOpen(null)} />
+      <ActivityDetail title={pview ? `Projekt: ${pview.title}` : ""} raw={pview} onClose={() => setPview(null)} />
     </>
   );
 }
