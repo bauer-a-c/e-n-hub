@@ -77,13 +77,13 @@ export function CompanySearch({ value, onChange, exclude = [] }: { value?: strin
   );
 }
 
-export function OrgMultiSelect({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+export function OrgMultiSelect({ value, onChange, abbreviations = false }: { value: string[]; onChange: (v: string[]) => void; abbreviations?: boolean }) {
   const orgs = useOrgs();
   return (
     <div className="grid grid-cols-2 gap-2 rounded-sm border p-3">
       {orgs.map((o) => (
         <label key={o.id} className="flex items-center gap-2 text-sm">
-          <Checkbox checked={value.includes(o.id)} onCheckedChange={(c) => onChange(c ? [...value, o.id] : value.filter((x) => x !== o.id))} />{o.name}
+          <Checkbox checked={value.includes(o.id)} onCheckedChange={(c) => onChange(c ? [...value, o.id] : value.filter((x) => x !== o.id))} />{abbreviations ? o.code : o.name}
         </label>
       ))}
     </div>

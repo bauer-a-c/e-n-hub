@@ -1,3 +1,4 @@
+import { initialActivityPartners } from "@/lib/activityPartners";
 import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { Textarea } from "@/components/ui/textarea";
 import { useWorkPackages, useSubItems } from "@/lib/workPackages";
@@ -36,7 +37,7 @@ function Page() {
   const xc = useExtraColumns(events, ['date_from','kind','run_no','event_mode','title','reached_estimate','signature_list_url','created_by_initials']);
   return (
     <>
-      <PageHeader title="Workshops & Veranstaltungen" subtitle="Erfasst wird nach der Aktivität. Es werden keine Personen erfasst, nur Zahlen je Unternehmen." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel("Workshops_Veranstaltungen.xlsx", [{ name: "Veranstaltungen", rows: events.map((e: any) => ({ Datum: fmtDate(e.date_from), Art: e.kind === "workshop" ? `Workshop${e.run_no ? ` · DL ${e.run_no}` : ""}` : `Veranstaltung · ${e.event_mode}`, Titel: e.title, Partner: partnersOf(e).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), Teilnehmende: e.event_mode === "passiv" ? (e.reached_estimate ?? 0) : (e.attendance ?? []).reduce((s: number, a: any) => s + a.attended, 0), Kürzel: e.created_by_initials ?? "", "Letzte Änderung": lastChange(e), ...xc.exportRow(e) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setEdit({})}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button></div>} />
+      <PageHeader title="Workshops & Veranstaltungen" subtitle="Erfasst wird nach der Aktivität. Es werden keine Personen erfasst, nur Zahlen je Unternehmen." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel("Workshops_Veranstaltungen.xlsx", [{ name: "Veranstaltungen", rows: events.map((e: any) => ({ Datum: fmtDate(e.date_from), Art: e.kind === "workshop" ? `Workshop${e.run_no ? ` · DL ${e.run_no}` : ""}` : `Veranstaltung · ${e.event_mode}`, Titel: e.title, Partner: partnersOf(e).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), Teilnehmende: e.event_mode === "passiv" ? (e.reached_estimate ?? 0) : (e.attendance ?? []).reduce((s: number, a: any) => s + a.attended, 0), Kürzel: e.created_by_initials ?? "", "Letzte Änderung": lastChange(e), ...xc.exportRow(e) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setEdit({ partner_org_ids: initialActivityPartners(me?.profile?.org_id) })}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button></div>} />
       <div className="mb-3 flex justify-end">{xc.controls}</div>
       {events.length === 0 ? <Empty>Noch nichts erfasst.</Empty> : (
         <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Titel</TableHead><TableHead>Partner</TableHead><TableHead className="text-right">Teilnehmende</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead />{xc.heads}</TableRow></TableHeader>
@@ -114,7 +115,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
             <div className="col-span-2"><Field label="Titel" required hint="Optional mit Zusatz wie Auftakt oder Abschluss."><Input value={f.title ?? ""} onChange={(e) => set("title")(e.target.value)} /></Field></div>
             <Field label="Datum von" required><Input type="date" value={f.date_from ?? ""} max={f.date_to || undefined} onChange={(e) => { const v = e.target.value; setF((p: any) => ({ ...p, date_from: v, date_to: p.date_to && v && p.date_to < v ? "" : p.date_to })); }} /></Field>
             <Field label="Datum bis"><Input type="date" value={f.date_to ?? ""} min={f.date_from || undefined} onChange={(e) => set("date_to")(e.target.value)} /></Field>
-            <Field label="Verantwortliche Partner" required><OrgMultiSelect value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
+            <Field label="Verantwortliche Partner" required><OrgMultiSelect abbreviations value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
             <Field label="Durchführungsform" required><OptionSelect value={f.format} onChange={set("format")} options={formats} /></Field>
             <Field label="Thema" required><OptionSelect value={f.topic} onChange={set("topic")} options={topics} /></Field>
             <Field label="Postleitzahl"><Input inputMode="numeric" maxLength={5} placeholder="z. B. 86150" value={f.location ?? ""} onChange={(e) => set("location")(e.target.value)} /></Field>

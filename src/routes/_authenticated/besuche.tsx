@@ -1,3 +1,4 @@
+import { initialActivityPartners } from "@/lib/activityPartners";
 import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { useWorkPackages, useSubItems } from "@/lib/workPackages";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -34,7 +35,7 @@ function Page() {
   const xc = useExtraColumns(visits, ['visit_date','company_id','intent','topics','created_by_initials']);
   return (
     <>
-      <PageHeader title="Unternehmensbesuche" subtitle="Erfasst wird nach dem Besuch." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel("Unternehmensbesuche.xlsx", [{ name: "Besuche", rows: visits.map((v) => ({ Datum: fmtDate(v.visit_date), Firma: cname(v.company_id), Partner: partnersOf(v).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), Absicht: v.intent ?? "", Themen: (v.topics ?? []).join(", "), Wiederholung: repeat(v) ? "ja" : "nein", Kürzel: v.created_by_initials ?? "", "Letzte Änderung": lastChange(v), ...xc.exportRow(v) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setEdit({})}><Plus className="mr-2 h-4 w-4" />Neuer Besuch</Button></div>} />
+      <PageHeader title="Unternehmensbesuche" subtitle="Erfasst wird nach dem Besuch." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel("Unternehmensbesuche.xlsx", [{ name: "Besuche", rows: visits.map((v) => ({ Datum: fmtDate(v.visit_date), Firma: cname(v.company_id), Partner: partnersOf(v).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), Absicht: v.intent ?? "", Themen: (v.topics ?? []).join(", "), Wiederholung: repeat(v) ? "ja" : "nein", Kürzel: v.created_by_initials ?? "", "Letzte Änderung": lastChange(v), ...xc.exportRow(v) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setEdit({ partner_org_ids: initialActivityPartners(me?.profile?.org_id) })}><Plus className="mr-2 h-4 w-4" />Neuer Besuch</Button></div>} />
       <div className="mb-3 flex justify-end">{xc.controls}</div>
       {visits.length === 0 ? <Empty>Noch keine Besuche erfasst.</Empty> : (
         <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Besuch</TableHead><TableHead>Firma</TableHead><TableHead>Partner</TableHead><TableHead>Absicht</TableHead><TableHead>Themen</TableHead><TableHead>Wdh.</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead />{xc.heads}</TableRow></TableHeader>
@@ -73,7 +74,7 @@ function VisitDialog({ visit, onClose }: { visit: any | null; onClose: () => voi
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2"><Field label="Firma" required><CompanySearch value={f.company_id} onChange={set("company_id")} /></Field></div>
           <Field label="Datum" required><Input type="date" value={f.visit_date ?? ""} onChange={(e) => set("visit_date")(e.target.value)} /></Field>
-          <Field label="Verantwortliche Partner" required><OrgMultiSelect value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
+          <Field label="Verantwortliche Partner" required><OrgMultiSelect abbreviations value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
           <div className="col-span-2"><Field label="Zuständigkeit" required><InitialsMultiSelect value={f.responsible_initials ?? []} onChange={set("responsible_initials")} /></Field></div>
             <Field label="Arbeitspaket" required><OptionSelect value={f.work_package} onChange={set("work_package")} options={workPackages} /></Field>
             <Field label="Unterpunkt" required><OptionSelect value={f.sub_item} onChange={set("sub_item")} options={subItems} /></Field>

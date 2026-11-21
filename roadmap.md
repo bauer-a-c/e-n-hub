@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] Verantwortliche Partner: Kürzel in allen Aktivitätsformularen und Tabellen, eigene Organisation bei neuen Einträgen vorausgewählt
 - [x] Dashboard-Bausteine: zentrale Verfügbarkeit mit Schiebereglern unter Inhalte & Logo
 - [x] WZ-Verwaltung: offizielle Liste erhalten, Abteilungen und ganze Abschnitte ein-/ausblenden; Formulare, Filter und Import angebunden
 - [x] Etappe 1: Anmeldung, Rollen, Kürzel, Audit, Design nach Styleguide, Logo-Platzhalter (austauschbar)
