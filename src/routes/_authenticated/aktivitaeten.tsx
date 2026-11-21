@@ -1,3 +1,5 @@
+import { TitleSearch } from "@/components/hub/TitleSearch";
+import { matchesTitle } from "@/lib/titleSearch";
 import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { AttendanceCompanies } from "@/components/hub/AttendanceCompanies";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -24,6 +26,7 @@ export const Route = createFileRoute("/_authenticated/aktivitaeten")({
 function Page() {
   const { data } = useAllData(); const orgs = useOrgs();
   const [f, setF] = useState<Filter>({}); const [kind, setKind] = useState("__all"); const [ini, setIni] = useState("__all"); const [open, setOpen] = useState<any | null>(null);
+  const [titleQuery, setTitleQuery] = useState("");
   const [tab, setTab] = useState<"list" | "att">("list"); const [af, setAf] = useState<AttFilter>(emptyAttFilter);
   const all = useMemo(() => {
     if (!data) return [];
@@ -35,21 +38,23 @@ function Page() {
     ].sort((a, b) => b.date.localeCompare(a.date));
   }, [data]);
   const kinds = [...new Set(all.map((a) => a.art))]; const inis = [...new Set(all.map((a) => a.kuerzel).filter(Boolean))] as string[];
-  const rows = all.filter((a) => inFilter(a.date, a.org, f) && (kind === "__all" || a.art === kind) && (ini === "__all" || a.kuerzel === ini));
+  const candidates = all.filter((a) => inFilter(a.date, a.org, f) && (kind === "__all" || a.art === kind) && (ini === "__all" || a.kuerzel === ini));
+  const rows = candidates.filter((a) => matchesTitle(a.titel, titleQuery));
   const code = (ids: string[]) => ids.map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ");
   const xc = useExtraColumns(rows, ['created_by_initials'], (x: any) => x.raw);
   return (
     <>
-      <PageHeader title="Aktivitäten" subtitle="Reine Leseübersicht aller Einträge." actions={tab === "att" ? undefined : <Button variant="outline" onClick={() => exportExcel({ section: "Aktivitäten", description: "Gesamtübersicht", filters: [...periodFilters(f, orgs), { label: "Art", value: kind }, { label: "Eingetragen von", value: ini }] }, [{ name: "Aktivitäten", rows: rows.map((r) => ({ Datum: fmtDate(r.date), Art: r.art, Titel: r.titel, Details: r.detail, Partner: code(r.org), Kürzel: r.kuerzel, "Eingetragen am": fmtDate(r.am), "Letzte Änderung": lastChange(r.raw), ...xc.exportRow(r) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>} />
+      <PageHeader title="Aktivitäten" subtitle="Reine Leseübersicht aller Einträge." actions={tab === "att" ? undefined : <Button variant="outline" onClick={() => exportExcel({ section: "Aktivitäten", description: "Gesamtübersicht", filters: [...periodFilters(f, orgs), { label: "Art", value: kind }, { label: "Eingetragen von", value: ini }, { label: "Titel", value: titleQuery }] }, [{ name: "Aktivitäten", rows: rows.map((r) => ({ Datum: fmtDate(r.date), Art: r.art, Titel: r.titel, Details: r.detail, Partner: code(r.org), Kürzel: r.kuerzel, "Eingetragen am": fmtDate(r.am), "Letzte Änderung": lastChange(r.raw), ...xc.exportRow(r) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>} />
       <div className="no-print mb-4 flex gap-1 border-b">{([["list", "Aktivitäten"], ["att", "Teilnahmen"]] as const).map(([v, l]) => <button key={v} onClick={() => setTab(v)} className={`-mb-px border-b-2 px-4 py-2 text-sm ${tab === v ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>{l}</button>)}</div>
       <FilterBar value={f} onChange={setF} />
       {tab === "att" ? <AttendanceTab data={data} f={f} af={af} setAf={setAf} onOpen={(e) => setOpen({ art: e.kind === "workshop" ? "Workshop" : "Veranstaltung", titel: e.title, raw: { ...e, attendance: data?.attendance.filter((a) => a.event_id === e.id) } })} /> : <>
-      <div className="no-print mb-4 flex gap-3">
+      <div className="no-print mb-4 flex flex-wrap items-end gap-3">
+        <TitleSearch value={titleQuery} onChange={setTitleQuery} titles={candidates.map((a) => a.titel)} />
         <div className="w-60"><OptionSelect value={kind} onChange={setKind} options={[{ value: "__all", label: "Alle Arten" }, ...kinds.map((k) => ({ value: k, label: k }))]} /></div>
         <div className="w-44"><OptionSelect value={ini} onChange={setIni} options={[{ value: "__all", label: "Alle Kürzel" }, ...inis.map((k) => ({ value: k, label: k }))]} /></div>
       </div>
       <div className="mb-3 flex justify-end">{xc.controls}</div>
-      {rows.length === 0 ? <Empty>Keine Aktivitäten im gewählten Zeitraum.</Empty> : (
+      {rows.length === 0 ? <Empty>Keine Aktivitäten für die gewählten Filter.</Empty> : (
         <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Aktivität</TableHead><TableHead>Unternehmen</TableHead><TableHead>Details</TableHead><TableHead>Partner</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead>{xc.heads}</TableRow></TableHeader>
           <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.date)}</TableCell><TableCell><Badge variant="outline">{r.art}</Badge></TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setOpen(r)}>{r.art === "Unternehmensbesuch" ? `Besuch: ${r.titel}` : r.titel}</button></TableCell><TableCell>{r.att ? <AttendanceCompanies attendance={r.att} companies={data?.companies ?? []} fallbackIds={(r as any).companyIds ?? [r.companyId]} /> : r.companyId ? <Link to="/firmen/$id" params={{ id: r.companyId }} className="text-primary hover:underline">{data?.companies.find((c) => c.id === r.companyId)?.name}</Link> : "–"}</TableCell><TableCell className="max-w-sm text-xs text-muted-foreground">{r.detail}</TableCell><TableCell>{code(r.org)}</TableCell><TableCell>{r.kuerzel}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r.raw)}</TableCell>{xc.cells(r)}</TableRow>)}</TableBody></Table>)}
       </>}

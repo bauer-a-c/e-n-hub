@@ -1,3 +1,5 @@
+import { TitleSearch } from "@/components/hub/TitleSearch";
+import { matchesTitle } from "@/lib/titleSearch";
 import { initialActivityPartners } from "@/lib/activityPartners";
 import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { useWorkPackages, useSubItems } from "@/lib/workPackages";
@@ -30,7 +32,7 @@ const actCompanies = (a: any): string[] => { if (!a) return []; if (a.type === "
 
 function Page() {
   const { data: me } = useMe(); const workPackages = useWorkPackages(), subItems = useSubItems(); const orgs = useOrgs(); const kinds = useOptions("project_kind"); const qc = useQueryClient();
-  const { data: rows = [] } = useQuery({ queryKey: ["projects"], queryFn: async () => (await supabase.from("projects").select("*").is("archived_at", null).order("report_date", { ascending: false })).data ?? [] });
+  const { data: allRows = [] } = useQuery({ queryKey: ["projects"], queryFn: async () => (await supabase.from("projects").select("*").is("archived_at", null).order("report_date", { ascending: false })).data ?? [] });
   const { data: companies = [] } = useCompanies();
   const { data: acts = [] } = useQuery({ queryKey: ["trigger-acts"], queryFn: async () => {
     const [v, e, a] = await Promise.all([supabase.from("visits").select("*").is("archived_at", null), supabase.from("events").select("*").is("archived_at", null), supabase.from("attendance").select("*").is("archived_at", null)]);
@@ -51,12 +53,14 @@ function Page() {
     if (!p.trigger_activity_id && p.trigger_activity_text) toast.warning("Auslösende Aktivität ist nicht verknüpft – bitte die Aktivität im Hub nachtragen und anschließend verknüpfen."); else toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["projects"] }); setF(null);
   }
   async function archive(id: string) { const { error } = await supabase.from("projects").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["projects"] }); }
+  const [titleQuery, setTitleQuery] = useState("");
+  const rows = allRows.filter((r) => matchesTitle(r.title, titleQuery));
   const xc = useExtraColumns(rows, ['report_date','title','kind','funding','created_by_initials']);
   return (
     <>
-      <PageHeader title="Projekte & Skizzen" subtitle="Gezählt wird die Initiierung, nicht die Bewilligung." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel({ section: "Projekte & Skizzen", description: "Liste" }, [{ name: "Projekte & Skizzen", rows: rows.map((r: any) => { const a = actOf(r); return { Meldung: fmtDate(r.report_date), Titel: r.title, Art: r.kind, "Fördermittel (€)": Number(r.funding ?? 0), Partner: partnersOf(r).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), "Auslösende Aktivität": a ? `${actLabel(a)} (${fmtDate(a.date)})` : ((r as any).trigger_activity_text ? `${(r as any).trigger_activity_text} (nicht verknüpft)` : ""), "Beteiligte Unternehmen": r.company_text ?? "", Kurzbeschreibung: r.description ?? "", "Angelegt durch": r.created_by_initials ?? "", "Letzte Änderung": lastChange(r), ...xc.exportRow(r) }; }) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setF({ report_date: new Date().toISOString().slice(0, 10), partner_org_ids: initialActivityPartners(me?.profile?.org_id) })}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button></div>} />
-      <div className="mb-3 flex justify-end">{xc.controls}</div>
-      {rows.length === 0 ? <Empty>Noch keine Projekte erfasst.</Empty> : (
+      <PageHeader title="Projekte & Skizzen" subtitle="Gezählt wird die Initiierung, nicht die Bewilligung." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel({ section: "Projekte & Skizzen", description: "Liste", filters: [{ label: "Titel", value: titleQuery }] }, [{ name: "Projekte & Skizzen", rows: rows.map((r: any) => { const a = actOf(r); return { Meldung: fmtDate(r.report_date), Titel: r.title, Art: r.kind, "Fördermittel (€)": Number(r.funding ?? 0), Partner: partnersOf(r).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), "Auslösende Aktivität": a ? `${actLabel(a)} (${fmtDate(a.date)})` : ((r as any).trigger_activity_text ? `${(r as any).trigger_activity_text} (nicht verknüpft)` : ""), "Beteiligte Unternehmen": r.company_text ?? "", Kurzbeschreibung: r.description ?? "", "Angelegt durch": r.created_by_initials ?? "", "Letzte Änderung": lastChange(r), ...xc.exportRow(r) }; }) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setF({ report_date: new Date().toISOString().slice(0, 10), partner_org_ids: initialActivityPartners(me?.profile?.org_id) })}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button></div>} />
+      <div className="no-print mb-4 flex flex-wrap items-end justify-between gap-3"><TitleSearch value={titleQuery} onChange={setTitleQuery} titles={allRows.map((r) => r.title)} />{xc.controls}</div>
+      {rows.length === 0 ? <Empty>Keine Projekte oder Skizzen für die gewählte Suche.</Empty> : (
         <Table><TableHeader><TableRow><TableHead>Meldung</TableHead><TableHead>Titel</TableHead><TableHead>Art</TableHead><TableHead className="text-right">Fördermittel</TableHead><TableHead>Partner</TableHead><TableHead>Auslösende Aktivität</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead />{xc.heads}</TableRow></TableHeader>
           <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.report_date)}</TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setPview(r)}>{r.title}</button></TableCell><TableCell>{r.kind}</TableCell><TableCell className="text-right">{eur(Number(r.funding ?? 0))}</TableCell>
             <TableCell>{partnersOf(r).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell><TableCell>{(() => { const a = actOf(r); return a ? <button className="text-left text-primary hover:underline" onClick={() => setOpen(a)}>{actLabel(a)}</button> : (r as any).trigger_activity_text ? <span className="inline-flex items-center gap-1" title="Nicht verknüpft – Aktivität bitte nachtragen"><AlertTriangle className="h-4 w-4 text-status-yellow" />{(r as any).trigger_activity_text}</span> : "–"; })()}</TableCell><TableCell>{r.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r)}</TableCell>

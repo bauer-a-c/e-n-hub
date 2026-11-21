@@ -1,3 +1,5 @@
+import { TitleSearch } from "@/components/hub/TitleSearch";
+import { matchesTitle } from "@/lib/titleSearch";
 import { initialActivityPartners } from "@/lib/activityPartners";
 import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { Textarea } from "@/components/ui/textarea";
@@ -32,15 +34,17 @@ type Att = { company_id: string | null; no_company_type: string | null; register
 
 function Page() {
   const { data: me } = useMe(); const orgs = useOrgs(); const qc = useQueryClient();
-  const { data: events = [] } = useQuery({ queryKey: ["events"], queryFn: async () => (await supabase.from("events").select("*, attendance(*)").is("archived_at", null).order("date_from", { ascending: false })).data ?? [] });
+  const { data: allRows = [] } = useQuery({ queryKey: ["events"], queryFn: async () => (await supabase.from("events").select("*, attendance(*)").is("archived_at", null).order("date_from", { ascending: false })).data ?? [] });
   const [edit, setEdit] = useState<any | null>(null); const [view, setView] = useState<any | null>(null); const [tn, setTn] = useState<any | null>(null); const { data: companies = [] } = useCompanies();
   async function archive(id: string) { const { error } = await supabase.from("events").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["events"] }); }
+  const [titleQuery, setTitleQuery] = useState("");
+  const events = allRows.filter((r) => matchesTitle(r.title, titleQuery));
   const xc = useExtraColumns(events, ['date_from','kind','run_no','event_mode','title','reached_estimate','signature_list_url','created_by_initials']);
   return (
     <>
-      <PageHeader title="Workshops & Veranstaltungen" subtitle="Erfasst wird nach der Aktivität. Es werden keine Personen erfasst, nur Zahlen je Unternehmen." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel({ section: "Workshops & Veranstaltungen", description: "Liste" }, [{ name: "Veranstaltungen", rows: events.map((e: any) => ({ Datum: fmtDate(e.date_from), Art: e.kind === "workshop" ? `Workshop${e.run_no ? ` · DL ${e.run_no}` : ""}` : `Veranstaltung · ${e.event_mode}`, Titel: e.title, Partner: partnersOf(e).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), Teilnehmende: e.event_mode === "passiv" ? (e.reached_estimate ?? 0) : (e.attendance ?? []).reduce((s: number, a: any) => s + a.attended, 0), Kürzel: e.created_by_initials ?? "", "Letzte Änderung": lastChange(e), ...xc.exportRow(e) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setEdit({ partner_org_ids: initialActivityPartners(me?.profile?.org_id) })}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button></div>} />
-      <div className="mb-3 flex justify-end">{xc.controls}</div>
-      {events.length === 0 ? <Empty>Noch nichts erfasst.</Empty> : (
+      <PageHeader title="Workshops & Veranstaltungen" subtitle="Erfasst wird nach der Aktivität. Es werden keine Personen erfasst, nur Zahlen je Unternehmen." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel({ section: "Workshops & Veranstaltungen", description: "Liste", filters: [{ label: "Titel", value: titleQuery }] }, [{ name: "Veranstaltungen", rows: events.map((e: any) => ({ Datum: fmtDate(e.date_from), Art: e.kind === "workshop" ? `Workshop${e.run_no ? ` · DL ${e.run_no}` : ""}` : `Veranstaltung · ${e.event_mode}`, Titel: e.title, Partner: partnersOf(e).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), Teilnehmende: e.event_mode === "passiv" ? (e.reached_estimate ?? 0) : (e.attendance ?? []).reduce((s: number, a: any) => s + a.attended, 0), Kürzel: e.created_by_initials ?? "", "Letzte Änderung": lastChange(e), ...xc.exportRow(e) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setEdit({ partner_org_ids: initialActivityPartners(me?.profile?.org_id) })}><Plus className="mr-2 h-4 w-4" />Neuer Eintrag</Button></div>} />
+      <div className="no-print mb-4 flex flex-wrap items-end justify-between gap-3"><TitleSearch value={titleQuery} onChange={setTitleQuery} titles={allRows.map((r) => r.title)} />{xc.controls}</div>
+      {events.length === 0 ? <Empty>Keine Workshops oder Veranstaltungen für die gewählte Suche.</Empty> : (
         <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Titel</TableHead><TableHead>Partner</TableHead><TableHead className="text-right">Teilnehmende</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead />{xc.heads}</TableRow></TableHeader>
           <TableBody>{events.map((e: any) => {
             const att = (e.attendance ?? []).reduce((s: number, a: any) => s + a.attended, 0);

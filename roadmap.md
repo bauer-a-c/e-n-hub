@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] Titelsuche mit Vorschlägen in Aktivitäten, Besuchen, Workshops & Veranstaltungen und Projekten & Skizzen; gefilterte Excel-Exporte prüfen
 - [x] KPI-Diagramme: sichtbare Quartale/Jahre, Achsen und Balkenwerte; vollständige PNG- und Excel-Bilder prüfen
 - [x] Firma/Firmen überall in Unternehmen umbenennen: Oberfläche, Steckbriefe, Meldungen und Excel-Dateien
 - [x] Excel-Dateinamen vereinheitlichen, Filterzusätze und Hinweise in allen Exporten; Importvorlage ohne Datum
