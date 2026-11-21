@@ -47,7 +47,7 @@ function Page() {
             return <TableRow key={e.id}><TableCell>{fmtDate(e.date_from)}</TableCell>
               <TableCell><Badge variant="outline">{e.kind === "workshop" ? `Workshop${e.run_no ? ` · DL ${e.run_no}` : ""}` : `Veranstaltung · ${e.event_mode}`}</Badge></TableCell>
               <TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setView(e)}>{e.title}</button></TableCell><TableCell>{partnersOf(e).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell>
-              <TableCell className="text-right">{e.event_mode === "passiv" ? `~${e.reached_estimate ?? 0}` : <div className="flex flex-col items-end"><button className="font-medium text-primary hover:underline" onClick={() => setTn(e)}>{att}</button>{e.signature_list_url && <a href={e.signature_list_url} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">Unterschriftenliste ↗</a>}</div>}</TableCell><TableCell>{e.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(e)}</TableCell>
+              <TableCell className="text-right">{e.event_mode === "passiv" ? `~${e.reached_estimate ?? 0}` : <div className="flex flex-col items-end"><button className="font-medium text-primary hover:underline" onClick={() => setTn(e)}>{att}</button>{e.signature_list_url && <a href={e.signature_list_url} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">{e.kind === "workshop" ? "Unterschriftenliste" : "Teilnehmerliste (abgehakt)"} ↗</a>}</div>}</TableCell><TableCell>{e.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(e)}</TableCell>
               <TableCell className="whitespace-nowrap text-right">{canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => setEdit(e)}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => archive(e.id)}>Archivieren</Button>}</TableCell>{xc.cells(e)}</TableRow>;
           })}</TableBody></Table>)}
       <ActivityDetail title={view?.title} raw={view} onClose={() => setView(null)} />
@@ -57,7 +57,7 @@ function Page() {
   );
 }
 
-function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
+export function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
   const qc = useQueryClient(); const orgs = useOrgs(); const { data: companies = [] } = useCompanies();
   const workPackages = useWorkPackages(), subItems = useSubItems(); const formats = useOptions("format"), topics = useOptions("topic"), noTypes = useOptions("no_company_type");
   const [f, setF] = useState<any>({}); const [rows, setRows] = useState<Att[]>([]); const [up, setUp] = useState(false);
@@ -112,25 +112,25 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
           <Field label="Art des Eintrags" required><OptionSelect value={f.kind} onChange={set("kind")} options={[{ value: "workshop", label: "Workshop" }, { value: "veranstaltung", label: "Veranstaltung" }]} /></Field>
           {f.kind === "veranstaltung" && <Field label="Art der Veranstaltung" required hint="Aktiv = wir veranstalten. Passiv = wir sind mit Stand o. Ä. dabei."><OptionSelect value={f.event_mode} onChange={set("event_mode")} options={["aktiv", "passiv"]} /></Field>}
           {f.kind && <>
-            <div className="col-span-2"><Field label="Zuständigkeit" required><InitialsMultiSelect value={f.responsible_initials ?? []} onChange={set("responsible_initials")} /></Field></div>
-            <Field label="Arbeitspaket" required><OptionSelect value={f.work_package} onChange={set("work_package")} options={workPackages} /></Field>
-            <Field label="Unterpunkt" required><OptionSelect value={f.sub_item} onChange={set("sub_item")} options={subItems} /></Field>
             <div className="col-span-2"><Field label="Titel" required hint="Optional mit Zusatz wie Auftakt oder Abschluss."><Input value={f.title ?? ""} onChange={(e) => set("title")(e.target.value)} /></Field></div>
             <Field label="Datum von" required><Input type="date" value={f.date_from ?? ""} max={f.date_to || undefined} onChange={(e) => { const v = e.target.value; setF((p: any) => ({ ...p, date_from: v, date_to: p.date_to && v && p.date_to < v ? "" : p.date_to })); }} /></Field>
             <Field label="Datum bis"><Input type="date" value={f.date_to ?? ""} min={f.date_from || undefined} onChange={(e) => set("date_to")(e.target.value)} /></Field>
             <Field label="Verantwortliche Partner" required><OrgMultiSelect abbreviations value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
+            <Field label="Zuständigkeit" required><InitialsMultiSelect value={f.responsible_initials ?? []} onChange={set("responsible_initials")} /></Field>
+            <Field label="Arbeitspaket" required><OptionSelect value={f.work_package} onChange={set("work_package")} options={workPackages} /></Field>
+            <Field label="Unterpunkt" required><OptionSelect value={f.sub_item} onChange={set("sub_item")} options={subItems} /></Field>
             <Field label="Durchführungsform" required><OptionSelect value={f.format} onChange={set("format")} options={formats} /></Field>
             <Field label="Thema" required><OptionSelect value={f.topic} onChange={set("topic")} options={topics} /></Field>
             <Field label="Postleitzahl"><Input inputMode="numeric" maxLength={5} placeholder="z. B. 86150" value={f.location ?? ""} onChange={(e) => set("location")(e.target.value)} /></Field>
-            {ws && <div className="col-span-2"><Field label="Kooperationspartner" hint="Optional – Unternehmen aus der Datenbank."><CompanyMultiSearch value={f.cooperation_company_ids ?? []} onChange={set("cooperation_company_ids")} /></Field></div>}
-            {ws && <Field label="Durchlauf" required><Input type="number" min={1} value={f.run_no ?? ""} onChange={(e) => set("run_no")(e.target.value)} /></Field>}
-            {!passive && <>
-            <Field label="Bewertung: Link zur Forms-Umfrage" required={ws}><Input type="url" placeholder="https://forms.office.com/…" value={f.feedback_link ?? ""} onChange={(e) => set("feedback_link")(e.target.value)} /></Field>
-            <Field label="Zufriedenheit in Sternen (1-5)" required={ws}><Input type="number" min={1} max={5} step="0.1" value={f.satisfaction ?? ""} onChange={(e) => set("satisfaction")(e.target.value)} /></Field>
+            {!passive ? <Field label="Kooperationspartner" hint="Optional – Unternehmen aus der Datenbank."><CompanyMultiSearch value={(ws ? f.cooperation_company_ids : f.organizer_company_ids) ?? []} onChange={set(ws ? "cooperation_company_ids" : "organizer_company_ids")} /></Field> : <div aria-hidden="true" />}
+            {passive && <>
+              <Field label="Veranstalter" required><CompanyMultiSearch value={f.organizer_company_ids ?? []} onChange={set("organizer_company_ids")} /></Field>
+              <Field label="Erreichte Personen (Schätzung)" required><Input type="number" min={0} value={f.reached_estimate ?? ""} onChange={(e) => set("reached_estimate")(e.target.value)} /></Field>
             </>}
-            {f.kind === "veranstaltung" && <>
-              <Field label="Veranstalter / Kooperationspartner" required={passive}><CompanyMultiSearch value={f.organizer_company_ids ?? []} onChange={set("organizer_company_ids")} /></Field>
-              {passive && <Field label="Erreichte Personen (Schätzung)" required><Input type="number" min={0} value={f.reached_estimate ?? ""} onChange={(e) => set("reached_estimate")(e.target.value)} /></Field>}
+            {ws && <div className="col-span-2"><Field label="Durchlauf" required><Input type="number" min={1} value={f.run_no ?? ""} onChange={(e) => set("run_no")(e.target.value)} /></Field></div>}
+            {!passive && <>
+              <Field label="Bewertung: Link zur Forms-Umfrage" required={ws}><Input type="url" placeholder="https://forms.office.com/…" value={f.feedback_link ?? ""} onChange={(e) => set("feedback_link")(e.target.value)} /></Field>
+              <Field label="Zufriedenheit in Sternen (1-5)" required={ws}><Input type="number" min={1} max={5} step="0.1" value={f.satisfaction ?? ""} onChange={(e) => set("satisfaction")(e.target.value)} /></Field>
             </>}
             <div className="col-span-2"><Field label="Bemerkungen"><Textarea value={f.notes ?? ""} onChange={(e) => set("notes")(e.target.value)} /></Field></div>
           </>}
@@ -140,7 +140,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
             <div className="flex items-center justify-between"><h3 className="text-lg">Teilnahme-Tabelle{needsTable && <span className="text-primary"> *</span>}</h3>
               <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setUp(true)}><Upload className="mr-1 h-4 w-4" />Teilnehmerliste hochladen</Button><Button size="sm" variant="outline" onClick={() => setRows([...rows, { company_id: null, no_company_type: null, registered: 0, attended: 0 }])}><Plus className="mr-1 h-4 w-4" />Zeile</Button></div></div>
             <p className="rounded-sm border-l-4 border-primary bg-muted px-3 py-2 text-xs text-muted-foreground">{ws ? "Hinweis: Die unterschriebene Teilnehmerliste ist die offizielle Quelle. Bitte im SharePoint ablegen und hier verlinken." : "Hinweis: „Erschienen“ ist mit „Angemeldet“ vorausgefüllt. Bitte nur bei Abweichungen laut Notiz ändern."}</p>
-            {ws && <Field label="Link zur unterschriebenen Teilnehmerliste (SharePoint) *"><Input type="url" placeholder="https://…sharepoint.com/…" value={f.signature_list_url ?? ""} onChange={(e) => set("signature_list_url")(e.target.value)} /></Field>}
+            <Field label={ws ? "Link zur unterschriebenen Teilnehmerliste (SharePoint)" : "Link zur Teilnehmerliste (abgehakt)"} required={ws}><Input type="url" placeholder="https://…sharepoint.com/…" value={f.signature_list_url ?? ""} onChange={(e) => set("signature_list_url")(e.target.value)} /></Field>
             <Table><TableHeader><TableRow><TableHead className="w-1/2">Unternehmen</TableHead><TableHead>Angemeldet</TableHead><TableHead>Erschienen</TableHead><TableHead>No-Shows</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>{rows.map((r, i) => (
                 <TableRow key={i}><TableCell className="space-y-1">

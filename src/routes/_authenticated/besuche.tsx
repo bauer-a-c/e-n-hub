@@ -73,9 +73,9 @@ function VisitDialog({ visit, onClose }: { visit: any | null; onClose: () => voi
         <DialogHeader><DialogTitle>{f.id ? "Besuch bearbeiten" : "Neuer Unternehmensbesuch"}</DialogTitle></DialogHeader>
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2"><Field label="Unternehmen" required><CompanySearch value={f.company_id} onChange={set("company_id")} /></Field></div>
-          <Field label="Datum" required><Input type="date" value={f.visit_date ?? ""} onChange={(e) => set("visit_date")(e.target.value)} /></Field>
+          <div className="col-span-2"><Field label="Datum" required><Input type="date" value={f.visit_date ?? ""} onChange={(e) => set("visit_date")(e.target.value)} /></Field></div>
           <Field label="Verantwortliche Partner" required><OrgMultiSelect abbreviations value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
-          <div className="col-span-2"><Field label="Zuständigkeit" required><InitialsMultiSelect value={f.responsible_initials ?? []} onChange={set("responsible_initials")} /></Field></div>
+          <Field label="Zuständigkeit" required><InitialsMultiSelect value={f.responsible_initials ?? []} onChange={set("responsible_initials")} /></Field>
             <Field label="Arbeitspaket" required><OptionSelect value={f.work_package} onChange={set("work_package")} options={workPackages} /></Field>
             <Field label="Unterpunkt" required><OptionSelect value={f.sub_item} onChange={set("sub_item")} options={subItems} /></Field>
             <Field label="Besuchsabsicht" required><OptionSelect value={f.intent} onChange={set("intent")} options={intents} /></Field>
@@ -86,7 +86,7 @@ function VisitDialog({ visit, onClose }: { visit: any | null; onClose: () => voi
           <Field label="Folgetermin"><div className="flex items-center gap-3"><Input type="date" disabled={!!f.follow_up_none} value={f.follow_up_none ? "" : (f.follow_up_date ?? "")} onChange={(e) => set("follow_up_date")(e.target.value)} /><label className="flex shrink-0 items-center gap-1 text-sm"><input type="checkbox" checked={!!f.follow_up_none} onChange={(e) => set("follow_up_none")(e.target.checked)} />keine Angabe</label></div></Field>
           <div className="col-span-2"><Field label="Interesse an Angeboten"><Textarea value={f.offer_interest ?? ""} onChange={(e) => set("offer_interest")(e.target.value)} /></Field></div>
           <Field label="Feedback zu Formaten"><OptionSelect value={f.feedback} onChange={set("feedback")} options={["positiv", "neutral", "negativ"]} /></Field>
-          <div className="col-span-2"><Field label="Wichtige Aussagen und nächste Schritte" hint="Ohne Personennamen, Kürzel möglich."><Textarea value={f.notes ?? ""} onChange={(e) => set("notes")(e.target.value)} /></Field></div>
+          <div className="col-span-2"><Field label="Bemerkungen" hint="Wichtige Aussagen und nächste Schritte; ohne Personennamen, Kürzel möglich."><Textarea value={f.notes ?? ""} onChange={(e) => set("notes")(e.target.value)} /></Field></div>
         </div>
         <DialogFooter><Button variant="outline" onClick={onClose}>Abbrechen</Button><Button onClick={save}>Speichern</Button></DialogFooter>
       </DialogContent>

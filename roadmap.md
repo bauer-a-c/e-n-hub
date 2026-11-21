@@ -11,3 +11,5 @@
 - [ ] Reservefelder (aktivieren/ausblenden) – noch offen
 - [ ] Erinnerungs-E-Mail nach 14 Tagen – wartet auf Absender-Domain
 - [ ] Echtes Logo – wartet auf Datei vom Kunden
+
+- [x] Eingabemasken vereinheitlichen; Veranstalter und Reichweite nebeneinander, Teilnehmerlisten-Link differenzieren

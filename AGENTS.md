@@ -40,3 +40,5 @@ use the editor.
 
 - Excel exports share ExportSpec and exportMetadata, with filter labels supplied by each view and a notice on every worksheet; this keeps filenames and exported filter context consistent without changing data selection.
 - Sequential company import forms are keyed by draft step with independent empty classification fields; this prevents dropdown display state leaking between companies while retaining each draft on back navigation.
+
+- Keep event form relabeling presentation-only: active event partners still use organizer_company_ids and list links use signature_list_url; this preserves existing records and validation.

@@ -20,7 +20,7 @@ export function AttendancePopup({ ev, onClose }: { ev: any | null; onClose: () =
           <div>Erschienen: <strong>{came}</strong></div><div>Nicht erschienen: <strong>{ns}</strong></div>
           <div>No-Shows: <strong>{ns}</strong></div><div>No-Show-Quote: <strong>{quote == null ? "–" : `${quote.toLocaleString("de-DE")} %`}</strong></div>
         </div>
-        {ev?.signature_list_url && <a href={ev.signature_list_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline"><ExternalLink className="h-4 w-4" />Unterschriebene Teilnehmerliste (SharePoint)</a>}
+        {ev?.signature_list_url && <a href={ev.signature_list_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline"><ExternalLink className="h-4 w-4" />{ev.kind === "workshop" ? "Unterschriebene Teilnehmerliste (SharePoint)" : "Teilnehmerliste (abgehakt)"}</a>}
         <Table><TableHeader><TableRow><TableHead>Unternehmen</TableHead><TableHead className="text-right">Angemeldet</TableHead><TableHead className="text-right">Erschienen</TableHead><TableHead className="text-right">Nicht erschienen</TableHead></TableRow></TableHeader>
           <TableBody>{att.map((a, i) => <TableRow key={i}><TableCell>{a.company_id ? <Link to="/firmen/$id" params={{ id: a.company_id }} className="text-primary hover:underline">{name(a)}</Link> : name(a)}</TableCell><TableCell className="text-right">{a.registered}</TableCell><TableCell className="text-right">{a.attended}</TableCell><TableCell className="text-right">{noShows(a.registered, a.attended)}</TableCell></TableRow>)}</TableBody></Table>
       </DialogContent>
