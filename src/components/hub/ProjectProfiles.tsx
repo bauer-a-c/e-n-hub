@@ -97,20 +97,20 @@ export function ProfilesAdmin() {
             <Button size="icon" variant="ghost" onClick={() => remove(p.id)}><Trash2 className="h-4 w-4" /></Button></li>)}</ul>}
       </CardContent>
       <Dialog open={!!f} onOpenChange={(o) => !o && setF(null)}>
-        <DialogContent className="max-w-xl">
+        <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
           <DialogHeader><DialogTitle>{f?.id ? "Steckbrief bearbeiten" : "Neuer Steckbrief"}</DialogTitle></DialogHeader>
-          {f && <div className="space-y-3">
+          {f && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div><Label>Kategorie *</Label><Select value={f.category ?? ""} onValueChange={(v) => set("category", v)}><SelectTrigger><SelectValue placeholder="Bitte wählen" /></SelectTrigger>
               <SelectContent>{PROFILE_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
-            <div><Label>Name des Projektes *</Label><Input value={f.name ?? ""} onChange={(e) => set("name", e.target.value)} /></div>
-            <div><Label>Kurzbeschreibung * ({f.description?.length ?? 0}/{PROFILE_DESC_MAX})</Label><Textarea maxLength={PROFILE_DESC_MAX} value={f.description ?? ""} onChange={(e) => set("description", e.target.value)} /></div>
-            <div><Label>Partner *</Label><OrgMultiSelect value={f.partner_ids ?? []} onChange={(v) => set("partner_ids", v)} /></div>
-            <div><Label>Rhythmus / Anzahl der Durchläufe *</Label><Input placeholder="z. B. mehrmals jährlich" value={f.rhythm ?? ""} onChange={(e) => set("rhythm", e.target.value)} /></div>
             <div><Label>Durchführungsform *</Label><Select value={f.format ?? ""} onValueChange={(v) => set("format", v)}><SelectTrigger><SelectValue placeholder="Bitte wählen" /></SelectTrigger>
               <SelectContent>{PROFILE_FORMATS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
+            <div><Label>Name des Projektes *</Label><Input value={f.name ?? ""} onChange={(e) => set("name", e.target.value)} /></div>
+            <div><Label>Rhythmus / Anzahl der Durchläufe *</Label><Input placeholder="z. B. mehrmals jährlich" value={f.rhythm ?? ""} onChange={(e) => set("rhythm", e.target.value)} /></div>
+            <div className="sm:col-span-2"><Label>Kurzbeschreibung * ({f.description?.length ?? 0}/{PROFILE_DESC_MAX})</Label><Textarea maxLength={PROFILE_DESC_MAX} value={f.description ?? ""} onChange={(e) => set("description", e.target.value)} /></div>
+            <div className="sm:col-span-2"><Label>Partner *</Label><OrgMultiSelect abbreviations value={f.partner_ids ?? []} onChange={(v) => set("partner_ids", v)} /></div>
             <div><Label>Zielgruppe</Label><Input value={f.target_group ?? ""} onChange={(e) => set("target_group", e.target.value)} /></div>
             <div><Label>Link für mehr Infos</Label><Input placeholder="https://…" value={f.link ?? ""} onChange={(e) => set("link", e.target.value)} /></div>
-            <div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setF(null)}>Abbrechen</Button><Button onClick={save}>Speichern</Button></div>
+            <div className="flex justify-end gap-2 sm:col-span-2"><Button variant="outline" onClick={() => setF(null)}>Abbrechen</Button><Button onClick={save}>Speichern</Button></div>
           </div>}
         </DialogContent>
       </Dialog>
