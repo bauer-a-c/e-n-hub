@@ -35,3 +35,4 @@ use the editor.
 - KPI math lives in pure functions in src/lib/kpi.ts with tests. Why: report and dashboard must show identical numbers.
 - Logo is stored as data URL in app_settings 'branding' (public buckets are blocked in this workspace).
 - WZ visibility is stored separately as hidden codes in app_settings 'wz_visibility'; useWz supplies selectable values while the official classification stays immutable, preserving existing company data.
+- Dashboard block availability uses the shared registry and app_settings 'dashboard_blocks'; both the picker and rendered layouts filter unavailable IDs, retaining personal layouts for later re-enabling. Poll every ten seconds to update already-open dashboards; existing settings RLS restricts writes to lead admins.

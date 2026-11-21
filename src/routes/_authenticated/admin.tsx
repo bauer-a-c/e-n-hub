@@ -10,6 +10,7 @@ import { LIGHT_CLASS, agoLabel, daysSince, lightFor } from "@/lib/entryStatus";
 import { PageHeader } from "@/components/hub/PageHeader";
 import { Field, OptionSelect } from "@/components/hub/Fields";
 import { DocumentsAdmin } from "@/components/hub/DocumentsAdmin";
+import { DashboardBlocksAdmin } from "@/components/hub/DashboardBlocksAdmin";
 import { PartnersAdmin } from "@/components/hub/PartnerProfiles";
 import { ProfilesAdmin } from "@/components/hub/ProjectProfiles";
 import { WzAdmin } from "@/components/hub/WzAdmin";
@@ -23,7 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Administration – Trafo-Hub" }, { name: "description", content: "Benutzer, Drop-Downs, Inhalte und Statistik." }, { property: "og:title", content: "Administration – Trafo-Hub" }, { property: "og:description", content: "Administration des Trafo-Hubs." }] }),
+  head: () => ({ meta: [{ title: "Administration – Trafo-Hub" }, { name: "description", content: "Benutzer, Drop-Downs, Inhalte und Statistik." }, { property: "og:title", content: "Administration – Trafo-Hub" }, { property: "og:description", content: "Administration des Trafo-Hubs." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
 
@@ -166,6 +167,7 @@ function Content() {
       <DocumentsAdmin />
       <Card><CardHeader><CardTitle>Berichtsvorlage: Abschnitte</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={t} onChange={(e) => setT(e.target.value)} placeholder="Ein Abschnitt je Zeile" />
         <Button onClick={() => save("report_template", { sections: t.split("\n").map((s) => s.trim()).filter(Boolean) })}>Speichern</Button></CardContent></Card>
+      <DashboardBlocksAdmin />
     </div>
   );
 }

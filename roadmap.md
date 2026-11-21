@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] Dashboard-Bausteine: zentrale Verfügbarkeit mit Schiebereglern unter Inhalte & Logo
 - [x] WZ-Verwaltung: offizielle Liste erhalten, Abteilungen und ganze Abschnitte ein-/ausblenden; Formulare, Filter und Import angebunden
 - [x] Etappe 1: Anmeldung, Rollen, Kürzel, Audit, Design nach Styleguide, Logo-Platzhalter (austauschbar)
 - [x] Etappe 2: Firmen, Besuche, Workshops & Veranstaltungen mit Teilnahme-Tabelle, Projekte
