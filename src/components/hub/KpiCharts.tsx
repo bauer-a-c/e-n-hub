@@ -40,12 +40,25 @@ function QuarterTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payloa
   </text>;
 }
 
+function WrapTick({ x = 0, y = 0, payload, width = 14 }: { x?: number; y?: number; payload?: { value: string }; width?: number }) {
+  const words = String(payload?.value ?? "").split(" ");
+  const lines: string[] = [];
+  words.forEach((w) => {
+    if (!lines.length || (lines[lines.length - 1]! + " " + w).length > width) lines.push(w);
+    else lines[lines.length - 1] = lines[lines.length - 1] + " " + w;
+  });
+  const first = y;
+  return <text x={x} y={first} textAnchor="middle" fill="var(--foreground)" fontSize={12}>
+    {lines.map((l, i) => <tspan key={i} x={x} dy={i === 0 ? 8 : 14}>{l}</tspan>)}
+  </text>;
+}
+
 export function Bars({ data, keys, x = "quarter", stacked, horizontal }: { data: any[]; keys: string[]; x?: string; stacked?: boolean; horizontal?: boolean }) {
   const quarterly = x === "quarter" && !horizontal;
   return <ResponsiveContainer width="100%" height="100%"><BarChart data={data} layout={horizontal ? "vertical" : "horizontal"} margin={{ top: 24, right: 24, bottom: 16, left: 12 }}>
     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-    <XAxis type={horizontal ? "number" : "category"} {...(horizontal ? {} : { dataKey: x })} allowDecimals={false} fontSize={12} stroke="var(--border)" tick={quarterly ? <QuarterTick /> : { fill: "var(--foreground)" }} tickLine={false} height={quarterly ? 68 : 48} interval={quarterly ? 0 : "preserveStartEnd"} label={{ value: horizontal ? "Anzahl" : quarterly ? "Quartal / Jahr" : "", position: "insideBottom", offset: 0, fill: "var(--foreground)", fontSize: 12 }} />
-    <YAxis type={horizontal ? "category" : "number"} {...(horizontal ? { dataKey: x } : {})} width={horizontal ? 140 : 56} allowDecimals={false} fontSize={12} stroke="var(--border)" tick={{ fill: "var(--foreground)" }} tickLine={false} {...(horizontal ? {} : { label: { value: "Anzahl", angle: -90, position: "insideLeft" as const, fill: "var(--foreground)", fontSize: 12 } })} />
+    <XAxis type={horizontal ? "number" : "category"} {...(horizontal ? {} : { dataKey: x })} allowDecimals={false} fontSize={12} stroke="var(--border)" tick={quarterly ? <QuarterTick /> : horizontal ? { fill: "var(--foreground)" } : <WrapTick width={14} />} tickLine={false} height={quarterly ? 68 : 88} interval={horizontal ? "preserveStartEnd" : 0} label={{ value: horizontal ? "Anzahl" : quarterly ? "Quartal / Jahr" : "", position: "insideBottom", offset: 0, fill: "var(--foreground)", fontSize: 12 }} />
+    <YAxis type={horizontal ? "category" : "number"} {...(horizontal ? { dataKey: x, interval: 0 } : {})} width={horizontal ? 140 : 56} allowDecimals={false} fontSize={12} stroke="var(--border)" tick={{ fill: "var(--foreground)" }} tickLine={false} {...(horizontal ? {} : { label: { value: "Anzahl", angle: -90, position: "insideLeft" as const, fill: "var(--foreground)", fontSize: 12 } })} />
     <Tooltip />{keys.length > 1 && <Legend wrapperStyle={{ paddingTop: 8 }} />}
     {keys.map((k, i) => <Bar key={k} dataKey={k} fill={C[i % C.length] ?? "var(--chart-1)"} maxBarSize={48} isAnimationActive={false} {...(stacked ? { stackId: "a" } : {})}>
       <LabelList dataKey={k} position={horizontal ? "right" : stacked ? "center" : "top"} fill={stacked ? "var(--primary-foreground)" : "var(--foreground)"} fontSize={12} formatter={(value: unknown) => typeof value === "number" && value > 0 ? value.toLocaleString("de-DE") : ""} />
