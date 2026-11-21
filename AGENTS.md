@@ -39,3 +39,4 @@ use the editor.
 - Dashboard block availability uses the shared registry and app_settings 'dashboard_blocks'; both the picker and rendered layouts filter unavailable IDs, retaining personal layouts for later re-enabling. Poll every ten seconds to update already-open dashboards; existing settings RLS restricts writes to lead admins.
 
 - Excel exports share ExportSpec and exportMetadata, with filter labels supplied by each view and a notice on every worksheet; this keeps filenames and exported filter context consistent without changing data selection.
+- Sequential company import forms are keyed by draft step with independent empty classification fields; this prevents dropdown display state leaking between companies while retaining each draft on back navigation.

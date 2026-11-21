@@ -27,7 +27,6 @@ export function ParticipantListUpload({ open, onOpenChange, mode, onDone }: { op
   useEffect(() => { if (open) { setGroups(null); setChoice([]); setStep(null); setDrafts([]); } }, [open]);
   const coName = (id: string) => { const c = companies.find((x) => x.id === id); return c ? `${c.name} (${c.city}, ${c.company_no})` : ""; };
   const newIdx = useMemo(() => choice.map((c, i) => (c === NEW ? i : -1)).filter((i) => i >= 0), [choice]);
-  const defType = types.find((t) => t.toLowerCase() === "unternehmen") ?? "";
 
   async function read(file: File) {
     try {
@@ -46,7 +45,11 @@ export function ParticipantListUpload({ open, onOpenChange, mode, onDone }: { op
   function startNew() {
     if (choice.some((c) => !c)) return void toast.error("Bitte bei allen unsicheren Treffern ein Unternehmen wählen oder „Neu anlegen“.");
     if (!newIdx.length) return void finish([]);
-    setDrafts(newIdx.map((i) => ({ name: groups![i]!.name, city: groups![i]!.plz, place: groups![i]!.place, industry: "", size: "", org_type: defType })));
+    if (!groups) return;
+    setDrafts(newIdx.flatMap((i) => {
+      const group = groups[i];
+      return group ? [{ name: group.name, city: group.plz, place: group.place, industry: "", size: "", org_type: "" }] : [];
+    }));
     setStep(0);
   }
 
@@ -85,7 +88,7 @@ export function ParticipantListUpload({ open, onOpenChange, mode, onDone }: { op
         {d ? <>
           <DialogHeader><DialogTitle>Neues Unternehmen {step! + 1} von {drafts.length}</DialogTitle></DialogHeader>
           <p className="text-sm text-muted-foreground">Bitte ergänzen. Gespeichert wird erst nach dem letzten Unternehmen – bei Abbruch wird nichts gespeichert{withStatus ? ", auch keine Teilnahme" : ""}.</p>
-          <div className="grid grid-cols-2 gap-4">
+          <div key={step} className="grid grid-cols-2 gap-4">
             <div className="col-span-2"><Field label="Name" required><Input value={d.name} onChange={(e) => setD("name")(e.target.value)} /></Field></div>
             <Field label="Postleitzahl" required><Input inputMode="numeric" maxLength={5} value={d.city} onChange={(e) => setD("city")(e.target.value)} /></Field>
             <Field label="Ort" required><Input value={d.place} onChange={(e) => setD("place")(e.target.value)} /></Field>
