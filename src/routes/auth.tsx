@@ -11,6 +11,7 @@ export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [
     { title: "Anmelden – Trafo-Hub" }, { name: "description", content: "Persönliche Anmeldung zum Trafo-Hub." },
     { property: "og:title", content: "Anmelden – Trafo-Hub" }, { property: "og:description", content: "Persönliche Anmeldung zum Trafo-Hub." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: AuthPage,
 });

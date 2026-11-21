@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useKpi } from "@/lib/useKpi";
 import type { Filter } from "@/lib/kpi";
 import { Bars, Donut, KpiCard, Lines } from "@/components/hub/KpiCharts";
-import { elementToImage, exportExcel } from "@/lib/export";
+import { elementToImage, exportExcel, periodFilters, type ExportSpec } from "@/lib/export";
 
 const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const BAR_RKPI = new Set(["RKPI4", "RKPI6"]);
@@ -41,10 +41,10 @@ export function useKpiBoard(filter: Filter, opts: { regional?: boolean; charts?:
       })}
     </div>
   );
-  async function exportXlsx(filename = "KPIs.xlsx") {
+  async function exportXlsx(spec: ExportSpec = { section: "KPI-Verwaltung", description: "Kennzahlen mit Grafiken", filters: periodFilters(filter) }) {
     const results = await Promise.all(rows.map(async (r) => { const el = refs.current[r.KPI]; const u = el ? await elementToImage(el) : null; return u ? { title: `${r.KPI} ${r.Name}`, dataUrl: u } : null; }));
     const images = results.filter((x): x is { title: string; dataUrl: string } => !!x);
-    await exportExcel(filename, [{ name: "KPIs", rows, images }]);
+    await exportExcel(spec, [{ name: "KPIs", rows, images }]);
   }
   return { node, exportXlsx, rows };
 }

@@ -1,14 +1,29 @@
 // Excel and image export helpers (browser only).
-export async function exportExcel(filename: string, sheets: { name: string; rows: Record<string, unknown>[]; images?: { title: string; dataUrl: string }[] }[]) {
+import { exportMetadata, type ExportSpec } from "./exportMetadata";
+export { periodFilters, type ExportSpec } from "./exportMetadata";
+export type ExcelSheet = { name: string; rows: Record<string, unknown>[]; images?: { title: string; dataUrl: string }[] };
+export async function exportExcel(spec: ExportSpec, sheets: ExcelSheet[]) {
+  const meta = exportMetadata(spec);
+  const wb = await createExcelWorkbook(sheets, meta.notice);
+  const buf = await wb.xlsx.writeBuffer();
+  download(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), meta.filename);
+}
+
+export async function createExcelWorkbook(sheets: ExcelSheet[], notice: string) {
   const ExcelJS = (await import("exceljs")).default;
   const wb = new ExcelJS.Workbook();
   for (const s of sheets) {
     const ws = wb.addWorksheet(s.name.slice(0, 31));
-    const cols = s.rows.length ? Object.keys(s.rows[0]!) : [];
+    const cols = [...new Set(s.rows.flatMap((r) => Object.keys(r)))];
     ws.columns = cols.map((c) => ({ header: c, key: c, width: Math.max(12, c.length + 2) }));
+    ws.spliceRows(1, 0, [notice], []);
+    ws.getRow(1).alignment = { wrapText: true, vertical: "top" };
+    ws.getRow(1).height = 60;
+    if (cols.length > 1) ws.mergeCells(1, 1, 1, cols.length);
+    ws.getRow(3).font = { bold: true };
     s.rows.forEach((r) => ws.addRow(r));
-    ws.getRow(1).font = { bold: true };
-    let row = s.rows.length + 3;
+    ws.views = [{ state: "frozen", ySplit: 3 }];
+    let row = s.rows.length + 5;
     for (const img of s.images ?? []) {
       ws.getCell(`A${row}`).value = img.title;
       const id = wb.addImage({ base64: img.dataUrl, extension: "png" });
@@ -17,8 +32,7 @@ export async function exportExcel(filename: string, sheets: { name: string; rows
       row += Math.ceil(h / 20) + 3;
     }
   }
-  const buf = await wb.xlsx.writeBuffer();
-  download(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), filename);
+  return wb;
 }
 
 export function download(blob: Blob, filename: string) {

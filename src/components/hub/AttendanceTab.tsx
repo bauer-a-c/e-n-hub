@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Download } from "lucide-react";
-import { fmtDate } from "@/lib/hub";
+import { fmtDate, useOrgs } from "@/lib/hub";
 import { partnersOf, inFilter, noShows, type Filter } from "@/lib/kpi";
 import { sums, byCompany, byOffer, quote, type AttRow } from "@/lib/attendanceStats";
 import { WZ_DIVISIONS } from "@/lib/wz";
 import { useWz } from "@/lib/useWz";
-import { exportExcel } from "@/lib/export";
+import { exportExcel, periodFilters } from "@/lib/export";
 import { OptionSelect } from "@/components/hub/Fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ const wzLabel = (code: string) => { const d = WZ_DIVISIONS.find((x) => x.code ==
 const wzCode = (s?: string | null) => (s ?? "").match(/^\d{2}/)?.[0] ?? "";
 
 export function AttendanceTab({ data, f, af, setAf, onOpen }: { data: any; f: Filter; af: AttFilter; setAf: (a: AttFilter) => void; onOpen: (e: any) => void }) {
+  const orgs = useOrgs();
   const set = (p: Partial<AttFilter>) => setAf({ ...af, ...p });
   const events = useMemo(() => (data?.events ?? []).filter((e: any) => e.kind === "workshop" || e.event_mode !== "passiv"), [data]);
   const base = useMemo((): (AttRow & { ev: any; comp: any })[] => {
@@ -58,7 +59,12 @@ export function AttendanceTab({ data, f, af, setAf, onOpen }: { data: any; f: Fi
     const rows = af.view === "row" ? rowView.map((r) => ({ Firma: r.companyName, "Firmen-ID": r.companyNo, Aktivität: r.title, Art: r.art, Datum: fmtDate(r.date), ...n(r) }))
       : af.view === "company" ? compView.map((r) => ({ Firma: r.companyName, "Firmen-ID": r.companyNo, Aktivitäten: r.activities, ...n(r) }))
       : offerView.map((r) => ({ Angebot: r.title, Art: r.art, Durchführungen: r.runs, ...n(r) }));
-    exportExcel(`Teilnahmen_${af.view}.xlsx`, [{ name, rows }]);
+    exportExcel({ section: "Teilnahmen", description: af.view === "row" ? name : `Auswertung ${name.toLowerCase()}`, scope: "Teilnahmen an Workshops und aktiven Veranstaltungen; No-Show-Filter auf die gewählte Darstellung angewendet", filters: [
+      ...periodFilters(f, orgs), { label: "Art", value: af.art }, { label: "Kategorie", value: af.cat }, { label: "Thema", value: af.topic },
+      { label: "Firma", value: af.company === "__all" ? "" : companies.find(([id]) => id === af.company)?.[1] ?? "Ausgewählte Firma" },
+      { label: "WZ", value: af.wz }, { label: "PLZ beginnt mit", value: af.plz.trim() }, { label: "Nur Zeilen mit No-Shows", value: af.onlyNs ? "ja" : "" },
+      { label: "No-Show-Quote ab", value: min != null && Number.isFinite(min) ? `${min.toLocaleString("de-DE")} %` : "" },
+    ] }, [{ name, rows }]);
   };
 
   const Card = ({ label, value, red }: { label: string; value: string | number; red?: boolean }) => (

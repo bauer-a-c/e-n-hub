@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { fmtDate, lastChange, useOrgs } from "@/lib/hub";
 import { useAllData } from "@/lib/useKpi";
-import { exportExcel } from "@/lib/export";
+import { exportExcel, periodFilters } from "@/lib/export";
 import { PageHeader, Empty } from "@/components/hub/PageHeader";
 import { FilterBar } from "@/components/hub/FilterBar";
 import { OptionSelect } from "@/components/hub/Fields";
@@ -17,7 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { inFilter, partnersOf, type Filter } from "@/lib/kpi";
 
 export const Route = createFileRoute("/_authenticated/aktivitaeten")({
-  head: () => ({ meta: [{ title: "Aktivitäten – Trafo-Hub" }, { name: "description", content: "Übersicht aller erfassten Aktivitäten mit Filtern und Excel-Export." }, { property: "og:title", content: "Aktivitäten – Trafo-Hub" }, { property: "og:description", content: "Alle Aktivitäten im Überblick." }] }),
+  head: () => ({ meta: [{ title: "Aktivitäten – Trafo-Hub" }, { name: "description", content: "Übersicht aller erfassten Aktivitäten mit Filtern und Excel-Export." }, { property: "og:title", content: "Aktivitäten – Trafo-Hub" }, { property: "og:description", content: "Alle Aktivitäten im Überblick." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
 
@@ -40,7 +40,7 @@ function Page() {
   const xc = useExtraColumns(rows, ['created_by_initials'], (x: any) => x.raw);
   return (
     <>
-      <PageHeader title="Aktivitäten" subtitle="Reine Leseübersicht aller Einträge." actions={tab === "att" ? undefined : <Button variant="outline" onClick={() => exportExcel("Aktivitaeten.xlsx", [{ name: "Aktivitäten", rows: rows.map((r) => ({ Datum: fmtDate(r.date), Art: r.art, Titel: r.titel, Details: r.detail, Partner: code(r.org), Kürzel: r.kuerzel, "Eingetragen am": fmtDate(r.am), "Letzte Änderung": lastChange(r.raw), ...xc.exportRow(r) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>} />
+      <PageHeader title="Aktivitäten" subtitle="Reine Leseübersicht aller Einträge." actions={tab === "att" ? undefined : <Button variant="outline" onClick={() => exportExcel({ section: "Aktivitäten", description: "Gesamtübersicht", filters: [...periodFilters(f, orgs), { label: "Art", value: kind }, { label: "Eingetragen von", value: ini }] }, [{ name: "Aktivitäten", rows: rows.map((r) => ({ Datum: fmtDate(r.date), Art: r.art, Titel: r.titel, Details: r.detail, Partner: code(r.org), Kürzel: r.kuerzel, "Eingetragen am": fmtDate(r.am), "Letzte Änderung": lastChange(r.raw), ...xc.exportRow(r) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>} />
       <div className="no-print mb-4 flex gap-1 border-b">{([["list", "Aktivitäten"], ["att", "Teilnahmen"]] as const).map(([v, l]) => <button key={v} onClick={() => setTab(v)} className={`-mb-px border-b-2 px-4 py-2 text-sm ${tab === v ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>{l}</button>)}</div>
       <FilterBar value={f} onChange={setF} />
       {tab === "att" ? <AttendanceTab data={data} f={f} af={af} setAf={setAf} onOpen={(e) => setOpen({ art: e.kind === "workshop" ? "Workshop" : "Veranstaltung", titel: e.title, raw: { ...e, attendance: data?.attendance.filter((a) => a.event_id === e.id) } })} /> : <>

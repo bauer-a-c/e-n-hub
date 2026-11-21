@@ -17,7 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { OptionSelect } from "@/components/hub/Fields";
 
 export const Route = createFileRoute("/_authenticated/kpi")({
-  head: () => ({ meta: [{ title: "KPI-Verwaltung – Trafo-Hub" }, { name: "description", content: "Projekt- und regionale KPIs mit Zielwerten." }, { property: "og:title", content: "KPI-Verwaltung – Trafo-Hub" }, { property: "og:description", content: "KPIs mit Zielwerten." }] }),
+  head: () => ({ meta: [{ title: "KPI-Verwaltung – Trafo-Hub" }, { name: "description", content: "Projekt- und regionale KPIs mit Zielwerten." }, { property: "og:title", content: "KPI-Verwaltung – Trafo-Hub" }, { property: "og:description", content: "KPIs mit Zielwerten." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
 

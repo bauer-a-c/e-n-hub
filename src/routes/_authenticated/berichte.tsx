@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Download, Printer } from "lucide-react";
+import { periodFilters } from "@/lib/export";
 import { useSetting } from "@/lib/hub";
 import { useKpiBoard } from "@/components/hub/KpiBoard";
 import { PageHeader } from "@/components/hub/PageHeader";
@@ -11,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/berichte")({
-  head: () => ({ meta: [{ title: "Berichte – Trafo-Hub" }, { name: "description", content: "Berichte mit automatisch eingefügten KPI-Zahlen und Grafiken." }, { property: "og:title", content: "Berichte – Trafo-Hub" }, { property: "og:description", content: "Berichte erstellen." }] }),
+  head: () => ({ meta: [{ title: "Berichte – Trafo-Hub" }, { name: "description", content: "Berichte mit automatisch eingefügten KPI-Zahlen und Grafiken." }, { property: "og:title", content: "Berichte – Trafo-Hub" }, { property: "og:description", content: "Berichte erstellen." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
 
@@ -32,7 +33,7 @@ function Page() {
     <>
       <PageHeader title="Berichte" subtitle="Zahlen und Grafiken kommen direkt aus der KPI-Verwaltung." actions={<>
         <Button variant="outline" onClick={() => window.print()}><Printer className="mr-2 h-4 w-4" />Als PDF</Button>
-        <Button variant="outline" onClick={async () => { await board.exportXlsx(`${type}_${label}.xlsx`); }}><Download className="mr-2 h-4 w-4" />Excel</Button></>} />
+        <Button variant="outline" onClick={async () => { await board.exportXlsx({ section: "Berichte", description: `${type}${period === "Kalenderjahr" ? ` Kalenderjahr ${y}` : ""}`, filters: periodFilters(filter), scope: "KPI-Kennzahlen mit Grafiken für den gewählten Berichtszeitraum (ohne Berichtstexte)" }); }}><Download className="mr-2 h-4 w-4" />Excel</Button></>} />
       <div className="no-print mb-6 grid grid-cols-4 gap-4 rounded-sm bg-muted p-4">
         <Field label="Berichtsart"><OptionSelect value={type} onChange={setType} options={TYPES} /></Field>
         <Field label="Berichtszeitraum"><OptionSelect value={period} onChange={setPeriod} options={["Kalenderjahr", "Förderjahr", "Eigener Zeitraum"]} /></Field>

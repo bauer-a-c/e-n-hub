@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const Route = createFileRoute("/_authenticated/firmen/$id")({
-  head: () => ({ meta: [{ title: "Firmenprofil – Trafo-Hub" }, { name: "description", content: "Firmenprofil mit Besuchen und Teilnahmen." }, { property: "og:title", content: "Firmenprofil – Trafo-Hub" }, { property: "og:description", content: "Firmenprofil." }] }),
+  head: () => ({ meta: [{ title: "Firmenprofil – Trafo-Hub" }, { name: "description", content: "Firmenprofil mit Besuchen und Teilnahmen." }, { property: "og:title", content: "Firmenprofil – Trafo-Hub" }, { property: "og:description", content: "Firmenprofil." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Profile,
 });
 
@@ -33,7 +33,7 @@ function Profile() {
     <>
       <PageHeader title={c.name} subtitle={`${c.company_no} · ${c.city} ${c.place ?? ""} · ${c.status}`} actions={<>
         <Button variant="outline" asChild><Link to="/firmen">Zurück</Link></Button>
-        <Button variant="outline" onClick={() => exportExcel(`Firmenprofil_${c.name}.xlsx`, [
+        <Button variant="outline" onClick={() => exportExcel({ section: "Firmen", description: `Profil ${c.name}`, scope: `Firmenprofil ${c.company_no} mit den im Profil angezeigten Besuchen und Teilnahmen` }, [
           { name: "Stammdaten", rows: [{ "Firmen-Nr.": c.company_no, Name: c.name, PLZ: c.city, Ort: c.place ?? "", Wirtschaftszweig: c.industry, Abschnitt: wzSection(c.industry), Organisationstyp: c.org_type, "Größe": c.size, Website: c.website ?? "", Status: c.status, Kooperationsvereinbarung: c.coop_agreement ? "ja" : "nein", Kooperationsdatum: c.coop_date ? fmtDate(c.coop_date) : "", Kooperationslink: c.coop_link ?? "", Kontakte: visits.length + parts.length, Teilnahmen: parts.length, Besuche: visits.length, "Angelegt durch": c.created_by_initials ?? "", "Angelegt am": fmtDate(c.created_at), "Letzte Änderung": `${fmtDate(c.updated_at)} · ${c.updated_by_initials ?? ""}` }] },
           { name: "Besuche", rows: visits.length ? visits.map((v) => ({ Datum: fmtDate(v.visit_date), Anlass: v.intent, Themen: (v.topics ?? []).join(", "), "Angelegt durch": v.created_by_initials ?? "" })) : [{ Hinweis: "Keine Besuche" }] },
           { name: "Teilnahmen", rows: att.length ? att.map((a: any) => ({ Datum: fmtDate(a.events?.date_from), Titel: a.events?.title ?? "", Durchlauf: a.events?.run_no ?? "", Angemeldet: a.registered, Erschienen: a.attended })) : [{ Hinweis: "Keine Teilnahmen" }] },

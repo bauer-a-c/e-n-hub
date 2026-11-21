@@ -10,6 +10,7 @@ export const Route = createFileRoute("/reset-password")({
   head: () => ({ meta: [
     { title: "Neues Passwort – Trafo-Hub" }, { name: "description", content: "Neues Passwort für den Trafo-Hub setzen." },
     { property: "og:title", content: "Neues Passwort – Trafo-Hub" }, { property: "og:description", content: "Neues Passwort setzen." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: Reset,
 });
