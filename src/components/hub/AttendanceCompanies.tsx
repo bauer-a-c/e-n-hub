@@ -6,7 +6,7 @@ type Att = { company_id: string | null; no_company_type?: string | null; attende
 
 export function AttendanceCompanies({ attendance, companies, fallbackIds = [] }: { attendance: Att[]; companies: Co[]; fallbackIds?: (string | null | undefined)[] }) {
   const [open, setOpen] = useState(false);
-  const name = (a: Att) => (a.company_id ? companies.find((c) => c.id === a.company_id)?.name ?? "Firma" : `Ohne Unternehmen (${a.no_company_type ?? "–"})`);
+  const name = (a: Att) => (a.company_id ? companies.find((c) => c.id === a.company_id)?.name ?? "Unternehmen" : `Ohne Unternehmen (${a.no_company_type ?? "–"})`);
   const sorted = [...attendance].sort((a, b) => (b.attended || 0) - (a.attended || 0) || (b.registered || 0) - (a.registered || 0) || name(a).localeCompare(name(b)));
   const item = (a: Att, i: number) => (
     <div key={i} className="whitespace-nowrap">

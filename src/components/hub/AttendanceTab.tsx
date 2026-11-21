@@ -28,7 +28,7 @@ export function AttendanceTab({ data, f, af, setAf, onOpen }: { data: any; f: Fi
     const ev = new Map<string, any>(events.map((e: any) => [e.id, e]));
     return ((data?.attendance ?? []) as any[]).filter((a: any) => ev.has(a.event_id) && !a.archived_at).map((a: any) => {
       const e = ev.get(a.event_id); const c = a.company_id ? comp.get(a.company_id) : null;
-      return { companyId: a.company_id, companyName: c?.name ?? (a.no_company_type ? `Ohne Firma (${a.no_company_type})` : "Ohne Firma"), companyNo: c?.company_no ?? "", eventId: e.id, title: e.title, art: e.kind === "workshop" ? "Workshop" : "Aktive Veranstaltung", date: e.date_from, registered: a.registered || 0, attended: a.attended || 0, ev: e, comp: c } as AttRow & { ev: any; comp: any };
+      return { companyId: a.company_id, companyName: c?.name ?? (a.no_company_type ? `Ohne Unternehmen (${a.no_company_type})` : "Ohne Unternehmen"), companyNo: c?.company_no ?? "", eventId: e.id, title: e.title, art: e.kind === "workshop" ? "Workshop" : "Aktive Veranstaltung", date: e.date_from, registered: a.registered || 0, attended: a.attended || 0, ev: e, comp: c } as AttRow & { ev: any; comp: any };
     });
   }, [data, events]);
   const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.filter(Boolean) as string[])].sort();
@@ -55,13 +55,13 @@ export function AttendanceTab({ data, f, af, setAf, onOpen }: { data: any; f: Fi
   const n = (x: any) => ({ Angemeldet: x.registered, Erschienen: x.attended, "No-Shows": x.noShows, "No-Show-Quote (%)": x.pct ?? "" });
 
   const doExport = () => {
-    const name = af.view === "row" ? "Je Firma und Aktivität" : af.view === "company" ? "Je Firma" : "Je Angebot";
-    const rows = af.view === "row" ? rowView.map((r) => ({ Firma: r.companyName, "Firmen-ID": r.companyNo, Aktivität: r.title, Art: r.art, Datum: fmtDate(r.date), ...n(r) }))
-      : af.view === "company" ? compView.map((r) => ({ Firma: r.companyName, "Firmen-ID": r.companyNo, Aktivitäten: r.activities, ...n(r) }))
+    const name = af.view === "row" ? "Je Unternehmen und Aktivität" : af.view === "company" ? "Je Unternehmen" : "Je Angebot";
+    const rows = af.view === "row" ? rowView.map((r) => ({ Unternehmen: r.companyName, "Unternehmens-ID": r.companyNo, Aktivität: r.title, Art: r.art, Datum: fmtDate(r.date), ...n(r) }))
+      : af.view === "company" ? compView.map((r) => ({ Unternehmen: r.companyName, "Unternehmens-ID": r.companyNo, Aktivitäten: r.activities, ...n(r) }))
       : offerView.map((r) => ({ Angebot: r.title, Art: r.art, Durchführungen: r.runs, ...n(r) }));
     exportExcel({ section: "Teilnahmen", description: af.view === "row" ? name : `Auswertung ${name.toLowerCase()}`, scope: "Teilnahmen an Workshops und aktiven Veranstaltungen; No-Show-Filter auf die gewählte Darstellung angewendet", filters: [
       ...periodFilters(f, orgs), { label: "Art", value: af.art }, { label: "Kategorie", value: af.cat }, { label: "Thema", value: af.topic },
-      { label: "Firma", value: af.company === "__all" ? "" : companies.find(([id]) => id === af.company)?.[1] ?? "Ausgewählte Firma" },
+      { label: "Unternehmen", value: af.company === "__all" ? "" : companies.find(([id]) => id === af.company)?.[1] ?? "Ausgewähltes Unternehmen" },
       { label: "WZ", value: af.wz }, { label: "PLZ beginnt mit", value: af.plz.trim() }, { label: "Nur Zeilen mit No-Shows", value: af.onlyNs ? "ja" : "" },
       { label: "No-Show-Quote ab", value: min != null && Number.isFinite(min) ? `${min.toLocaleString("de-DE")} %` : "" },
     ] }, [{ name, rows }]);
@@ -76,7 +76,7 @@ export function AttendanceTab({ data, f, af, setAf, onOpen }: { data: any; f: Fi
         <div className="w-48">Art<OptionSelect value={af.art} onChange={(v) => set({ art: v })} options={[{ value: "__all", label: "Alle" }, { value: "Workshop", label: "Workshop" }, { value: "Aktive Veranstaltung", label: "Aktive Veranstaltung" }]} /></div>
         <div className="w-48">Kategorie<OptionSelect value={af.cat} onChange={(v) => set({ cat: v })} options={[{ value: "__all", label: "Alle" }, ...cats.map((c) => ({ value: c, label: c }))]} /></div>
         <div className="w-48">Thema<OptionSelect value={af.topic} onChange={(v) => set({ topic: v })} options={[{ value: "__all", label: "Alle" }, ...topics.map((c) => ({ value: c, label: c }))]} /></div>
-        <div className="w-56">Firma<OptionSelect value={af.company} onChange={(v) => set({ company: v })} options={[{ value: "__all", label: "Alle" }, ...companies.map(([id, nm]) => ({ value: id, label: nm }))]} /></div>
+        <div className="w-56">Unternehmen<OptionSelect value={af.company} onChange={(v) => set({ company: v })} options={[{ value: "__all", label: "Alle" }, ...companies.map(([id, nm]) => ({ value: id, label: nm }))]} /></div>
         <div className="w-64">Wirtschaftszweig<OptionSelect value={af.wz} onChange={(v) => set({ wz: v })} options={[{ value: "__all", label: "Alle" }, ...wzs.map((c) => ({ value: c, label: wzLabel(c) }))]} /></div>
         <label className="w-32">Postleitzahl<Input value={af.plz} inputMode="numeric" maxLength={5} placeholder="z. B. 86" onChange={(e) => set({ plz: e.target.value.replace(/\D/g, "") })} /></label>
         <label className="w-36">Quote ab (%)<Input value={af.minPct} inputMode="decimal" placeholder="0" onChange={(e) => set({ minPct: e.target.value })} /></label>
@@ -89,15 +89,15 @@ export function AttendanceTab({ data, f, af, setAf, onOpen }: { data: any; f: Fi
       </div>
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm"><span className="font-medium">Darstellung:</span>
-          {([["row", "Je Firma und Aktivität"], ["company", "Je Firma"], ["offer", "Je Angebot"]] as const).map(([v, l]) => <Button key={v} size="sm" variant={af.view === v ? "default" : "outline"} onClick={() => set({ view: v })}>{l}</Button>)}
+          {([["row", "Je Unternehmen und Aktivität"], ["company", "Je Unternehmen"], ["offer", "Je Angebot"]] as const).map(([v, l]) => <Button key={v} size="sm" variant={af.view === v ? "default" : "outline"} onClick={() => set({ view: v })}>{l}</Button>)}
         </div>
         <Button variant="outline" onClick={doExport}><Download className="mr-2 h-4 w-4" />Excel</Button>
       </div>
       {shown.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Keine Teilnahmen für die gewählten Filter.</p> : af.view === "row" ? (
-        <Table><TableHeader><TableRow><TableHead>Firma</TableHead><TableHead>Firmen-ID</TableHead><TableHead>Aktivität</TableHead><TableHead>Art</TableHead><TableHead>Datum</TableHead>{numHeads}</TableRow></TableHeader>
+        <Table><TableHeader><TableRow><TableHead>Unternehmen</TableHead><TableHead>Unternehmens-ID</TableHead><TableHead>Aktivität</TableHead><TableHead>Art</TableHead><TableHead>Datum</TableHead>{numHeads}</TableRow></TableHeader>
           <TableBody>{rowView.map((r, i) => <TableRow key={i}><TableCell>{firm(r.companyId, r.companyName)}</TableCell><TableCell>{r.companyNo}</TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => onOpen(r.ev)}>{r.title}</button></TableCell><TableCell>{r.art}</TableCell><TableCell>{fmtDate(r.date)}</TableCell>{nums(r)}</TableRow>)}</TableBody></Table>
       ) : af.view === "company" ? (
-        <Table><TableHeader><TableRow><TableHead>#</TableHead><TableHead>Firma</TableHead><TableHead>Firmen-ID</TableHead><TableHead className="text-right">Aktivitäten</TableHead>{numHeads}</TableRow></TableHeader>
+        <Table><TableHeader><TableRow><TableHead>#</TableHead><TableHead>Unternehmen</TableHead><TableHead>Unternehmens-ID</TableHead><TableHead className="text-right">Aktivitäten</TableHead>{numHeads}</TableRow></TableHeader>
           <TableBody>{compView.map((r, i) => <TableRow key={i}><TableCell>{i + 1}</TableCell><TableCell>{firm(r.companyId, r.companyName)}</TableCell><TableCell>{r.companyNo}</TableCell><TableCell className="text-right">{r.activities}</TableCell>{nums(r)}</TableRow>)}</TableBody></Table>
       ) : (
         <Table><TableHeader><TableRow><TableHead>Angebot</TableHead><TableHead>Art</TableHead><TableHead className="text-right">Durchführungen</TableHead>{numHeads}</TableRow></TableHeader>

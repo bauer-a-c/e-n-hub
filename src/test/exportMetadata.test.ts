@@ -16,12 +16,12 @@ describe("Excel-Exportregeln", () => {
     expect(periodFilters({ to: "2026-06-30" })[1]?.value).toBe("bis 30.06.2026");
   });
   it("schließt Alle-Auswahl und leere Filter aus", () => {
-    expect(exportMetadata({ section: "Firmen", description: "Stammdatenliste", filters: [{ label: "WZ", value: "__all" }, { label: "Suche", value: "" }] }, now).filename).toBe("2026.11.21_Firmen_Stammdatenliste.xlsx");
+    expect(exportMetadata({ section: "Unternehmen", description: "Stammdatenliste", filters: [{ label: "WZ", value: "__all" }, { label: "Suche", value: "" }] }, now).filename).toBe("2026.11.21_Unternehmen_Stammdatenliste.xlsx");
   });
   it("schreibt Exportzeitpunkt und vollständigen Filterkontext in jedes Blatt ohne Datenverlust", async () => {
     const filters = periodFilters({ org: "org-wfg", from: "2026-01-01", to: "2026-06-30" }, [{ id: "org-wfg", code: "WFG" }]);
     const meta = exportMetadata({ section: "Aktivitäten", description: "Gesamtübersicht", filters }, now);
-    const wb = await createExcelWorkbook([{ name: "Aktivitäten", rows: [{ Datum: "01.02.2026", Firma: "Testfirma", Angemeldet: 24 }] }, { name: "Details", rows: [{ NoShows: 11 }] }], meta.notice);
+    const wb = await createExcelWorkbook([{ name: "Aktivitäten", rows: [{ Datum: "01.02.2026", Unternehmen: "Testfirma", Angemeldet: 24 }] }, { name: "Details", rows: [{ NoShows: 11 }] }], meta.notice);
     const bytes = await wb.xlsx.writeBuffer();
     const ExcelJS = (await import("exceljs")).default;
     const loaded = new ExcelJS.Workbook();

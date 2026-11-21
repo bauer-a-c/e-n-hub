@@ -25,7 +25,7 @@ export function CompanyImportDialog({ open, onOpenChange }: { open: boolean; onO
   async function template() {
     const ExcelJS = (await import("exceljs")).default;
     const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet("Firmen");
+    const ws = wb.addWorksheet("Unternehmen");
     ws.addRow(COLUMNS.map((c) => (["Name", "Postleitzahl", "Ort", "Wirtschaftszweig", "Organisationstyp", "Größe"].includes(c) ? `${c}*` : c)));
     ws.getRow(1).font = { bold: true }; ws.columns.forEach((c) => (c.width = 22));
     const v = wb.addWorksheet("Gültige Werte");
@@ -39,7 +39,7 @@ export function CompanyImportDialog({ open, onOpenChange }: { open: boolean; onO
       for (let r = 2; r <= 500; r++) ws.getCell(`${col}${r}`).dataValidation = { type: "list", allowBlank: true, formulae: [`'Gültige Werte'!$${src}$2:$${src}$${len + 1}`], showErrorMessage: true, errorTitle: "Ungültiger Wert", error: "Bitte einen Wert aus der Liste wählen." };
     }
     for (let r = 2; r <= 500; r++) ws.getCell(`I${r}`).numFmt = "dd.mm.yyyy";
-    download(new Blob([await wb.xlsx.writeBuffer()]), "Firmen-Importvorlage.xlsx");
+    download(new Blob([await wb.xlsx.writeBuffer()]), "Unternehmens-Importvorlage.xlsx");
   }
 
   async function onFile(file?: File) {
@@ -63,18 +63,18 @@ export function CompanyImportDialog({ open, onOpenChange }: { open: boolean; onO
     let ok = 0;
     for (let i = 0; i < willImport.length; i += 100) {
       const { error } = await supabase.from("companies").insert(willImport.slice(i, i + 100).map((r) => r.data as any));
-      if (error) { toast.error(`Fehler nach ${ok} Firmen: ${error.message}`); break; }
+      if (error) { toast.error(`Fehler nach ${ok} Unternehmen: ${error.message}`); break; }
       ok += Math.min(100, willImport.length - i);
     }
     setBusy(false);
     qc.invalidateQueries({ queryKey: ["companies"] });
-    if (ok) { toast.success(`${ok} Firmen angelegt (Status „ungeprüft“).`); onOpenChange(false); }
+    if (ok) { toast.success(`${ok} Unternehmen angelegt (Status „ungeprüft“).`); onOpenChange(false); }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-5xl">
-        <DialogHeader><DialogTitle>Firmen aus Excel importieren</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>Unternehmen aus Excel importieren</DialogTitle></DialogHeader>
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" onClick={template}>Vorlage herunterladen</Button>
           <Input type="file" accept=".xlsx" className="w-80" onChange={(e) => onFile(e.target.files?.[0])} />
@@ -101,7 +101,7 @@ export function CompanyImportDialog({ open, onOpenChange }: { open: boolean; onO
         </>}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Abbrechen</Button>
-          <Button disabled={!willImport.length || busy} onClick={run}>{busy ? "Importiere…" : `${willImport.length} Firmen importieren`}</Button>
+          <Button disabled={!willImport.length || busy} onClick={run}>{busy ? "Importiere…" : `${willImport.length} Unternehmen importieren`}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

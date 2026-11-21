@@ -45,14 +45,14 @@ export function CompanyDialog({ open, onOpenChange, company, initialName, onSave
     const res = company ? await supabase.from("companies").update(payload).eq("id", company.id).select().single()
                         : await supabase.from("companies").insert(payload).select().single();
     if (res.error) return void toast.error(res.error.message);
-    toast.success("Firma gespeichert."); qc.invalidateQueries({ queryKey: ["companies"] }); qc.invalidateQueries({ queryKey: ["company"] });
+    toast.success("Unternehmen gespeichert."); qc.invalidateQueries({ queryKey: ["companies"] }); qc.invalidateQueries({ queryKey: ["company"] });
     onSaved?.(res.data.id); onOpenChange(false);
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl">
-        <DialogHeader><DialogTitle>{company ? `Firma bearbeiten (${company.company_no})` : "Neue Firma"}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{company ? `Unternehmen bearbeiten (${company.company_no})` : "Neues Unternehmen"}</DialogTitle></DialogHeader>
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2"><Field label="Name" required><Input value={f.name} onChange={(e) => set("name")(e.target.value)} /></Field></div>
           <Field label="Postleitzahl" required><Input inputMode="numeric" maxLength={5} placeholder="z. B. 86150" value={f.city} onChange={(e) => set("city")(e.target.value)} /></Field>

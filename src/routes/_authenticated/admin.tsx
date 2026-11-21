@@ -38,7 +38,7 @@ function Page() {
         <TabsList className="mb-6">
           <TabsTrigger value="stats">Nutzerstatistik</TabsTrigger><TabsTrigger value="archive">Archiv</TabsTrigger>
           {lead && <><TabsTrigger value="users">Benutzer</TabsTrigger><TabsTrigger value="lists">Drop-Downs anpassen</TabsTrigger>
-            <TabsTrigger value="content">Inhalte & Logo</TabsTrigger><TabsTrigger value="merge">Firmen zusammenführen</TabsTrigger><TabsTrigger value="log">Änderungsprotokoll</TabsTrigger></>}
+            <TabsTrigger value="content">Inhalte & Logo</TabsTrigger><TabsTrigger value="merge">Unternehmen zusammenführen</TabsTrigger><TabsTrigger value="log">Änderungsprotokoll</TabsTrigger></>}
         </TabsList>
         <TabsContent value="stats"><Stats /></TabsContent><TabsContent value="archive"><Archive /></TabsContent>
         {lead && <><TabsContent value="users"><Users /></TabsContent><TabsContent value="lists"><Lists /></TabsContent>
@@ -177,8 +177,8 @@ function Merge() {
   const [src, setSrc] = useState<string>(); const [dst, setDst] = useState<string>();
   const opts = companies.map((c) => ({ value: c.id, label: `${c.name} (${c.city}, ${c.company_no})` }));
   async function merge() {
-    if (!src || !dst || src === dst) return void toast.error("Zwei verschiedene Firmen wählen.");
-    if (!confirm("Alle Besuche und Teilnahmen werden auf die Zielfirma übertragen, die Dublette wird archiviert. Fortfahren?")) return;
+    if (!src || !dst || src === dst) return void toast.error("Zwei verschiedene Unternehmen wählen.");
+    if (!confirm("Alle Besuche und Teilnahmen werden auf das Zielunternehmen übertragen, die Dublette wird archiviert. Fortfahren?")) return;
     for (const [t, col] of [["visits", "company_id"], ["attendance", "company_id"], ["events", "organizer_company_id"]] as const) {
       const { error } = await (supabase.from(t) as any).update({ [col]: dst }).eq(col, src); if (error) return void toast.error(error.message);
     }
@@ -193,12 +193,12 @@ function Merge() {
     toast.success("Zusammengeführt."); setSrc(undefined); qc.invalidateQueries();
   }
   return <div className="max-w-xl space-y-4"><Field label="Dublette (wird archiviert)"><OptionSelect value={src} onChange={setSrc} options={opts} /></Field>
-    <Field label="Zielfirma (bleibt bestehen)"><OptionSelect value={dst} onChange={setDst} options={opts} /></Field><Button onClick={merge}>Zusammenführen</Button></div>;
+    <Field label="Zielunternehmen (bleibt bestehen)"><OptionSelect value={dst} onChange={setDst} options={opts} /></Field><Button onClick={merge}>Zusammenführen</Button></div>;
 }
 
 function Log() {
   const { data: profiles = [] } = useProfiles();
-  const T: Record<string, string> = { visits: "Besuch", events: "Workshop/Veranstaltung", attendance: "Teilnahme", projects: "Projekt", companies: "Firma" };
+  const T: Record<string, string> = { visits: "Besuch", events: "Workshop/Veranstaltung", attendance: "Teilnahme", projects: "Projekt", companies: "Unternehmen" };
   const [from, setFrom] = useState(""); const [to, setTo] = useState(""); const [who, setWho] = useState(""); const [area, setArea] = useState("");
   const { data = [] } = useQuery({ queryKey: ["audit", from, to, who, area], queryFn: async () => {
     let q = supabase.from("audit_log").select("id,table_name,action,changed_by,changed_at").order("changed_at", { ascending: false }).limit(500);
@@ -229,7 +229,7 @@ const ARCH = [
   { t: "visits", label: "Besuch", sel: "id,visit_date,archived_at,created_by,created_by_org,created_by_initials,companies(name)", name: (r: any) => `Besuch: ${r.companies?.name ?? "–"}`, date: (r: any) => r.visit_date },
   { t: "events", label: "Workshop/Veranstaltung", sel: "id,title,date_from,archived_at,created_by,created_by_org,created_by_initials", name: (r: any) => r.title, date: (r: any) => r.date_from },
   { t: "projects", label: "Projekt", sel: "id,title,report_date,archived_at,created_by,created_by_org,created_by_initials", name: (r: any) => r.title, date: (r: any) => r.report_date },
-  { t: "companies", label: "Firma", sel: "id,name,city,archived_at,created_by,created_by_org,created_by_initials", name: (r: any) => `${r.name} (${r.city})`, date: () => null },
+  { t: "companies", label: "Unternehmen", sel: "id,name,city,archived_at,created_by,created_by_org,created_by_initials", name: (r: any) => `${r.name} (${r.city})`, date: () => null },
 ] as const;
 function Archive() {
   const { data: me } = useMe(); const qc = useQueryClient();

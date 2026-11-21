@@ -28,7 +28,7 @@ export function useKpiBoard(filter: Filter, opts: { regional?: boolean; charts?:
   const node = (
     <div className="grid gap-6 lg:grid-cols-2">
       <KpiCard code="PKPI1" title={name("PKPI1")} value={k.p1.value} target={t("PKPI1")} chartRef={reg("PKPI1")}>{ch && <Bars data={k.p1.series} keys={["Unternehmen", "Institution"]} stacked />}</KpiCard>
-      <KpiCard code="PKPI2" title={name("PKPI2")} value={k.p2.value} target={t("PKPI2")} extra="Firmen mit mindestens zwei Kontakten" chartRef={reg("PKPI2")}>{ch && <Donut data={k.p2.series} />}</KpiCard>
+      <KpiCard code="PKPI2" title={name("PKPI2")} value={k.p2.value} target={t("PKPI2")} extra="Unternehmen mit mindestens zwei Kontakten" chartRef={reg("PKPI2")}>{ch && <Donut data={k.p2.series} />}</KpiCard>
       <KpiCard code="PKPI3" title={name("PKPI3")} value={k.p3.value} target={t("PKPI3")} extra={`Erreichte Personen: ${k.p3.reached}`} chartRef={reg("PKPI3")}>{ch && <Bars data={k.p3.series} keys={["aktiv", "passiv"]} stacked />}</KpiCard>
       <KpiCard code="PKPI4" title={name("PKPI4")} value={k.p4.value} target={t("PKPI4")} extra={`Teilnehmende: ${k.p4.participants} · Zufriedenheit: ${k.p4.satisfaction != null ? `${k.p4.satisfaction} ★` : "–"}`} chartRef={reg("PKPI4")}>{ch && <Bars data={k.p4.series} keys={["Workshops", "Teilnehmende"]} />}</KpiCard>
       <KpiCard code="PKPI5" title={name("PKPI5")} value={k.p5.value} target={t("PKPI5")} extra={`Fördersumme: ${eur(k.p5.funding)}`} chartRef={reg("PKPI5")}>{ch && <Bars data={k.p5.series} keys={["value"]} x="name" />}</KpiCard>

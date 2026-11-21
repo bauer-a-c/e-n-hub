@@ -81,7 +81,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
     if (passive && (!f.organizer_company_ids?.length || f.reached_estimate == null || f.reached_estimate === "")) return void toast.error("Passiv: Veranstalter und erreichte Personen sind Pflicht.");
     if (!passive && !isUrl(f.signature_list_url?.trim() ?? "")) return void toast.error("Bitte einen gültigen Link zur unterschriebenen Teilnehmerliste angeben (beginnend mit https://).");
     if (needsTable && rows.length === 0) return void toast.error("Bitte die Teilnahme-Tabelle ausfüllen.");
-    if (rows.some((r) => !r.company_id && !r.no_company_type)) return void toast.error("Jede Zeile braucht eine Firma oder einen Organisationstyp.");
+    if (rows.some((r) => !r.company_id && !r.no_company_type)) return void toast.error("Jede Zeile braucht ein Unternehmen oder einen Organisationstyp.");
     const seen = new Set<string>(); const dup = withCo.find((r) => seen.has(r.company_id!) || !seen.add(r.company_id!));
     if (dup) return void toast.error(`Das Unternehmen „${companies.find((c) => c.id === dup.company_id)?.name ?? ""}" ist in der Teilnahme-Tabelle bereits erfasst.`);
     void miss;
@@ -119,7 +119,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
             <Field label="Durchführungsform" required><OptionSelect value={f.format} onChange={set("format")} options={formats} /></Field>
             <Field label="Thema" required><OptionSelect value={f.topic} onChange={set("topic")} options={topics} /></Field>
             <Field label="Postleitzahl"><Input inputMode="numeric" maxLength={5} placeholder="z. B. 86150" value={f.location ?? ""} onChange={(e) => set("location")(e.target.value)} /></Field>
-            {ws && <div className="col-span-2"><Field label="Kooperationspartner" hint="Optional – Firmen aus der Datenbank."><CompanyMultiSearch value={f.cooperation_company_ids ?? []} onChange={set("cooperation_company_ids")} /></Field></div>}
+            {ws && <div className="col-span-2"><Field label="Kooperationspartner" hint="Optional – Unternehmen aus der Datenbank."><CompanyMultiSearch value={f.cooperation_company_ids ?? []} onChange={set("cooperation_company_ids")} /></Field></div>}
             {ws && <Field label="Durchlauf" required><Input type="number" min={1} value={f.run_no ?? ""} onChange={(e) => set("run_no")(e.target.value)} /></Field>}
             {!passive && <>
             <Field label="Bewertung: Link zur Forms-Umfrage" required={ws}><Input type="url" placeholder="https://forms.office.com/…" value={f.feedback_link ?? ""} onChange={(e) => set("feedback_link")(e.target.value)} /></Field>
@@ -144,7 +144,7 @@ function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
                   {r.no_company_type !== null && !r.company_id ? (
                     <div className="flex items-center gap-2"><span className="text-sm">Ohne Unternehmen:</span><OptionSelect value={r.no_company_type || undefined} onChange={(v) => upd(i, "no_company_type", v)} options={noTypes} /></div>
                   ) : <CompanySearch value={r.company_id} exclude={rows.filter((_, j) => j !== i).map((x) => x.company_id)} onChange={(v) => upd(i, "company_id", v)} />}
-                  {!r.company_id && <button className="text-xs text-muted-foreground underline" onClick={() => upd(i, "no_company_type", r.no_company_type === null ? "" : null)}>{r.no_company_type === null ? "Ohne Unternehmen" : "Firma wählen"}</button>}
+                  {!r.company_id && <button className="text-xs text-muted-foreground underline" onClick={() => upd(i, "no_company_type", r.no_company_type === null ? "" : null)}>{r.no_company_type === null ? "Ohne Unternehmen" : "Unternehmen wählen"}</button>}
                 </TableCell>
                   <TableCell><Input type="number" min={0} value={r.registered} onChange={(e) => upd(i, "registered", e.target.value)} /></TableCell>
                   <TableCell><Input type="number" min={0} value={r.attended} onChange={(e) => upd(i, "attended", e.target.value)} /></TableCell>

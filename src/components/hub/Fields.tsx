@@ -50,14 +50,14 @@ export function CompanySearch({ value, onChange, exclude = [] }: { value?: strin
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button type="button" variant="outline" className="w-full justify-between font-normal">
-            {sel ? `${sel.name} (${sel.company_no})` : "Firma suchen …"}<ChevronsUpDown className="h-4 w-4 opacity-50" />
+            {sel ? `${sel.name} (${sel.company_no})` : "Unternehmen suchen …"}<ChevronsUpDown className="h-4 w-4 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
           <Command>
             <CommandInput placeholder="Name eintippen …" value={q} onValueChange={setQ} />
             <CommandList>
-              <CommandEmpty>Keine Firma gefunden.</CommandEmpty>
+              <CommandEmpty>Kein Unternehmen gefunden.</CommandEmpty>
               <CommandGroup>
                 {companies.map((c) => (
                   <CommandItem key={c.id} value={`${c.name} ${c.city} ${c.company_no}`} onSelect={() => { onChange(c.id); setOpen(false); }}>
@@ -67,7 +67,7 @@ export function CompanySearch({ value, onChange, exclude = [] }: { value?: strin
               </CommandGroup>
             </CommandList>
             <button type="button" className="flex w-full items-center gap-2 border-t px-3 py-2 text-sm text-primary" onClick={() => { setOpen(false); setCreate(true); }}>
-              <Plus className="h-4 w-4" />Neue Firma anlegen{q ? `: „${q}"` : ""}
+              <Plus className="h-4 w-4" />Neues Unternehmen anlegen{q ? `: „${q}"` : ""}
             </button>
           </Command>
         </PopoverContent>
@@ -96,7 +96,7 @@ export function CompanyMultiSearch({ value, onChange }: { value: string[]; onCha
     <div className="space-y-2">
       {value.length > 0 && <div className="flex flex-wrap gap-1">{value.map((id) => (
         <span key={id} className="inline-flex items-center gap-1 rounded-sm border bg-muted px-2 py-0.5 text-sm">
-          {companies.find((c) => c.id === id)?.name ?? "Firma"}
+          {companies.find((c) => c.id === id)?.name ?? "Unternehmen"}
           <button type="button" aria-label="Entfernen" onClick={() => onChange(value.filter((x) => x !== id))}><X className="h-3 w-3" /></button>
         </span>))}</div>}
       <CompanySearch key={value.join(",")} value={null} exclude={value} onChange={(id) => !value.includes(id) && onChange([...value, id])} />

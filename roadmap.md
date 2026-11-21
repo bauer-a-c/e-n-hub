@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] Firma/Firmen überall in Unternehmen umbenennen: Oberfläche, Steckbriefe, Meldungen und Excel-Dateien
 - [x] Excel-Dateinamen vereinheitlichen, Filterzusätze und Hinweise in allen Exporten; Importvorlage ohne Datum
 - [x] Verantwortliche Partner: Kürzel in allen Aktivitätsformularen und Tabellen, eigene Organisation bei neuen Einträgen vorausgewählt
 - [x] Dashboard-Bausteine: zentrale Verfügbarkeit mit Schiebereglern unter Inhalte & Logo

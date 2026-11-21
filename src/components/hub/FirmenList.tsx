@@ -36,7 +36,7 @@ export function FirmenList() {
   async function approve(id: string) {
     const c = companies.find((x) => x.id === id);
     const d = c ? findDupes(companies, c) : [];
-    if (d.length && !confirm(`Mögliche Dubletten gefunden:\n${d.map((x) => `• ${x.name} (${x.city}, ${x.company_no})`).join("\n")}\n\nGgf. zuerst unter Administration → Firmen zusammenführen. Trotzdem freigeben?`)) return;
+    if (d.length && !confirm(`Mögliche Dubletten gefunden:\n${d.map((x) => `• ${x.name} (${x.city}, ${x.company_no})`).join("\n")}\n\nGgf. zuerst unter Administration → Unternehmen zusammenführen. Trotzdem freigeben?`)) return;
     const { error } = await supabase.from("companies").update({ status: "geprüft" }).eq("id", id);
     if (error) toast.error(error.message); else { toast.success("Freigegeben."); qc.invalidateQueries({ queryKey: ["companies"] }); }
   }
@@ -44,16 +44,16 @@ export function FirmenList() {
   const xc = useExtraColumns(rows, ['company_no','name','city','industry','org_type','size','status','created_by_initials']);
   return (
     <>
-      <PageHeader title="Firmen" subtitle="Zentrale Datenbank. Alle Reiter greifen über die Firmen-ID zu." actions={<>
-        <Button variant="outline" onClick={() => exportExcel({ section: "Firmen", description: "Stammdatenliste", filters: [{ label: "Suche (Name, PLZ, Ort)", value: q }, { label: "WZ", value: flt.industry }, { label: "Organisationstyp", value: flt.org_type }, { label: "Größe", value: flt.size }, { label: "Prüfstatus", value: flt.status }] }, [{ name: "Firmen", rows: rows.map((c) => ({ "Firmen-ID": c.company_no, Name: c.name, Postleitzahl: c.city, Website: c.website, Ort: c.place, Wirtschaftszweig: c.industry, Abschnitt: wzSection(c.industry), Organisationstyp: c.org_type, Größe: c.size, Status: c.status, Kooperation: c.coop_agreement ? "ja" : "nein", "Eingetragen von": c.created_by_initials, ...xc.exportRow(c) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>
+      <PageHeader title="Unternehmen" subtitle="Zentrale Datenbank. Alle Reiter greifen über die Unternehmens-ID zu." actions={<>
+        <Button variant="outline" onClick={() => exportExcel({ section: "Unternehmen", description: "Stammdatenliste", filters: [{ label: "Suche (Name, PLZ, Ort)", value: q }, { label: "WZ", value: flt.industry }, { label: "Organisationstyp", value: flt.org_type }, { label: "Größe", value: flt.size }, { label: "Prüfstatus", value: flt.status }] }, [{ name: "Unternehmen", rows: rows.map((c) => ({ "Unternehmens-ID": c.company_no, Name: c.name, Postleitzahl: c.city, Website: c.website, Ort: c.place, Wirtschaftszweig: c.industry, Abschnitt: wzSection(c.industry), Organisationstyp: c.org_type, Größe: c.size, Status: c.status, Kooperation: c.coop_agreement ? "ja" : "nein", "Eingetragen von": c.created_by_initials, ...xc.exportRow(c) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>
         <Button variant="outline" onClick={() => setImp(true)}><Upload className="mr-2 h-4 w-4" />Excel-Import</Button>
-        <Button onClick={() => setOpen(true)}><Plus className="mr-2 h-4 w-4" />Neue Firma</Button></>} />
+        <Button onClick={() => setOpen(true)}><Plus className="mr-2 h-4 w-4" />Neues Unternehmen</Button></>} />
       <div className="mb-4 flex flex-wrap gap-2">
         <Input placeholder="Name oder PLZ suchen" value={q} onChange={(e) => setQ(e.target.value)} className="w-64" />
         {sel("industry", industries, "Wirtschaftszweig")}{sel("org_type", types, "Typ")}{sel("size", sizes, "Größe")}{sel("status", ["ungeprüft", "geprüft"], "Status")}
       </div>
       <div className="mb-3 flex justify-end">{xc.controls}</div>
-      {rows.length === 0 ? <Empty>Noch keine Firmen.</Empty> : (
+      {rows.length === 0 ? <Empty>Noch keine Unternehmen.</Empty> : (
         <Table>
           <TableHeader><TableRow><TableHead>ID</TableHead><TableHead>Name</TableHead><TableHead>PLZ</TableHead><TableHead>Branche</TableHead><TableHead>Typ</TableHead><TableHead>Größe</TableHead><TableHead>Status</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead />{xc.heads}</TableRow></TableHeader>
           <TableBody>{rows.map((c) => (

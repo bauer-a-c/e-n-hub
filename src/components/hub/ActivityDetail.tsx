@@ -10,13 +10,13 @@ export function ActivityDetail({ title, raw, onClose }: { title?: string; raw: a
   const cname = (id?: string | null) => companies.find((c) => c.id === id)?.name;
   const companyIds: string[] = raw?.company_id ? [raw.company_id] : raw?.organizer_company_ids?.length ? raw.organizer_company_ids : raw?.organizer_company_id ? [raw.organizer_company_id] : [];
   const coop: string[] = raw?.cooperation_company_ids ?? [];
-  const link = (id: string) => <Link key={id} to="/firmen/$id" params={{ id }} className="mr-2 text-primary hover:underline">{cname(id) ?? "Firma öffnen"}</Link>;
+  const link = (id: string) => <Link key={id} to="/firmen/$id" params={{ id }} className="mr-2 text-primary hover:underline">{cname(id) ?? "Unternehmen öffnen"}</Link>;
   const att: any[] = raw?.attendance ?? [];
   return (
     <Dialog open={!!raw} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto"><DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>
         {raw && <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          {companyIds.length > 0 && <><dt className="text-muted-foreground">{raw.company_id ? "Firma" : "Veranstalter / Kooperationspartner"}</dt><dd>{companyIds.map(link)}</dd></>}
+          {companyIds.length > 0 && <><dt className="text-muted-foreground">{raw.company_id ? "Unternehmen" : "Veranstalter / Kooperationspartner"}</dt><dd>{companyIds.map(link)}</dd></>}
           {coop.length > 0 && <><dt className="text-muted-foreground">Kooperationspartner</dt><dd>{coop.map(link)}</dd></>}
           {Object.entries(raw).filter(([k, v]) => !/(^id$|_id$|^archived|^created_by$|^updated|attendance|_org$|_ids$)/.test(k) && v !== null && v !== "" && !(Array.isArray(v) && !v.length)).map(([k, v]) => (
             <Fragment key={k}><dt className="text-muted-foreground">{LABELS[k] ?? k}</dt><dd>{typeof v === "boolean" ? (v ? "ja" : "nein") : Array.isArray(v) ? v.join(", ") : /date|_at$/.test(k) ? fmtDate(String(v)) : String(v)}</dd></Fragment>))}

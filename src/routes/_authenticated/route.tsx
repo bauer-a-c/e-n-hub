@@ -23,7 +23,7 @@ const NAV = [
   { to: "/besuche", label: "Unternehmensbesuche", icon: Building2 },
   { to: "/veranstaltungen", label: "Workshops & Veranstaltungen", icon: CalendarDays },
   { to: "/projekte", label: "Projekte & Skizzen", icon: FolderKanban },
-  { to: "/firmen", label: "Firmen", icon: Factory },
+  { to: "/firmen", label: "Unternehmen", icon: Factory },
   { to: "/kpi", label: "KPI-Verwaltung", icon: BarChart3 },
   { to: "/berichte", label: "Berichte", icon: FileText },
 ] as const;
