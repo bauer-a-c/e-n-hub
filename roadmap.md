@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] KPI-Diagramme: sichtbare Quartale/Jahre, Achsen und Balkenwerte; vollständige PNG- und Excel-Bilder prüfen
 - [x] Firma/Firmen überall in Unternehmen umbenennen: Oberfläche, Steckbriefe, Meldungen und Excel-Dateien
 - [x] Excel-Dateinamen vereinheitlichen, Filterzusätze und Hinweise in allen Exporten; Importvorlage ohne Datum
 - [x] Verantwortliche Partner: Kürzel in allen Aktivitätsformularen und Tabellen, eigene Organisation bei neuen Einträgen vorausgewählt

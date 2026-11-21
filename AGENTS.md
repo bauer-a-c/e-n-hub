@@ -34,6 +34,7 @@ use the editor.
 - Access control lives in Postgres RLS + security-definer helpers (has_role, can_edit, is_active_user); UI checks are cosmetic only. Why: spec requires DB-level enforcement.
 - Audit columns (created_by/_initials/_org, updated_*) are set by the set_audit trigger, never by the client. Why: initials must come from login.
 - KPI math lives in pure functions in src/lib/kpi.ts with tests. Why: report and dashboard must show identical numbers.
+- Keep Recharts axes as direct chart children, never inside React fragments; explicit tick colors and nonanimated charts preserve labels in the shared full-card PNG/Excel capture.
 - Logo is stored as data URL in app_settings 'branding' (public buckets are blocked in this workspace).
 - WZ visibility is stored separately as hidden codes in app_settings 'wz_visibility'; useWz supplies selectable values while the official classification stays immutable, preserving existing company data.
 - Dashboard block availability uses the shared registry and app_settings 'dashboard_blocks'; both the picker and rendered layouts filter unavailable IDs, retaining personal layouts for later re-enabling. Poll every ten seconds to update already-open dashboards; existing settings RLS restricts writes to lead admins.

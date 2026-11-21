@@ -44,7 +44,9 @@ export function download(blob: Blob, filename: string) {
 export async function elementToImage(el: HTMLElement): Promise<string | null> {
   const { toPng } = await import("html-to-image");
   try {
-    return await toPng(el, { pixelRatio: 2, backgroundColor: "#ffffff", filter: (n) => !(n instanceof HTMLElement && n.classList.contains("no-print")) });
+    await document.fonts.ready;
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    return await toPng(el, { pixelRatio: 2, backgroundColor: getComputedStyle(document.body).backgroundColor, filter: (n) => !(n instanceof HTMLElement && (n.classList.contains("no-print") || n.classList.contains("recharts-tooltip-wrapper"))) });
   } catch { return null; }
 }
 

@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from "react";
-import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Image as ImageIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -27,23 +27,34 @@ export function KpiCard({ code, title, value, target, extra, children, chartRef 
           {target != null && <span className="text-sm text-muted-foreground">von Ziel {target.toLocaleString("de-DE")} · {pct}%</span>}</div>
         {pct != null && <Progress value={Math.min(100, pct)} />}
         {extra && <div className="text-sm text-muted-foreground">{extra}</div>}
-        {children && <div className="h-56">{children}</div>}
+        {children && <div className="h-80">{children}</div>}
       </CardContent>
     </Card>
   );
 }
 
+function QuarterTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payload?: { value: string } }) {
+  const [year, quarter] = String(payload?.value ?? "").split(" ");
+  return <text x={x} y={y} textAnchor="middle" fill="var(--foreground)" fontSize={12}>
+    <tspan x={x} dy={16}>{quarter}</tspan><tspan x={x} dy={16}>{year}</tspan>
+  </text>;
+}
+
 export function Bars({ data, keys, x = "quarter", stacked, horizontal }: { data: any[]; keys: string[]; x?: string; stacked?: boolean; horizontal?: boolean }) {
-  return <ResponsiveContainer><BarChart data={data} layout={horizontal ? "vertical" : "horizontal"} margin={{ left: horizontal ? 40 : 0 }}>
+  const quarterly = x === "quarter" && !horizontal;
+  return <ResponsiveContainer width="100%" height="100%"><BarChart data={data} layout={horizontal ? "vertical" : "horizontal"} margin={{ top: 24, right: 24, bottom: 16, left: 12 }}>
     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-    {horizontal ? <><XAxis type="number" allowDecimals={false} fontSize={11} /><YAxis type="category" dataKey={x} width={140} fontSize={11} /></> : <><XAxis dataKey={x} fontSize={11} /><YAxis allowDecimals={false} fontSize={11} /></>}
-    <Tooltip />{keys.length > 1 && <Legend />}
-    {keys.map((k, i) => <Bar key={k} dataKey={k} fill={C[i % C.length]!} {...(stacked ? { stackId: "a" } : {})} />)}
+    <XAxis type={horizontal ? "number" : "category"} {...(horizontal ? {} : { dataKey: x })} allowDecimals={false} fontSize={12} stroke="var(--border)" tick={quarterly ? <QuarterTick /> : { fill: "var(--foreground)" }} tickLine={false} height={quarterly ? 68 : 48} interval={quarterly ? 0 : "preserveStartEnd"} label={{ value: horizontal ? "Anzahl" : quarterly ? "Quartal / Jahr" : "", position: "insideBottom", offset: 0, fill: "var(--foreground)", fontSize: 12 }} />
+    <YAxis type={horizontal ? "category" : "number"} {...(horizontal ? { dataKey: x } : {})} width={horizontal ? 140 : 56} allowDecimals={false} fontSize={12} stroke="var(--border)" tick={{ fill: "var(--foreground)" }} tickLine={false} {...(horizontal ? {} : { label: { value: "Anzahl", angle: -90, position: "insideLeft" as const, fill: "var(--foreground)", fontSize: 12 } })} />
+    <Tooltip />{keys.length > 1 && <Legend wrapperStyle={{ paddingTop: 8 }} />}
+    {keys.map((k, i) => <Bar key={k} dataKey={k} fill={C[i % C.length] ?? "var(--chart-1)"} maxBarSize={48} isAnimationActive={false} {...(stacked ? { stackId: "a" } : {})}>
+      <LabelList dataKey={k} position={horizontal ? "right" : stacked ? "center" : "top"} fill={stacked ? "var(--primary-foreground)" : "var(--foreground)"} fontSize={12} formatter={(value: unknown) => typeof value === "number" && value > 0 ? value.toLocaleString("de-DE") : ""} />
+    </Bar>)}
   </BarChart></ResponsiveContainer>;
 }
 export function Donut({ data }: { data: { name: string; value: number }[] }) {
-  return <ResponsiveContainer><PieChart><Pie data={data} dataKey="value" nameKey="name" innerRadius={45} outerRadius={80}>{data.map((_, i) => <Cell key={i} fill={C[i % C.length]!} />)}</Pie><Tooltip /><Legend /></PieChart></ResponsiveContainer>;
+  return <ResponsiveContainer><PieChart><Pie data={data} dataKey="value" nameKey="name" innerRadius={45} outerRadius={80} isAnimationActive={false}>{data.map((_, i) => <Cell key={i} fill={C[i % C.length] ?? "var(--chart-1)"} />)}</Pie><Tooltip /><Legend /></PieChart></ResponsiveContainer>;
 }
 export function Lines({ data }: { data: { year: number; value: number }[] }) {
-  return <ResponsiveContainer><LineChart data={data}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="year" fontSize={11} /><YAxis fontSize={11} /><Tooltip /><Line dataKey="value" stroke={C[0]} strokeWidth={2} /></LineChart></ResponsiveContainer>;
+  return <ResponsiveContainer><LineChart data={data} margin={{ top: 20, right: 24, bottom: 16, left: 12 }}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="year" fontSize={12} height={48} tick={{ fill: "var(--foreground)" }} label={{ value: "Jahr", position: "insideBottom", offset: 0, fill: "var(--foreground)", fontSize: 12 }} /><YAxis fontSize={12} tick={{ fill: "var(--foreground)" }} /><Tooltip /><Line dataKey="value" stroke={C[0]} strokeWidth={2} isAnimationActive={false} /></LineChart></ResponsiveContainer>;
 }
