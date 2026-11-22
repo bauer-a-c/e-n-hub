@@ -10,6 +10,7 @@ import { Field, OptionSelect } from "@/components/hub/Fields";
 import { wzSection } from "@/lib/wz";
 import { useWz } from "@/lib/useWz";
 import { useCompanies, useOptions } from "@/lib/hub";
+import { isUrl } from "@/lib/urls";
 
 export const norm = (s?: string | null) => (s ?? "").toLowerCase().replace(/https?:\/\/|www\.|gmbh|ag|kg|&|co\.?|[^a-z0-9äöüß]/g, "");
 
@@ -40,8 +41,10 @@ export function CompanyDialog({ open, onOpenChange, company, initialName, onSave
   async function save() {
     for (const k of ["name", "city", "place", "industry", "org_type", "size"]) if (!f[k]) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
     if (!/^\d{5}$/.test(String(f.city).trim())) return void toast.error("Bitte eine gültige fünfstellige Postleitzahl angeben.");
+    if (f.coop_agreement && !f.coop_link?.trim()) return void toast.error("Bitte den SharePoint-Link zur Kooperationsvereinbarung angeben.");
+    if (f.coop_agreement && !isUrl(f.coop_link.trim())) return void toast.error("Bitte einen gültigen SharePoint-Link zur Kooperationsvereinbarung angeben (beginnend mit https://).");
     const payload = { name: f.name, city: String(f.city).trim(), place: String(f.place).trim(), website: f.website || null, industry: f.industry, org_type: f.org_type, size: f.size,
-      coop_agreement: !!f.coop_agreement, coop_date: f.coop_date || null, coop_link: f.coop_link || null };
+      coop_agreement: !!f.coop_agreement, coop_date: f.coop_date || null, coop_link: f.coop_link?.trim() || null };
     const res = company ? await supabase.from("companies").update(payload).eq("id", company.id).select().single()
                         : await supabase.from("companies").insert(payload).select().single();
     if (res.error) return void toast.error(res.error.message);
@@ -64,7 +67,7 @@ export function CompanyDialog({ open, onOpenChange, company, initialName, onSave
           <Field label="Kooperationsvereinbarung"><div className="flex h-9 items-center"><Switch checked={!!f.coop_agreement} onCheckedChange={set("coop_agreement")} /></div></Field>
           {f.coop_agreement && <>
             <Field label="Datum der Vereinbarung"><Input type="date" value={f.coop_date ?? ""} onChange={(e) => set("coop_date")(e.target.value)} /></Field>
-            <Field label="Link (SharePoint)"><Input value={f.coop_link ?? ""} onChange={(e) => set("coop_link")(e.target.value)} /></Field>
+            <Field label="Link (SharePoint)" required><Input type="url" required aria-label="Link (SharePoint)" value={f.coop_link ?? ""} onChange={(e) => set("coop_link")(e.target.value)} /></Field>
           </>}
         </div>
         {dupes.length > 0 && (
