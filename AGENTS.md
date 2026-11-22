@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Trafo-Hub
+- Notices subscribe to recipient-filtered database changes inside an effect, refetch on subscription/reconnection, and remove their channel on cleanup; a background refetch covers missed events without showing pop-ups.
 - Table title searches share TitleSearch and pure titleSearch helpers; suggestions and exported rows use the same matching rule to keep the four activity views consistent.
 - New activity forms initialize responsible partners through initialActivityPartners using the signed-in profile's organization; abbreviation display is opt-in on OrgMultiSelect to leave unrelated content forms unchanged.
 - Access control lives in Postgres RLS + security-definer helpers (has_role, can_edit, is_active_user); UI checks are cosmetic only. Why: spec requires DB-level enforcement.

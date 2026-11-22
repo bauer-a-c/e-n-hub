@@ -92,6 +92,13 @@
       "when": 1795267077029,
       "tag": "0012_project_trigger_activity_text",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795372755911,
+      "tag": "0013_enable_live_notices",
+      "breakpoints": true
     }
   ]
 }
