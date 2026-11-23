@@ -485,6 +485,7 @@ export type Database = {
           trigger_activity_id: string | null
           trigger_activity_text: string | null
           trigger_activity_type: string | null
+          update_note: string | null
           updated_at: string | null
           updated_by: string | null
           updated_by_initials: string | null
@@ -511,6 +512,7 @@ export type Database = {
           trigger_activity_id?: string | null
           trigger_activity_text?: string | null
           trigger_activity_type?: string | null
+          update_note?: string | null
           updated_at?: string | null
           updated_by?: string | null
           updated_by_initials?: string | null
@@ -537,6 +539,7 @@ export type Database = {
           trigger_activity_id?: string | null
           trigger_activity_text?: string | null
           trigger_activity_type?: string | null
+          update_note?: string | null
           updated_at?: string | null
           updated_by?: string | null
           updated_by_initials?: string | null

@@ -1,4 +1,6 @@
 import { TitleSearch } from "@/components/hub/TitleSearch";
+import { projectUpdateFields } from "@/lib/projectUpdate";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { matchesTitle } from "@/lib/titleSearch";
 import { initialActivityPartners } from "@/lib/activityPartners";
 import { useExtraColumns } from "@/components/hub/ExtraColumns";
@@ -7,7 +9,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Download, AlertTriangle } from "lucide-react";
+import { Plus, Download, AlertTriangle, Info } from "lucide-react";
 import { ActivitySuggest } from "@/components/hub/ActivitySuggest";
 import { exportExcel } from "@/lib/export";
 import { ActivityDetail } from "@/components/hub/ActivityDetail";
@@ -48,7 +50,7 @@ function Page() {
     if (!f.responsible_initials?.length) return void toast.error("Bitte mindestens ein Kürzel unter Zuständigkeit wählen.");
     if (!f.title || !f.kind || !f.report_date || !f.partner_org_ids?.length || !f.work_package || !f.sub_item) return void toast.error("Bitte Titel, Art, Datum, Partner, Arbeitspaket und Unterpunkt angeben.");
     const p = { responsible_initials: f.responsible_initials, work_package: f.work_package, sub_item: f.sub_item, title: f.title, kind: f.kind, funding: Math.round(Number(String(f.funding ?? "").replace(",", ".") || 0) * 100) / 100, description: f.description || null, company_ids: f.company_ids ?? [], company_text: (f.company_ids ?? []).map((id: string) => companies.find((c) => c.id === id)?.name).filter(Boolean).join(", ") || null, report_date: f.report_date, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0], trigger_activity_type: f.trigger_activity_id ? f.trigger_activity_type : null, trigger_activity_id: f.trigger_activity_id || null, trigger_activity_text: f.trigger_activity_id ? null : (f.trigger_activity_text?.trim() || null) };
-    const r = f.id ? await supabase.from("projects").update(p).eq("id", f.id) : await supabase.from("projects").insert(p);
+    const r = f.id ? await supabase.from("projects").update({ ...p, ...projectUpdateFields(f.id, f.update_note) }).eq("id", f.id) : await supabase.from("projects").insert(p);
     if (r.error) return void toast.error(r.error.message);
     if (!p.trigger_activity_id && p.trigger_activity_text) toast.warning("Auslösende Aktivität ist nicht verknüpft – bitte die Aktivität im Hub nachtragen und anschließend verknüpfen."); else toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["projects"] }); setF(null);
   }
@@ -62,7 +64,7 @@ function Page() {
       <div className="no-print mb-4 flex flex-wrap items-end justify-between gap-3"><TitleSearch value={titleQuery} onChange={setTitleQuery} titles={allRows.map((r) => r.title)} />{xc.controls}</div>
       {rows.length === 0 ? <Empty>Keine Projekte oder Skizzen für die gewählte Suche.</Empty> : (
         <Table><TableHeader><TableRow><TableHead>Meldung</TableHead><TableHead>Titel</TableHead><TableHead>Art</TableHead><TableHead className="text-right">Fördermittel</TableHead><TableHead>Partner</TableHead><TableHead>Auslösende Aktivität</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead />{xc.heads}</TableRow></TableHeader>
-          <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.report_date)}</TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setPview(r)}>{r.title}</button></TableCell><TableCell>{r.kind}</TableCell><TableCell className="text-right">{eur(Number(r.funding ?? 0))}</TableCell>
+          <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.report_date)}</TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setPview(r)}>{r.title}</button></TableCell><TableCell><div className="flex items-center gap-1">{r.kind}{r.update_note?.trim() && <Popover><PopoverTrigger asChild><Button size="icon" variant="ghost" className="h-7 w-7 shrink-0 text-primary" aria-label={`Update zu ${r.title} anzeigen`} title="Update anzeigen"><Info className="h-4 w-4" /></Button></PopoverTrigger><PopoverContent className="w-80 max-w-[calc(100vw-2rem)]"><h3 className="mb-2 font-medium">Update</h3><p className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words text-sm">{r.update_note}</p></PopoverContent></Popover>}</div></TableCell><TableCell className="text-right">{eur(Number(r.funding ?? 0))}</TableCell>
             <TableCell>{partnersOf(r).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell><TableCell>{(() => { const a = actOf(r); return a ? <button className="text-left text-primary hover:underline" onClick={() => setOpen(a)}>{actLabel(a)}</button> : (r as any).trigger_activity_text ? <span className="inline-flex items-center gap-1" title="Nicht verknüpft – Aktivität bitte nachtragen"><AlertTriangle className="h-4 w-4 text-status-yellow" />{(r as any).trigger_activity_text}</span> : "–"; })()}</TableCell><TableCell>{r.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r)}</TableCell>
             <TableCell className="whitespace-nowrap text-right">{canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => setF({ ...r, partner_org_ids: partnersOf(r as any), company_ids: (r as any).company_ids ?? [] })}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, r) && <Button size="sm" variant="ghost" onClick={() => archive(r.id)}>Archivieren</Button>}</TableCell>{xc.cells(r)}</TableRow>)}</TableBody></Table>)}
       <Dialog open={!!f} onOpenChange={(o) => !o && setF(null)}>
@@ -77,6 +79,7 @@ function Page() {
             <Field label="Datum der Meldung" required><Input type="date" value={f.report_date ?? ""} onChange={(e) => set("report_date")(e.target.value)} /></Field>
             <Field label="Verantwortliche Partner" required><OrgMultiSelect abbreviations value={f.partner_org_ids ?? []} onChange={set("partner_org_ids")} /></Field>
             <div className="col-span-2"><Field label="Kurzbeschreibung" hint="Möglichst anonymisiert, ohne Unternehmensname."><Textarea value={f.description ?? ""} onChange={(e) => set("description")(e.target.value)} /></Field></div>
+            {f.id && <div className="col-span-2"><Field label="Update"><Textarea aria-label="Update" value={f.update_note ?? ""} onChange={(e) => set("update_note")(e.target.value)} /></Field></div>}
             <div className="col-span-2"><Field label="Auslösende Aktivität (optional)">{(() => { const opts = acts.map((a) => ({ value: `${a.type}:${a.id}`, label: `${fmtDate(a.date)} · ${actLabel(a)}` })); const cur = f.trigger_activity_id ? opts.find((o) => o.value === `${f.trigger_activity_type}:${f.trigger_activity_id}`) ?? null : null; return <ActivitySuggest selected={cur} text={f.trigger_activity_text ?? ""} options={opts} onText={(t) => setF((p: any) => ({ ...p, trigger_activity_text: t }))} onSelect={(v) => setF((p: any) => { if (!v) return { ...p, trigger_activity_id: null, trigger_activity_type: null, trigger_activity_text: "" }; const [t, id] = v.split(":"); const ids = actCompanies(acts.find((a) => a.type === t && a.id === id)); return { ...p, trigger_activity_type: t, trigger_activity_id: id, trigger_activity_text: null, company_ids: ids.length ? ids : (p.company_ids ?? []) }; })} />; })()}</Field></div>
             <div className="col-span-2"><Field label="Beteiligte Unternehmen (optional)" hint={f.trigger_activity_id ? "Automatisch aus der auslösenden Aktivität übernommen – bei Bedarf anpassen." : "Aus dem Unternehmensregister wählen oder neues Unternehmen anlegen."}><CompanyMultiSearch value={f.company_ids ?? []} onChange={set("company_ids")} /></Field></div>
           </div>}

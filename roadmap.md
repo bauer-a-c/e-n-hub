@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] Update-Freitext nur beim Bearbeiten von Projekten/Skizzen; Speicherung, Hinweis nach Neuladen und Entfernen des Hinweises geprüft
 - [x] Nutzer vollständig löschen: Projektlead-Rechte, Bestätigung und Eigenschutz geprüft; Testkonto auch nach Neuladen entfernt, erfasste Aktivitäten bleiben unberührt
 - [x] PDF-Export je KPI-Grafik neben PNG ergänzt; angemeldete PDF-Downloads, vollständige Beschriftungen/Legende und bestehenden PNG-Export geprüft
 - [x] Hilfesymbol mit kurzer Kontext-Erklärung bei Unternehmens- und Teilnehmerlisten-Import ergänzen; Öffnen/Schließen in Unternehmen, Workshops und aktiven Veranstaltungen geprüft
