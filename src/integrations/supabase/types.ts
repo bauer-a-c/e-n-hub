@@ -347,6 +347,140 @@ export type Database = {
         }
         Relationships: []
       }
+      newsletter_issues: {
+        Row: {
+          archived_at: string | null
+          created_at: string | null
+          created_by: string | null
+          created_by_initials: string | null
+          created_by_org: string | null
+          id: string
+          period_from: string
+          period_to: string
+          snapshot: Json
+          updated_at: string | null
+          updated_by: string | null
+          updated_by_initials: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          created_by_initials?: string | null
+          created_by_org?: string | null
+          id?: string
+          period_from: string
+          period_to: string
+          snapshot?: Json
+          updated_at?: string | null
+          updated_by?: string | null
+          updated_by_initials?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          created_by_initials?: string | null
+          created_by_org?: string | null
+          id?: string
+          period_from?: string
+          period_to?: string
+          snapshot?: Json
+          updated_at?: string | null
+          updated_by?: string | null
+          updated_by_initials?: string | null
+        }
+        Relationships: []
+      }
+      newsletter_items: {
+        Row: {
+          additional_info: string
+          archived_at: string | null
+          category: string
+          comments: string
+          created_at: string | null
+          created_by: string | null
+          created_by_initials: string | null
+          created_by_org: string | null
+          end_date: string | null
+          end_time: string | null
+          graphic_path_or_note: string
+          graphic_status: string
+          id: string
+          issue_id: string | null
+          location: string
+          start_date: string | null
+          start_time: string | null
+          status: string
+          target_url: string
+          teaser_text: string
+          title: string
+          updated_at: string | null
+          updated_by: string | null
+          updated_by_initials: string | null
+        }
+        Insert: {
+          additional_info?: string
+          archived_at?: string | null
+          category: string
+          comments?: string
+          created_at?: string | null
+          created_by?: string | null
+          created_by_initials?: string | null
+          created_by_org?: string | null
+          end_date?: string | null
+          end_time?: string | null
+          graphic_path_or_note?: string
+          graphic_status?: string
+          id?: string
+          issue_id?: string | null
+          location?: string
+          start_date?: string | null
+          start_time?: string | null
+          status?: string
+          target_url?: string
+          teaser_text?: string
+          title: string
+          updated_at?: string | null
+          updated_by?: string | null
+          updated_by_initials?: string | null
+        }
+        Update: {
+          additional_info?: string
+          archived_at?: string | null
+          category?: string
+          comments?: string
+          created_at?: string | null
+          created_by?: string | null
+          created_by_initials?: string | null
+          created_by_org?: string | null
+          end_date?: string | null
+          end_time?: string | null
+          graphic_path_or_note?: string
+          graphic_status?: string
+          id?: string
+          issue_id?: string | null
+          location?: string
+          start_date?: string | null
+          start_time?: string | null
+          status?: string
+          target_url?: string
+          teaser_text?: string
+          title?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          updated_by_initials?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "newsletter_items_issue_id_fkey"
+            columns: ["issue_id"]
+            isOneToOne: false
+            referencedRelation: "newsletter_issues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notices: {
         Row: {
           created_at: string | null
@@ -722,6 +856,10 @@ export type Database = {
       can_edit: {
         Args: { _created_by: string; _org: string }
         Returns: boolean
+      }
+      create_newsletter_issue: {
+        Args: { _from: string; _item_ids: string[]; _to: string }
+        Returns: string
       }
       current_org: { Args: never; Returns: string }
       has_role: {

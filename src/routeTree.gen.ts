@@ -20,6 +20,7 @@ import { Route as AuthenticatedBerichteRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedBesucheRouteImport } from './routes/_authenticated/besuche'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedKpiRouteImport } from './routes/_authenticated/kpi'
+import { Route as AuthenticatedNewsletterRouteImport } from './routes/_authenticated/newsletter'
 import { Route as AuthenticatedProjekteRouteImport } from './routes/_authenticated/projekte'
 import { Route as AuthenticatedVeranstaltungenRouteImport } from './routes/_authenticated/veranstaltungen'
 import { Route as AuthenticatedFirmenIndexRouteImport } from './routes/_authenticated/firmen.index'
@@ -81,6 +82,11 @@ const AuthenticatedKpiRoute = AuthenticatedKpiRouteImport.update({
   path: '/kpi',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNewsletterRoute = AuthenticatedNewsletterRouteImport.update({
+  id: '/newsletter',
+  path: '/newsletter',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedProjekteRoute = AuthenticatedProjekteRouteImport.update({
   id: '/projekte',
   path: '/projekte',
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/besuche': typeof AuthenticatedBesucheRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/kpi': typeof AuthenticatedKpiRoute
+  '/newsletter': typeof AuthenticatedNewsletterRoute
   '/projekte': typeof AuthenticatedProjekteRoute
   '/veranstaltungen': typeof AuthenticatedVeranstaltungenRoute
   '/firmen/$id': typeof AuthenticatedFirmenIdRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/besuche': typeof AuthenticatedBesucheRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/kpi': typeof AuthenticatedKpiRoute
+  '/newsletter': typeof AuthenticatedNewsletterRoute
   '/projekte': typeof AuthenticatedProjekteRoute
   '/veranstaltungen': typeof AuthenticatedVeranstaltungenRoute
   '/firmen/$id': typeof AuthenticatedFirmenIdRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/_authenticated/besuche': typeof AuthenticatedBesucheRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/kpi': typeof AuthenticatedKpiRoute
+  '/_authenticated/newsletter': typeof AuthenticatedNewsletterRoute
   '/_authenticated/projekte': typeof AuthenticatedProjekteRoute
   '/_authenticated/veranstaltungen': typeof AuthenticatedVeranstaltungenRoute
   '/_authenticated/firmen/$id': typeof AuthenticatedFirmenIdRoute
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
     | '/besuche'
     | '/dashboard'
     | '/kpi'
+    | '/newsletter'
     | '/projekte'
     | '/veranstaltungen'
     | '/firmen/$id'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/besuche'
     | '/dashboard'
     | '/kpi'
+    | '/newsletter'
     | '/projekte'
     | '/veranstaltungen'
     | '/firmen/$id'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/_authenticated/besuche'
     | '/_authenticated/dashboard'
     | '/_authenticated/kpi'
+    | '/_authenticated/newsletter'
     | '/_authenticated/projekte'
     | '/_authenticated/veranstaltungen'
     | '/_authenticated/firmen/$id'
@@ -292,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKpiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/newsletter': {
+      id: '/_authenticated/newsletter'
+      path: '/newsletter'
+      fullPath: '/newsletter'
+      preLoaderRoute: typeof AuthenticatedNewsletterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/projekte': {
       id: '/_authenticated/projekte'
       path: '/projekte'
@@ -331,6 +350,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBesucheRoute: typeof AuthenticatedBesucheRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedKpiRoute: typeof AuthenticatedKpiRoute
+  AuthenticatedNewsletterRoute: typeof AuthenticatedNewsletterRoute
   AuthenticatedProjekteRoute: typeof AuthenticatedProjekteRoute
   AuthenticatedVeranstaltungenRoute: typeof AuthenticatedVeranstaltungenRoute
   AuthenticatedFirmenIdRoute: typeof AuthenticatedFirmenIdRoute
@@ -345,6 +365,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBesucheRoute: AuthenticatedBesucheRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedKpiRoute: AuthenticatedKpiRoute,
+  AuthenticatedNewsletterRoute: AuthenticatedNewsletterRoute,
   AuthenticatedProjekteRoute: AuthenticatedProjekteRoute,
   AuthenticatedVeranstaltungenRoute: AuthenticatedVeranstaltungenRoute,
   AuthenticatedFirmenIdRoute: AuthenticatedFirmenIdRoute,
