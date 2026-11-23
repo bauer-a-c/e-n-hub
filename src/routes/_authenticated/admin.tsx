@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { ROLE_LABEL, canEdit, fmtDate, fmtDateTime, useCompanies, useMe, useOrgs, useSetting, type Role } from "@/lib/hub";
-import { createHubUser, setHubUserRole } from "@/lib/admin.functions";
+import { createHubUser, setHubUserRole, deleteHubUser } from "@/lib/admin.functions";
+import { Loader2, Trash2 } from "lucide-react";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { LIGHT_CLASS, agoLabel, daysSince, lightFor } from "@/lib/entryStatus";
 import { PageHeader } from "@/components/hub/PageHeader";
 import { Field, OptionSelect } from "@/components/hub/Fields";
@@ -90,8 +92,13 @@ function Stats() {
 }
 
 function Users() {
+  const { data: me } = useMe();
   const { data: profiles = [] } = useProfiles(); const orgs = useOrgs(); const qc = useQueryClient();
   const create = useServerFn(createHubUser); const setRole = useServerFn(setHubUserRole);
+  const remove = useServerFn(deleteHubUser);
+  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null);
+  const [confirmation, setConfirmation] = useState("");
+  const [busy, setBusy] = useState(false);
   const [n, setN] = useState<any>({ role: "partner_user" });
   const roles = (Object.keys(ROLE_LABEL) as Role[]).map((r) => ({ value: r, label: ROLE_LABEL[r] }));
   const refresh = () => qc.invalidateQueries({ queryKey: ["profiles"] });
@@ -107,13 +114,37 @@ function Users() {
         <Field label="Rolle"><OptionSelect value={n.role} onChange={(v) => setN({ ...n, role: v })} options={roles} /></Field>
         <Button className="col-span-3 justify-self-start" onClick={async () => { try { await create({ data: n }); toast.success("Person angelegt."); setN({ role: "partner_user" }); refresh(); } catch (e: any) { toast.error(e.message); } }}>Anlegen</Button>
       </CardContent></Card>
-      <Table><TableHeader><TableRow><TableHead>Name / E-Mail</TableHead><TableHead>Kürzel</TableHead><TableHead>Organisation</TableHead><TableHead>Rolle</TableHead><TableHead>Aktiv</TableHead></TableRow></TableHeader>
+      <Table><TableHeader><TableRow><TableHead>Name / E-Mail</TableHead><TableHead>Kürzel</TableHead><TableHead>Organisation</TableHead><TableHead>Rolle</TableHead><TableHead>Aktiv</TableHead><TableHead>Aktionen</TableHead></TableRow></TableHeader>
         <TableBody>{profiles.map((p) => <TableRow key={p.id}>
           <TableCell><div>{p.full_name}</div><div className="text-xs text-muted-foreground">{p.email}</div></TableCell>
           <TableCell className="w-28"><Input defaultValue={p.initials ?? ""} onBlur={(e) => e.target.value !== (p.initials ?? "") && upd(p.id, { initials: e.target.value.toUpperCase() || null })} /></TableCell>
           <TableCell className="w-56"><OptionSelect value={p.org_id} onChange={(v) => upd(p.id, { org_id: v })} options={orgs.map((o) => ({ value: o.id, label: o.code }))} /></TableCell>
           <TableCell className="w-48"><OptionSelect value={p.role} onChange={async (v) => { try { await setRole({ data: { user_id: p.id, role: v as Role } }); toast.success("Rolle geändert."); refresh(); } catch (e: any) { toast.error(e.message); } }} options={roles} /></TableCell>
-          <TableCell><Switch checked={p.active} onCheckedChange={(c) => { if (c && (!p.initials || !p.org_id)) return void toast.error("Erst Kürzel und Organisation vergeben."); upd(p.id, { active: c }); }} /></TableCell></TableRow>)}</TableBody></Table>
+          <TableCell><Switch checked={p.active} onCheckedChange={(c) => { if (c && (!p.initials || !p.org_id)) return void toast.error("Erst Kürzel und Organisation vergeben."); upd(p.id, { active: c }); }} /></TableCell>
+          <TableCell><Button size="icon" variant="ghost" className="text-destructive" disabled={p.id === me?.user.id} aria-label={`Nutzer ${p.full_name || p.email || p.initials || ""} löschen`} title={p.id === me?.user.id ? "Eigenes Konto kann nicht gelöscht werden" : "Nutzer vollständig löschen"} onClick={() => { setConfirmation(""); setDeleting({ id: p.id, name: p.full_name || p.email || p.initials || "Nutzer" }); }}><Trash2 className="h-4 w-4" /></Button></TableCell></TableRow>)}</TableBody></Table>
+      <AlertDialog open={deleting !== null} onOpenChange={(open) => { if (!open && !busy) setDeleting(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Nutzer vollständig löschen?</AlertDialogTitle>
+            <AlertDialogDescription>Das Konto von {deleting?.name} wird mit Profil, Rollen und Hinweisen endgültig gelöscht. Die Person kann sich danach nicht mehr anmelden. Erfasste Unternehmen, Aktivitäten und das Änderungsprotokoll bleiben erhalten. Diese Löschung kann nicht rückgängig gemacht werden.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <Field label="Zur Bestätigung LÖSCHEN eingeben"><Input autoComplete="off" aria-label="Löschung bestätigen" value={confirmation} disabled={busy} onChange={(e) => setConfirmation(e.target.value)} /></Field>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Abbrechen</AlertDialogCancel>
+            <Button variant="destructive" disabled={busy || confirmation !== "LÖSCHEN"} onClick={async () => {
+              if (!deleting || busy) return;
+              setBusy(true);
+              try {
+                await remove({ data: { user_id: deleting.id, confirmation } });
+                setDeleting(null);
+                toast.success("Benutzerkonto vollständig gelöscht.");
+                await qc.invalidateQueries();
+              } catch (e: unknown) { toast.error(e instanceof Error ? e.message : "Löschen fehlgeschlagen."); }
+              finally { setBusy(false); }
+            }}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}Endgültig löschen</Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -99,6 +99,13 @@
       "when": 1795372755911,
       "tag": "0013_enable_live_notices",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795438988044,
+      "tag": "0014_cleanup_deleted_user_notices",
+      "breakpoints": true
     }
   ]
 }

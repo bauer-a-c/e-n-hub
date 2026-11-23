@@ -41,3 +41,21 @@ export const setHubUserRole = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const deleteHubUser = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { user_id: string; confirmation: string }) => {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(i.user_id) || i.confirmation !== "LÖSCHEN") {
+      throw new Error("Bitte die Löschung mit LÖSCHEN bestätigen.");
+    }
+    return i;
+  })
+  .handler(async ({ data, context }) => {
+    await assertLead(context);
+    if (data.user_id === context.userId) throw new Error("Das eigene Benutzerkonto kann nicht gelöscht werden.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Hard deletion cascades to profile, roles and sessions; activity audit snapshots stay intact.
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(data.user_id, false);
+    if (error) throw new Error("Das Benutzerkonto konnte nicht gelöscht werden. Bitte erneut versuchen.");
+    return { ok: true };
+  });

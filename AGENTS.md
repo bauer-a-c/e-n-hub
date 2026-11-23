@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Trafo-Hub
+- Account deletion uses an authenticated lead-only server function with self-deletion protection and hard auth deletion; profile cascades clean notices while activity audit snapshots remain intact, preserving project records.
 - Excel import entry points share a mode-specific ImportHelp popover using parser constants for required columns, so explanations match each import without changing its behavior.
 - Notices subscribe to recipient-filtered database changes inside an effect, refetch on subscription/reconnection, and remove their channel on cleanup; a background refetch covers missed events without showing pop-ups.
 - Table title searches share TitleSearch and pure titleSearch helpers; suggestions and exported rows use the same matching rule to keep the four activity views consistent.
