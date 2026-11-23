@@ -101,7 +101,7 @@ export function ParticipantListUpload({ open, onOpenChange, mode, onDone }: { op
             {step! > 0 && <Button variant="outline" disabled={busy} onClick={() => setStep(step! - 1)}>Zurück</Button>}
             <Button disabled={busy} onClick={next}>{step! < drafts.length - 1 ? "Speichern und weiter" : "Speichern und abschließen"}</Button></DialogFooter>
         </> : <>
-          <DialogHeader><DialogTitle>{withStatus ? "Teilnehmerliste hochladen" : "Excel importieren"}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{withStatus ? "Teilnahmen erfassen" : "Excel importieren"}</DialogTitle></DialogHeader>
           {!groups ? <div className="space-y-3">
             {withStatus && <aside aria-label="Hinweis vor dem Import" className="rounded-sm border border-primary/40 bg-accent p-3 text-sm text-accent-foreground">
               <strong>Hinweis vor dem Import:</strong> Bitte ergänzen Sie Teilnehmende, die ohne Anmeldung erschienen sind, vor dem Import in der Anmeldeliste mit dem Einladungsstatus „zugesagt“, damit sie korrekt erfasst werden.
