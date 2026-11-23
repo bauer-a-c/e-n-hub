@@ -89,7 +89,7 @@ export function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => vo
             </>}
             {ws && <div className="col-span-2"><Field label="Durchlauf" required><Input type="number" min={1} value={f.run_no ?? ""} onChange={(e) => set("run_no")(e.target.value)} /></Field></div>}
             {!passive && <>
-              <Field label="Bewertung: Link zur Forms-Umfrage" required={ws}><Input type="url" placeholder="https://forms.office.com/…" value={f.feedback_link ?? ""} onChange={(e) => set("feedback_link")(e.target.value)} /></Field>
+              <Field label="Bewertungsnachweis (Link)" required={ws}><Input type="url" placeholder="https://forms.office.com/…" value={f.feedback_link ?? ""} onChange={(e) => set("feedback_link")(e.target.value)} /></Field>
               <Field label="Zufriedenheit in Sternen (1-5)" required={ws}><Input type="number" min={1} max={5} step="0.1" value={f.satisfaction ?? ""} onChange={(e) => set("satisfaction")(e.target.value)} /></Field>
             </>}
             <div className="col-span-2"><Field label="Bemerkungen"><Textarea value={f.notes ?? ""} onChange={(e) => set("notes")(e.target.value)} /></Field></div>
