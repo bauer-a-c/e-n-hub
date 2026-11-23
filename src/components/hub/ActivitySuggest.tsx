@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { alphabetical } from "@/lib/sorting";
 import { X, AlertTriangle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
@@ -14,7 +15,7 @@ export function ActivitySuggest({ selected, text, options, onSelect, onText }: {
     </div>
   );
   const q = text.trim().toLowerCase();
-  const hits = q ? options.filter((o) => o.label.toLowerCase().includes(q)).slice(0, 8) : [];
+  const hits = q ? alphabetical(options.filter((o) => o.label.toLowerCase().includes(q)), (o) => o.label).slice(0, 8) : [];
   return (
     <div className="relative">
       <Input value={text} placeholder="Aktivität eintippen …" onChange={(e) => onText(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)} />

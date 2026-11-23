@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { alphabetical, compareLabels } from "@/lib/sorting";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -153,7 +154,7 @@ const LISTS: Record<string, string> = { topic: "Thema", need: "Themen und Bedarf
 function Lists() {
   const qc = useQueryClient(); const [key, setKey] = useState("topic"); const [val, setVal] = useState("");
   const { data = [] } = useQuery({ queryKey: ["options"], queryFn: async () => (await supabase.from("option_lists").select("*").order("sort")).data ?? [] });
-  const rows = data.filter((o) => o.list_key === key);
+  const rows = alphabetical(data.filter((o) => o.list_key === key), (o) => o.value);
   const r = () => qc.invalidateQueries({ queryKey: ["options"] });
   return (
     <div className="max-w-2xl space-y-4">
@@ -239,14 +240,14 @@ function Log() {
     if (area) q = q.eq("table_name", area);
     return (await q).data ?? [];
   } });
-  const people = profiles.filter((p) => p.initials).sort((x, y) => String(x.initials).localeCompare(String(y.initials)));
+  const people = profiles.filter((p) => p.initials).sort((x, y) => compareLabels(String(x.initials), String(y.initials)));
   const sel = "h-9 rounded-md border border-input bg-background px-2 text-sm";
   return <>
     <div className="mb-4 flex flex-wrap items-end gap-3">
       <label className="text-sm">Von<Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="w-40" /></label>
       <label className="text-sm">Bis<Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="w-40" /></label>
       <label className="text-sm flex flex-col">Kürzel<select aria-label="Kürzel" className={sel} value={who} onChange={(e) => setWho(e.target.value)}><option value="">Alle</option>{people.map((p) => <option key={p.id} value={p.id}>{p.initials}</option>)}</select></label>
-      <label className="text-sm flex flex-col">Bereich<select aria-label="Bereich" className={sel} value={area} onChange={(e) => setArea(e.target.value)}><option value="">Alle</option>{Object.entries(T).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+      <label className="text-sm flex flex-col">Bereich<select aria-label="Bereich" className={sel} value={area} onChange={(e) => setArea(e.target.value)}><option value="">Alle</option>{alphabetical(Object.entries(T), ([, label]) => label).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       {(from || to || who || area) && <Button variant="outline" size="sm" onClick={() => { setFrom(""); setTo(""); setWho(""); setArea(""); }}>Filter zurücksetzen</Button>}
     </div>
     {!data.length ? <p className="text-sm text-muted-foreground">Keine Einträge für diese Filter.</p> :

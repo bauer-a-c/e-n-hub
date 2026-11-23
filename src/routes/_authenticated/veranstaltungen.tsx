@@ -1,4 +1,5 @@
 import { CoopWarning } from "@/components/hub/CoopWarning";
+import { activityEndDate, latestFirst } from "@/lib/sorting";
 import { missingWorkshopAgreements } from "@/lib/coopWarning";
 import { TitleSearch } from "@/components/hub/TitleSearch";
 import { matchesTitle } from "@/lib/titleSearch";
@@ -41,7 +42,7 @@ function Page() {
   const [edit, setEdit] = useState<any | null>(null); const [view, setView] = useState<any | null>(null); const [tn, setTn] = useState<any | null>(null); const { data: companies = [] } = useCompanies();
   async function archive(id: string) { const { error } = await supabase.from("events").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["events"] }); }
   const [titleQuery, setTitleQuery] = useState("");
-  const events = allRows.filter((r) => matchesTitle(r.title, titleQuery));
+  const events = latestFirst(allRows.filter((r) => matchesTitle(r.title, titleQuery)), activityEndDate, (r) => r.title);
   const xc = useExtraColumns(events, ['date_from','kind','run_no','event_mode','title','reached_estimate','signature_list_url','created_by_initials']);
   return (
     <>

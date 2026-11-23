@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { alphabetical, sortedOptions } from "@/lib/sorting";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -19,7 +20,7 @@ export function Field({ label, required, children, hint }: { label: string; requ
 }
 
 export function OptionSelect({ value, onChange, options, placeholder = "Bitte wählen" }: { value?: string | null | undefined; onChange: (v: string) => void; options: (string | { value: string; label: string; disabled?: boolean })[]; placeholder?: string }) {
-  const opts = options.map((o) => (typeof o === "string" ? { value: o, label: o, disabled: false } : o));
+  const opts = sortedOptions(options.map((o) => (typeof o === "string" ? { value: o, label: o, disabled: false } : o)));
   return (
     <Select {...(value ? { value } : {})} onValueChange={onChange}>
       <SelectTrigger><SelectValue placeholder={placeholder} /></SelectTrigger>
@@ -31,7 +32,7 @@ export function OptionSelect({ value, onChange, options, placeholder = "Bitte w�
 export function MultiSelect({ value, onChange, options }: { value: string[]; onChange: (v: string[]) => void; options: string[] }) {
   return (
     <div className="grid grid-cols-2 gap-2 rounded-sm border p-3">
-      {options.map((o) => (
+      {alphabetical(options, (o) => o).map((o) => (
         <label key={o} className="flex items-center gap-2 text-sm">
           <Checkbox checked={value.includes(o)} onCheckedChange={(c) => onChange(c ? [...value, o] : value.filter((x) => x !== o))} />{o}
         </label>
@@ -54,12 +55,12 @@ export function CompanySearch({ value, onChange, exclude = [] }: { value?: strin
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-          <Command>
+          <Command shouldFilter={false}>
             <CommandInput placeholder="Name eintippen …" value={q} onValueChange={setQ} />
             <CommandList>
               <CommandEmpty>Kein Unternehmen gefunden.</CommandEmpty>
               <CommandGroup>
-                {companies.map((c) => (
+                {companies.filter((c) => `${c.name} ${c.city} ${c.company_no}`.toLocaleLowerCase("de").includes(q.trim().toLocaleLowerCase("de"))).map((c) => (
                   <CommandItem key={c.id} value={`${c.name} ${c.city} ${c.company_no}`} onSelect={() => { onChange(c.id); setOpen(false); }}>
                     {c.name} <span className="ml-auto text-xs text-muted-foreground">{c.city} · {c.company_no}</span>
                   </CommandItem>
@@ -81,7 +82,7 @@ export function OrgMultiSelect({ value, onChange, abbreviations = false }: { val
   const orgs = useOrgs();
   return (
     <div className="grid grid-cols-2 gap-2 rounded-sm border p-3">
-      {orgs.map((o) => (
+      {alphabetical(orgs, (o) => abbreviations ? o.code : o.name).map((o) => (
         <label key={o.id} className="flex items-center gap-2 text-sm">
           <Checkbox checked={value.includes(o.id)} onCheckedChange={(c) => onChange(c ? [...value, o.id] : value.filter((x) => x !== o.id))} />{abbreviations ? o.code : o.name}
         </label>
@@ -94,7 +95,7 @@ export function CompanyMultiSearch({ value, onChange }: { value: string[]; onCha
   const { data: companies = [] } = useCompanies();
   return (
     <div className="space-y-2">
-      {value.length > 0 && <div className="flex flex-wrap gap-1">{value.map((id) => (
+      {value.length > 0 && <div className="flex flex-wrap gap-1">{alphabetical(value, (id) => companies.find((c) => c.id === id)?.name ?? "Unternehmen").map((id) => (
         <span key={id} className="inline-flex items-center gap-1 rounded-sm border bg-muted px-2 py-0.5 text-sm">
           {companies.find((c) => c.id === id)?.name ?? "Unternehmen"}
           <button type="button" aria-label="Entfernen" onClick={() => onChange(value.filter((x) => x !== id))}><X className="h-3 w-3" /></button>
@@ -107,14 +108,14 @@ export function CompanyMultiSearch({ value, onChange }: { value: string[]; onCha
 export function InitialsMultiSelect({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const { data: kz = [] } = useActiveInitials();
   const [open, setOpen] = useState(false);
-  const all = [...new Set([...kz, ...value])].sort();
+  const all = alphabetical([...new Set([...kz, ...value])], (k) => k);
   const toggle = (k: string) => onChange(value.includes(k) ? value.filter((x) => x !== k) : [...value, k]);
   return (
     <div className="space-y-2">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button type="button" variant="outline" className="w-full justify-between font-normal">
-            {value.length ? value.join(", ") : "Kürzel auswählen …"}<ChevronsUpDown className="h-4 w-4 opacity-50" />
+            {value.length ? alphabetical(value, (k) => k).join(", ") : "Kürzel auswählen …"}<ChevronsUpDown className="h-4 w-4 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
@@ -133,7 +134,7 @@ export function InitialsMultiSelect({ value, onChange }: { value: string[]; onCh
           </Command>
         </PopoverContent>
       </Popover>
-      {value.length > 0 && <div className="flex flex-wrap gap-1">{value.map((k) => (
+      {value.length > 0 && <div className="flex flex-wrap gap-1">{alphabetical(value, (k) => k).map((k) => (
         <span key={k} className="inline-flex items-center gap-1 rounded-sm border bg-muted px-2 py-0.5 text-sm">
           {k}<button type="button" aria-label="Entfernen" onClick={() => toggle(k)}><X className="h-3 w-3" /></button>
         </span>))}</div>}

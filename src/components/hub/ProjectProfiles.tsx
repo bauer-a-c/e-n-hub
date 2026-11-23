@@ -1,4 +1,5 @@
 import { Fragment, useState } from "react";
+import { alphabetical } from "@/lib/sorting";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Pencil, Plus, Trash2 } from "lucide-react";
@@ -24,16 +25,16 @@ const Tag = ({ children }: { children: React.ReactNode }) => <span className="ro
 function useProfiles() { return useSetting<{ items?: Profile[]; text?: string }>("project_overview"); }
 function usePartnerNames() {
   const orgs = useOrgs();
-  return (ids: string[], full = false) => ids.map((id) => { const o = orgs.find((x) => x.id === id); return o ? (full ? o.name : o.code) : "?"; }).join(", ");
+  return (ids: string[], full = false) => alphabetical(ids.map((id) => { const o = orgs.find((x) => x.id === id); return o ? (full ? o.name : o.code) : "?"; }), (name) => name).join(", ");
 }
 
 export function ProfilesBlock() {
   const { data } = useProfiles(); const names = usePartnerNames();
-  const items = data?.items ?? []; const [open, setOpen] = useState<Profile | null>(null);
+  const items = alphabetical(data?.items ?? [], (p) => p.name); const [open, setOpen] = useState<Profile | null>(null);
   if (!items.length) return <Card><CardContent className="pt-6 text-sm text-muted-foreground">Noch keine Steckbriefe. Werden in der Administration gepflegt.</CardContent></Card>;
   return (
     <div className="space-y-6">
-      {PROFILE_CATEGORIES.map((cat) => {
+      {alphabetical(PROFILE_CATEGORIES, (cat) => cat).map((cat) => {
         const list = items.filter((p) => p.category === cat); if (!list.length) return null;
         return (
           <div key={cat} className="space-y-3">
@@ -71,7 +72,7 @@ const EMPTY: Partial<Profile> = { category: "", name: "", description: "", partn
 
 export function ProfilesAdmin() {
   const { data } = useProfiles(); const qc = useQueryClient(); const names = usePartnerNames();
-  const items = data?.items ?? []; const [f, setF] = useState<Partial<Profile> | null>(null);
+  const items = alphabetical(data?.items ?? [], (p) => p.name); const [f, setF] = useState<Partial<Profile> | null>(null);
   async function persist(next: Profile[]) {
     const { error } = await supabase.from("app_settings").upsert({ key: "project_overview", value: { items: next } as any, updated_at: new Date().toISOString() });
     if (error) { toast.error(error.message); return false; }
@@ -101,9 +102,9 @@ export function ProfilesAdmin() {
           <DialogHeader><DialogTitle>{f?.id ? "Steckbrief bearbeiten" : "Neuer Steckbrief"}</DialogTitle></DialogHeader>
           {f && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div><Label>Kategorie *</Label><Select value={f.category ?? ""} onValueChange={(v) => set("category", v)}><SelectTrigger><SelectValue placeholder="Bitte wählen" /></SelectTrigger>
-              <SelectContent>{PROFILE_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
+              <SelectContent>{alphabetical(PROFILE_CATEGORIES, (c) => c).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
             <div><Label>Durchführungsform *</Label><Select value={f.format ?? ""} onValueChange={(v) => set("format", v)}><SelectTrigger><SelectValue placeholder="Bitte wählen" /></SelectTrigger>
-              <SelectContent>{PROFILE_FORMATS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
+              <SelectContent>{alphabetical(PROFILE_FORMATS, (c) => c).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
             <div><Label>Name des Projektes *</Label><Input value={f.name ?? ""} onChange={(e) => set("name", e.target.value)} /></div>
             <div><Label>Rhythmus / Anzahl der Durchläufe *</Label><Input placeholder="z. B. mehrmals jährlich" value={f.rhythm ?? ""} onChange={(e) => set("rhythm", e.target.value)} /></div>
             <div className="sm:col-span-2"><Label>Kurzbeschreibung * ({f.description?.length ?? 0}/{PROFILE_DESC_MAX})</Label><Textarea maxLength={PROFILE_DESC_MAX} value={f.description ?? ""} onChange={(e) => set("description", e.target.value)} /></div>

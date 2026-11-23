@@ -1,4 +1,5 @@
 import { TitleSearch } from "@/components/hub/TitleSearch";
+import { activityEndDate, latestFirst } from "@/lib/sorting";
 import { matchesTitle } from "@/lib/titleSearch";
 import { initialActivityPartners } from "@/lib/activityPartners";
 import { useExtraColumns } from "@/components/hub/ExtraColumns";
@@ -35,7 +36,7 @@ function Page() {
   const repeat = (v: any) => allRows.some((o) => o.company_id === v.company_id && o.id !== v.id && (o.visit_date < v.visit_date || (o.visit_date === v.visit_date && o.created_at! < v.created_at!)));
   async function archive(id: string) { const { error } = await supabase.from("visits").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["visits"] }); }
   const [titleQuery, setTitleQuery] = useState("");
-  const visits = allRows.filter((r) => matchesTitle(cname(r.company_id), titleQuery));
+  const visits = latestFirst(allRows.filter((r) => matchesTitle(cname(r.company_id), titleQuery)), activityEndDate, (r) => cname(r.company_id));
   const xc = useExtraColumns(visits, ['visit_date','company_id','intent','topics','created_by_initials']);
   return (
     <>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { alphabetical } from "@/lib/sorting";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Pencil, Plus, Trash2 } from "lucide-react";
@@ -35,7 +36,7 @@ export function DocumentsAdmin() {
       <Button size="sm" onClick={() => setF({ title: "", url: "" })}><Plus className="mr-1 h-4 w-4" />Neues Dokument</Button></CardHeader>
       <CardContent>
         {items.length === 0 ? <p className="text-sm text-muted-foreground">Noch keine Dokumente.</p> :
-          <ul className="divide-y">{items.map((d, i) => <li key={i} className="flex items-center gap-2 py-2 text-sm">
+          <ul className="divide-y">{alphabetical(items.map((d, i) => ({ d, i })), ({ d }) => d.title).map(({ d, i }) => <li key={i} className="flex items-center gap-2 py-2 text-sm">
             <a href={d.url} target="_blank" rel="noreferrer" className="flex-1 text-primary hover:underline">{d.title}</a>
             <Button size="icon" variant="ghost" onClick={() => setF({ ...d, i })}><Pencil className="h-4 w-4" /></Button>
             <Button size="icon" variant="ghost" onClick={async () => { if (confirm("Dokument entfernen?")) await persist(items.filter((_, j) => j !== i)); }}><Trash2 className="h-4 w-4" /></Button></li>)}</ul>}

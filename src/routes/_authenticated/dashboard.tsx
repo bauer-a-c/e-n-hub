@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { alphabetical } from "@/lib/sorting";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,7 +37,7 @@ function Page() {
     const n = [...layout]; const from = n.indexOf(current); const to = n.indexOf(adjacent);
     n[from] = adjacent; n[to] = current; save(n);
   };
-  const missing = availability ? availableDashboardBlocks(availability).filter((b) => !layout.includes(b)) : [];
+  const missing = availability ? alphabetical(availableDashboardBlocks(availability).filter((b) => !layout.includes(b)), (b) => BLOCKS[b] ?? b) : [];
   return (
     <>
       <PageHeader title={`Guten Tag, ${me?.profile?.full_name?.split(" ")[0] ?? ""}`} subtitle="Stelle dir dein Dashboard aus Bausteinen zusammen." actions={missing.length > 0 && (
@@ -60,7 +61,7 @@ function KpiBlock() { const b = useKpiBoard({}, { charts: false }); return <>{b.
 function TextBlock({ k }: { k: string }) { const { data } = useSetting<{ text?: string }>(k); return <Card><CardContent className="whitespace-pre-wrap pt-6 text-sm">{data?.text || "Noch kein Inhalt. Wird in der Administration gepflegt."}</CardContent></Card>; }
 function DocsBlock() {
   const { data } = useSetting<{ items?: { title: string; url: string }[] }>("documents");
-  const items = data?.items ?? [];
+  const items = alphabetical(data?.items ?? [], (d) => d.title);
   return <Card><CardContent className="pt-6">{items.length === 0 ? <p className="text-sm text-muted-foreground">Noch keine Dokumente hinterlegt.</p> :
     <ul className="space-y-2">{items.map((d, i) => <li key={i}><a href={d.url} target="_blank" rel="noreferrer" className="text-primary hover:underline">{d.title}</a></li>)}</ul>}</CardContent></Card>;
 }

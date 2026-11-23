@@ -1,4 +1,5 @@
 import { TitleSearch } from "@/components/hub/TitleSearch";
+import { activityEndDate, latestFirst } from "@/lib/sorting";
 import { projectUpdateFields } from "@/lib/projectUpdate";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { matchesTitle } from "@/lib/titleSearch";
@@ -56,7 +57,7 @@ function Page() {
   }
   async function archive(id: string) { const { error } = await supabase.from("projects").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["projects"] }); }
   const [titleQuery, setTitleQuery] = useState("");
-  const rows = allRows.filter((r) => matchesTitle(r.title, titleQuery));
+  const rows = latestFirst(allRows.filter((r) => matchesTitle(r.title, titleQuery)), activityEndDate, (r) => r.title);
   const xc = useExtraColumns(rows, ['report_date','title','kind','funding','created_by_initials']);
   return (
     <>

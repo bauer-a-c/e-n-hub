@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { activityEndDate, latestFirst } from "@/lib/sorting";
 import { Link } from "@tanstack/react-router";
 import { Download } from "lucide-react";
 import { fmtDate, useOrgs } from "@/lib/hub";
@@ -43,9 +44,10 @@ export function AttendanceTab({ data, f, af, setAf, onOpen }: { data: any; f: Fi
     && (af.company === "__all" || r.companyId === af.company) && (af.wz === "__all" || wzCode(r.comp?.industry) === af.wz)
     && (!af.plz.trim() || String(r.comp?.city ?? "").startsWith(af.plz.trim())));
   const keep = (x: { noShows: number; pct: number | null }) => (!af.onlyNs || x.noShows > 0) && (min == null || isNaN(min) || (x.pct ?? 0) >= min);
-  const rowView = filtered.map((r) => ({ ...r, noShows: noShows(r.registered, r.attended), pct: quote(noShows(r.registered, r.attended), r.registered) })).filter(keep).sort((a, b) => b.date.localeCompare(a.date));
-  const compView = byCompany(filtered).filter(keep);
-  const offerView = byOffer(filtered).filter(keep);
+  const rowView = latestFirst(filtered.map((r) => ({ ...r, noShows: noShows(r.registered, r.attended), pct: quote(noShows(r.registered, r.attended), r.registered) })).filter(keep), (r) => activityEndDate(r.ev), (r) => r.companyName);
+  const lastDate = (rows: typeof filtered) => rows.reduce((last, r) => { const date = activityEndDate(r.ev); return date > last ? date : last; }, "");
+  const compView = latestFirst(byCompany(filtered).filter(keep), (company) => lastDate(filtered.filter((r) => r.companyId === company.companyId && r.companyName === company.companyName)), (r) => r.companyName);
+  const offerView = latestFirst(byOffer(filtered).filter(keep), (offer) => lastDate(filtered.filter((r) => r.title.trim().toLowerCase() === offer.title.trim().toLowerCase())), (r) => r.title);
   const shown = af.view === "row" ? rowView : af.view === "company" ? compView : offerView;
   const tot = (() => { const reg = shown.reduce((a, x: any) => a + x.registered, 0); const ns = shown.reduce((a, x: any) => a + x.noShows, 0); return { registered: reg, attended: shown.reduce((a, x: any) => a + x.attended, 0), noShows: ns, pct: quote(ns, reg) }; })();
 

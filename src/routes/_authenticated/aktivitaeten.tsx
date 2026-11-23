@@ -1,4 +1,5 @@
 import { CoopWarning } from "@/components/hub/CoopWarning";
+import { activityEndDate, latestFirst } from "@/lib/sorting";
 import { missingWorkshopAgreements } from "@/lib/coopWarning";
 import { TitleSearch } from "@/components/hub/TitleSearch";
 import { matchesTitle } from "@/lib/titleSearch";
@@ -33,11 +34,11 @@ function Page() {
   const all = useMemo(() => {
     if (!data) return [];
     const cn = (id?: string | null) => data.companies.find((c) => c.id === id)?.name ?? "";
-    return [
+    return latestFirst([
       ...data.visits.map((v) => ({ id: v.id, date: v.visit_date, art: "Unternehmensbesuch", titel: cn(v.company_id), detail: `${v.intent} · ${v.topics.join(", ")}`, org: partnersOf(v as any), kuerzel: v.created_by_initials, am: v.created_at, companyId: v.company_id as string | null, att: null as any[] | null, raw: v as any })),
       ...data.events.map((e) => ({ id: e.id, date: e.date_from, art: e.kind === "workshop" ? "Workshop" : `Veranstaltung (${e.event_mode})`, titel: e.title, detail: [e.topic, e.format, e.run_no ? `Durchlauf ${e.run_no}` : ""].filter(Boolean).join(" · "), org: partnersOf(e as any), kuerzel: e.created_by_initials, am: e.created_at, companyId: (e as any).organizer_company_id as string | null, companyIds: ((e as any).organizer_company_ids?.length ? (e as any).organizer_company_ids : [(e as any).organizer_company_id]) as (string | null)[], att: data.attendance.filter((a) => a.event_id === e.id), raw: { ...e, attendance: data.attendance.filter((a) => a.event_id === e.id) } as any })),
       ...data.projects.map((p) => ({ id: p.id, date: p.report_date, art: "Projekt/Skizze", titel: p.title, detail: p.kind, org: partnersOf(p as any), kuerzel: p.created_by_initials, am: p.created_at, companyId: null as string | null, att: null as any[] | null, raw: p as any })),
-    ].sort((a, b) => b.date.localeCompare(a.date));
+    ], (a) => activityEndDate(a.raw), (a) => a.titel);
   }, [data]);
   const kinds = [...new Set(all.map((a) => a.art))]; const inis = [...new Set(all.map((a) => a.kuerzel).filter(Boolean))] as string[];
   const candidates = all.filter((a) => inFilter(a.date, a.org, f) && (kind === "__all" || a.art === kind) && (ini === "__all" || a.kuerzel === ini));

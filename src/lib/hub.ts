@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { alphabetical } from "@/lib/sorting";
 
 export type Role = "lead_admin" | "partner_admin" | "partner_user";
 export const ROLE_LABEL: Record<Role, string> = { lead_admin: "Projektlead-Admin", partner_admin: "Partner-Admin", partner_user: "Partner-Nutzer" };
@@ -32,13 +33,13 @@ export function isAdmin(role?: Role) { return role === "lead_admin" || role === 
 
 export function useOptions(key: string) {
   const q = useQuery({ queryKey: ["options"], queryFn: async () => (await supabase.from("option_lists").select("*").order("sort")).data ?? [], staleTime: 60_000 });
-  return (q.data ?? []).filter((o) => o.list_key === key && o.active).map((o) => o.value);
+  return alphabetical((q.data ?? []).filter((o) => o.list_key === key && o.active).map((o) => o.value), (value) => value);
 }
 export function useOrgs() {
-  return useQuery({ queryKey: ["orgs"], queryFn: async () => (await supabase.from("organizations").select("*").order("sort")).data ?? [], staleTime: 300_000 }).data ?? [];
+  return alphabetical(useQuery({ queryKey: ["orgs"], queryFn: async () => (await supabase.from("organizations").select("*").order("sort")).data ?? [], staleTime: 300_000 }).data ?? [], (org) => org.name);
 }
 export function useCompanies() {
-  return useQuery({ queryKey: ["companies"], queryFn: async () => (await supabase.from("companies").select("*").is("archived_at", null).order("name")).data ?? [] });
+  return useQuery({ queryKey: ["companies"], queryFn: async () => alphabetical((await supabase.from("companies").select("*").is("archived_at", null).order("name")).data ?? [], (company) => company.name) });
 }
 export function useSetting<T = any>(key: string) {
   return useQuery({ queryKey: ["setting", key], queryFn: async () => ((await supabase.from("app_settings").select("value").eq("key", key).maybeSingle()).data?.value ?? {}) as T });

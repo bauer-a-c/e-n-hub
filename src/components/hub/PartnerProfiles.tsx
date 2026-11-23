@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { alphabetical } from "@/lib/sorting";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Pencil, Plus, Trash2 } from "lucide-react";
@@ -18,7 +19,7 @@ const usePartners = () => useSetting<{ items?: Partner[] }>(KEY);
 const valid = (p: any): p is Partner => !!p?.last_name;
 
 export function PartnersBlock() {
-  const items = (usePartners().data?.items ?? []).filter(valid); const orgs = useOrgs();
+  const items = alphabetical((usePartners().data?.items ?? []).filter(valid), (p) => `${p.first_name} ${p.last_name}`); const orgs = useOrgs();
   if (!items.length) return <Card><CardContent className="pt-6 text-sm text-muted-foreground">Noch keine Projektpartner. Werden in der Administration gepflegt.</CardContent></Card>;
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -38,7 +39,7 @@ export function PartnersBlock() {
 const EMPTY: Partial<Partner> = { first_name: "", last_name: "", initials: "", org_id: "", responsibility: "", hub_role: "" };
 
 export function PartnersAdmin() {
-  const items = (usePartners().data?.items ?? []).filter(valid); const qc = useQueryClient(); const orgs = useOrgs();
+  const items = alphabetical((usePartners().data?.items ?? []).filter(valid), (p) => `${p.first_name} ${p.last_name}`); const qc = useQueryClient(); const orgs = useOrgs();
   const { data: kz = [] } = useQuery({ queryKey: ["initials"], queryFn: async () => ((await supabase.from("profiles").select("initials")).data ?? []).map((x) => x.initials).filter(Boolean) as string[] });
   const [f, setF] = useState<Partial<Partner> | null>(null);
   async function persist(next: Partner[]) {
