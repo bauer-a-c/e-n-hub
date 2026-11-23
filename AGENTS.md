@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Trafo-Hub
+- Dashboard partner sections use a pure grouping helper and the shared German comparator without mutating stored profiles, keeping grouping and ordering testable.
 - Newsletter issues are created empty via a lead-only database RPC; RLS permits directly assigned contributions with existing ownership-based editing, and exports read current contributions into the sanitized supplied workbook to preserve its layout.
 - Activity creation and list-page editing reuse shared VisitDialog, EventDialog and ProjectDialog modules so validation and persistence stay identical across entry points.
 - Presentation ordering uses shared pure German-label and activity-end-date helpers without mutating cached data; tables and their exports share ordered rows to prevent inconsistent ordering.

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrgs, useSetting } from "@/lib/hub";
-import { validatePartner, type Partner } from "@/lib/partners";
+import { groupPartnersByOrganization, validatePartner, type Partner } from "@/lib/partners";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,19 +19,24 @@ const usePartners = () => useSetting<{ items?: Partner[] }>(KEY);
 const valid = (p: any): p is Partner => !!p?.last_name;
 
 export function PartnersBlock() {
-  const items = alphabetical((usePartners().data?.items ?? []).filter(valid), (p) => `${p.first_name} ${p.last_name}`); const orgs = useOrgs();
+  const items = (usePartners().data?.items ?? []).filter(valid); const orgs = useOrgs();
+  const groups = groupPartnersByOrganization(items, orgs);
   if (!items.length) return <Card><CardContent className="pt-6 text-sm text-muted-foreground">Noch keine Projektpartner. Werden in der Administration gepflegt.</CardContent></Card>;
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((p) => (
+    <div className="space-y-6">
+      {groups.map((group) => <section key={group.id} aria-label={group.name}>
+        <h3 className="mb-3 border-b pb-2 text-lg font-semibold break-words">{group.name}</h3>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {group.partners.map((p) => (
         <div key={p.id} className="flex flex-col rounded-sm border bg-card p-4">
           {p.image_url && <img src={p.image_url} alt={`${p.first_name} ${p.last_name}`} className="mb-3 h-16 w-16 rounded-sm object-cover" />}
-          <h3 className="font-semibold text-primary">{p.first_name} {p.last_name} <span className="font-normal text-muted-foreground">({p.initials})</span></h3>
-          <p className="text-sm text-muted-foreground">{orgs.find((o) => o.id === p.org_id)?.name ?? "–"}</p>
+          <h4 className="font-semibold text-primary break-words">{p.first_name} {p.last_name} <span className="font-normal text-muted-foreground">({p.initials})</span></h4>
           <p className="mt-2 text-sm"><span className="font-medium">Zuständigkeit: </span>{p.responsibility}</p>
           <p className="mt-1 text-sm"><span className="font-medium">Rolle im Hub: </span>{p.hub_role}</p>
         </div>
       ))}
+        </div>
+      </section>)}
     </div>
   );
 }

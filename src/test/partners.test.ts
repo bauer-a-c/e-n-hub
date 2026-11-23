@@ -1,9 +1,31 @@
 import { describe, it, expect } from "vitest";
-import { validatePartner, isValidUrl } from "@/lib/partners";
+import { groupPartnersByOrganization, validatePartner, isValidUrl, type Partner } from "@/lib/partners";
 const ok = { first_name: "Anna", last_name: "Muster", initials: "AM", org_id: "o1", responsibility: "Workshops", hub_role: "Koordination" };
 describe("partners", () => {
   it("valid partner", () => expect(validatePartner(ok)).toEqual([]));
   it("requires Kürzel", () => expect(validatePartner({ ...ok, initials: "" })).toContain("Kürzel wählen."));
   it("requires Organisation", () => expect(validatePartner({ ...ok, org_id: "" })).toContain("Organisation wählen."));
   it("url check", () => { expect(isValidUrl("abc")).toBe(false); expect(isValidUrl("https://wfg.de")).toBe(true); });
+});
+
+describe("dashboard partner grouping", () => {
+  const orgs = [{ id: "o1", name: "Wirtschaftsförderung" }, { id: "o2", name: "Bildungswerk" }];
+  const items: Partner[] = [
+    { ...ok, id: "z", first_name: "Anna", last_name: "Zimmer", org_id: "o1" },
+    { ...ok, id: "b", first_name: "Zoe", last_name: "Bauer", org_id: "o1" },
+    { ...ok, id: "a", first_name: "Max", last_name: "Muster", org_id: "o2" },
+  ];
+  it("creates alphabetically ordered sections per organization", () => {
+    expect(groupPartnersByOrganization(items, orgs).map((group) => [group.name, group.partners.map((p) => p.id)])).toEqual([
+      ["Bildungswerk", ["a"]], ["Wirtschaftsförderung", ["b", "z"]],
+    ]);
+  });
+  it("orders people by last name instead of first name", () => {
+    expect(groupPartnersByOrganization(items, orgs).find((group) => group.id === "o1")?.partners.map((p) => p.last_name)).toEqual(["Bauer", "Zimmer"]);
+    expect(items.map((p) => p.id)).toEqual(["z", "b", "a"]);
+  });
+  it("uses first name as a tie breaker and keeps missing organizations visible", () => {
+    const partners = [{ ...items[0], ...ok, id: "2", first_name: "Zoe", org_id: "missing" }, { ...ok, id: "1", first_name: "Anna", org_id: "missing" }];
+    expect(groupPartnersByOrganization(partners, orgs).map((group) => [group.name, group.partners.map((p) => p.id)])).toEqual([["Ohne Organisation", ["1", "2"]]]);
+  });
 });

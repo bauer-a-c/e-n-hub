@@ -1,4 +1,22 @@
+import { compareLabels } from "@/lib/sorting";
+
 export type Partner = { id: string; first_name: string; last_name: string; initials: string; org_id: string; responsibility: string; hub_role: string; image_url?: string };
+
+export function groupPartnersByOrganization(items: readonly Partner[], orgs: readonly { id: string; name: string }[]) {
+  const groups = new Map<string, { id: string; name: string; partners: Partner[] }>();
+  for (const partner of items) {
+    let group = groups.get(partner.org_id);
+    if (!group) {
+      group = { id: partner.org_id, name: orgs.find((org) => org.id === partner.org_id)?.name ?? "Ohne Organisation", partners: [] };
+      groups.set(partner.org_id, group);
+    }
+    group.partners.push(partner);
+  }
+  return [...groups.values()].sort((a, b) => compareLabels(a.name, b.name)).map((group) => ({
+    ...group,
+    partners: [...group.partners].sort((a, b) => compareLabels(a.last_name, b.last_name) || compareLabels(a.first_name, b.first_name)),
+  }));
+}
 
 export const isValidUrl = (s: string) => {
   try { const u = new URL(s.trim()); return (u.protocol === "http:" || u.protocol === "https:") && /^[^.\s]+(\.[^.\s]+)+$/.test(u.hostname); } catch { return false; }
