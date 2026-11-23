@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { LayoutDashboard, List, Building2, CalendarDays, FolderKanban, Factory, BarChart3, FileText, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, List, Building2, CalendarDays, FolderKanban, Factory, BarChart3, FileText, Settings, LogOut, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe, ROLE_LABEL, isAdmin } from "@/lib/hub";
 import { Logo } from "@/components/hub/Logo";
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/_authenticated")({
 const NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/aktivitaeten", label: "Aktivitäten", icon: List },
+  { to: "/aktivitaet-erfassen", label: "Aktivität erfassen", icon: Plus },
   { to: "/besuche", label: "Unternehmensbesuche", icon: Building2 },
   { to: "/veranstaltungen", label: "Workshops & Veranstaltungen", icon: CalendarDays },
   { to: "/projekte", label: "Projekte & Skizzen", icon: FolderKanban },

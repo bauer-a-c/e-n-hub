@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAktivitaetErfassenRouteImport } from './routes/_authenticated/aktivitaet-erfassen'
 import { Route as AuthenticatedAktivitaetenRouteImport } from './routes/_authenticated/aktivitaeten'
 import { Route as AuthenticatedBerichteRouteImport } from './routes/_authenticated/berichte'
 import { Route as AuthenticatedBesucheRouteImport } from './routes/_authenticated/besuche'
@@ -48,6 +49,12 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAktivitaetErfassenRoute =
+  AuthenticatedAktivitaetErfassenRouteImport.update({
+    id: '/aktivitaet-erfassen',
+    path: '/aktivitaet-erfassen',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAktivitaetenRoute =
   AuthenticatedAktivitaetenRouteImport.update({
     id: '/aktivitaeten',
@@ -102,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/aktivitaet-erfassen': typeof AuthenticatedAktivitaetErfassenRoute
   '/aktivitaeten': typeof AuthenticatedAktivitaetenRoute
   '/berichte': typeof AuthenticatedBerichteRoute
   '/besuche': typeof AuthenticatedBesucheRoute
@@ -117,6 +125,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/aktivitaet-erfassen': typeof AuthenticatedAktivitaetErfassenRoute
   '/aktivitaeten': typeof AuthenticatedAktivitaetenRoute
   '/berichte': typeof AuthenticatedBerichteRoute
   '/besuche': typeof AuthenticatedBesucheRoute
@@ -134,6 +143,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/aktivitaet-erfassen': typeof AuthenticatedAktivitaetErfassenRoute
   '/_authenticated/aktivitaeten': typeof AuthenticatedAktivitaetenRoute
   '/_authenticated/berichte': typeof AuthenticatedBerichteRoute
   '/_authenticated/besuche': typeof AuthenticatedBesucheRoute
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/admin'
+    | '/aktivitaet-erfassen'
     | '/aktivitaeten'
     | '/berichte'
     | '/besuche'
@@ -166,6 +177,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/admin'
+    | '/aktivitaet-erfassen'
     | '/aktivitaeten'
     | '/berichte'
     | '/besuche'
@@ -182,6 +194,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/_authenticated/admin'
+    | '/_authenticated/aktivitaet-erfassen'
     | '/_authenticated/aktivitaeten'
     | '/_authenticated/berichte'
     | '/_authenticated/besuche'
@@ -235,6 +248,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/aktivitaet-erfassen': {
+      id: '/_authenticated/aktivitaet-erfassen'
+      path: '/aktivitaet-erfassen'
+      fullPath: '/aktivitaet-erfassen'
+      preLoaderRoute: typeof AuthenticatedAktivitaetErfassenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/aktivitaeten': {
@@ -305,6 +325,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAktivitaetErfassenRoute: typeof AuthenticatedAktivitaetErfassenRoute
   AuthenticatedAktivitaetenRoute: typeof AuthenticatedAktivitaetenRoute
   AuthenticatedBerichteRoute: typeof AuthenticatedBerichteRoute
   AuthenticatedBesucheRoute: typeof AuthenticatedBesucheRoute
@@ -318,6 +339,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAktivitaetErfassenRoute: AuthenticatedAktivitaetErfassenRoute,
   AuthenticatedAktivitaetenRoute: AuthenticatedAktivitaetenRoute,
   AuthenticatedBerichteRoute: AuthenticatedBerichteRoute,
   AuthenticatedBesucheRoute: AuthenticatedBesucheRoute,

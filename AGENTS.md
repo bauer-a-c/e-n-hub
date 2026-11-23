@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Trafo-Hub
+- Activity creation and list-page editing reuse shared VisitDialog, EventDialog and ProjectDialog modules so validation and persistence stay identical across entry points.
 - Presentation ordering uses shared pure German-label and activity-end-date helpers without mutating cached data; tables and their exports share ordered rows to prevent inconsistent ordering.
 - Workshop agreement warnings share a pure participant-based helper and a clickable popover across all three lists; derive warnings from current agreement data rather than storing a separate flag to avoid stale indicators.
 - Project update notes are optional persisted text submitted only for edits; an empty note clears the indicator, so creation remains unchanged.
