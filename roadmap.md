@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] Newsletter: Titel und Frist bestehender Ausgaben als Projektlead-Admin bearbeiten; 22 Tests und angemeldete Speicherung/Wiederaufruf geprüft, Abschlussstatus erhalten, Prüfausgabe entfernt
 - [x] Newsletter: manuelle Ausgabenreihenfolge, Abschlussabschnitt und Frist; 24 Tests inklusive echter Berechtigungen und angemeldete Speicherung/Wiederaufruf/Abschluss sowie schreibgeschützte Partneransicht geprüft; Prüfdaten entfernt
 - [x] Umschaltbarer Dark-Mode neben der Glocke mit gespeicherter Auswahl; 13 Tests, angemeldetes Umschalten, Navigation, Neuladen, Eingabefenster sowie PNG/PDF geprüft
 - [x] Dashboard-Projektpartner in alphabetische Organisationsabschnitte gegliedert und Personen nach Nachnamen sortiert; 13 Tests und angemeldete Anzeige geprüft
