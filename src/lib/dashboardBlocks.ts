@@ -4,7 +4,6 @@ export const DASHBOARD_BLOCKS: Record<string, string> = {
   partners: "Projektpartner",
   documents: "Wichtigste Dokumente",
   status: "Eingabestatus",
-  noshow: "No-Show-Quote",
 };
 
 export type DashboardAvailability = { unavailable?: string[] };

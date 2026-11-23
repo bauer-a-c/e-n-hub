@@ -6,7 +6,6 @@ import { useMe, useOrgs, useSetting } from "@/lib/hub";
 import { DASHBOARD_BLOCKS as BLOCKS, availableDashboardBlocks, visibleDashboardLayout } from "@/lib/dashboardBlocks";
 import { useDashboardBlocks } from "@/lib/useDashboardBlocks";
 import { useAllData } from "@/lib/useKpi";
-import { noShowStats, type NoShowPart } from "@/lib/kpi";
 import { LIGHT_CLASS, agoLabel, daysSince, lastEntry, lightFor, timelyQuota, type Entry } from "@/lib/entryStatus";
 import { useKpiBoard } from "@/components/hub/KpiBoard";
 import { PartnersBlock } from "@/components/hub/PartnerProfiles";
@@ -50,7 +49,7 @@ function Page() {
               <Button size="icon" variant="ghost" disabled={i === visibleLayout.length - 1} onClick={() => move(i, 1)}><ArrowDown className="h-4 w-4" /></Button>
               <Button size="icon" variant="ghost" onClick={() => save(layout.filter((x) => x !== b))}><X className="h-4 w-4" /></Button></div></div>
           {b === "kpi" && <KpiBlock />}{b === "overview" && <ProfilesBlock />}{b === "partners" && <PartnersBlock />}
-          {b === "documents" && <DocsBlock />}{b === "status" && <StatusBlock />}{b === "noshow" && <NoShowBlock />}
+          {b === "documents" && <DocsBlock />}{b === "status" && <StatusBlock />}
         </section>))}
         {availability && visibleLayout.length === 0 && <p className="text-muted-foreground">Keine verfügbaren Bausteine gewählt.</p>}
       </div>
@@ -90,15 +89,3 @@ function StatusBlock() {
   return <div className="grid gap-4 md:grid-cols-3">{tile("Ich", mine)}{tile(`Organisation ${orgCode}`, org)}{tile("Projekt gesamt", all)}</div>;
 }
 
-function NoShowBlock() {
-  const { data } = useAllData();
-  if (!data) return null;
-  const s = noShowStats(data.events as any, data.attendance as any);
-  const txt = (p: NoShowPart) => p.registered ? `${p.noShows} No-Shows bei ${p.registered} Anmeldungen · ${p.attended} erschienen` : "Noch keine Anmeldungen erfasst";
-  const pct = (p: NoShowPart) => (p.pct === null ? "–" : `${p.pct.toLocaleString("de-DE")} %`);
-  return <Card><CardContent className="space-y-4 pt-6">
-    <div><div className="font-display text-5xl text-primary">{pct(s.total)}</div><p className="text-sm text-muted-foreground">Gesamt: {txt(s.total)}</p></div>
-    <div className="grid gap-4 md:grid-cols-2">{([["Workshops", s.workshop], ["Veranstaltungen", s.veranstaltung]] as const).map(([l, p]) =>
-      <div key={l} className="rounded-sm border p-3"><div className="text-sm text-muted-foreground">{l}</div><div className="font-display text-2xl text-primary">{pct(p)}</div><p className="text-xs text-muted-foreground">{txt(p)}</p></div>)}</div>
-  </CardContent></Card>;
-}

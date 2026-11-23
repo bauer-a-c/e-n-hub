@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] No-Show-Quote-Dashboard-Baustein endgültig entfernen und prüfen; Teilnahme-Auswertungen unverändert lassen
 - [x] Hinweise an der Glocke in Echtzeit aktualisieren, ohne Hinweisfenster; Empfang ohne Neuladen geprüft
 - [x] Titelsuche mit Vorschlägen in Aktivitäten, Besuchen, Workshops & Veranstaltungen und Projekten & Skizzen; gefilterte Excel-Exporte prüfen
 - [x] KPI-Diagramme: sichtbare Quartale/Jahre, Achsen und Balkenwerte; vollständige PNG- und Excel-Bilder prüfen

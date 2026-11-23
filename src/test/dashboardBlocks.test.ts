@@ -3,7 +3,7 @@ import { availableDashboardBlocks, visibleDashboardLayout } from "@/lib/dashboar
 
 describe("Dashboard-Verfügbarkeit", () => {
   it("stellt ohne Einschränkungen alle bestehenden Bausteine bereit", () => {
-    expect(availableDashboardBlocks()).toEqual(["kpi", "overview", "partners", "documents", "status", "noshow"]);
+    expect(availableDashboardBlocks()).toEqual(["kpi", "overview", "partners", "documents", "status"]);
   });
   it("bietet nicht verfügbare Bausteine nicht zum Hinzufügen an", () => {
     expect(availableDashboardBlocks({ unavailable: ["noshow", "kpi"] })).toEqual(["overview", "partners", "documents", "status"]);
@@ -12,8 +12,12 @@ describe("Dashboard-Verfügbarkeit", () => {
     expect(visibleDashboardLayout(["status", "kpi", "noshow"], { unavailable: ["kpi", "noshow"] })).toEqual(["status"]);
   });
   it("behält die persönliche Reihenfolge beim erneuten Freigeben bei", () => {
-    const layout = ["noshow", "status", "kpi"];
-    visibleDashboardLayout(layout, { unavailable: ["noshow"] });
-    expect(visibleDashboardLayout(layout)).toEqual(["noshow", "status", "kpi"]);
+    const layout = ["documents", "status", "kpi"];
+    visibleDashboardLayout(layout, { unavailable: ["documents"] });
+    expect(visibleDashboardLayout(layout)).toEqual(["documents", "status", "kpi"]);
+  });
+  it("entfernt den No-Show-Baustein auch aus alten persönlichen Layouts dauerhaft", () => {
+    expect(visibleDashboardLayout(["noshow", "status", "kpi"])).toEqual(["status", "kpi"]);
+    expect(availableDashboardBlocks({ unavailable: [] })).not.toContain("noshow");
   });
 });
