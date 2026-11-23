@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] Hilfesymbol mit kurzer Kontext-Erklärung bei Unternehmens- und Teilnehmerlisten-Import ergänzen; Öffnen/Schließen in Unternehmen, Workshops und aktiven Veranstaltungen geprüft
 - [x] No-Show-Quote-Dashboard-Baustein endgültig entfernen und prüfen; Teilnahme-Auswertungen unverändert lassen
 - [x] Hinweise an der Glocke in Echtzeit aktualisieren, ohne Hinweisfenster; Empfang ohne Neuladen geprüft
 - [x] Titelsuche mit Vorschlägen in Aktivitäten, Besuchen, Workshops & Veranstaltungen und Projekten & Skizzen; gefilterte Excel-Exporte prüfen

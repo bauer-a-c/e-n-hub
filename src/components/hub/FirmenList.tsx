@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Download, Plus, Upload } from "lucide-react";
 import { ParticipantListUpload } from "@/components/hub/ParticipantListUpload";
+import { ImportHelp } from "@/components/hub/ImportHelp";
 import { supabase } from "@/integrations/supabase/client";
 import { useCompanies, useMe, useOptions, lastChange } from "@/lib/hub";
 import { exportExcel } from "@/lib/export";
@@ -46,7 +47,7 @@ export function FirmenList() {
     <>
       <PageHeader title="Unternehmen" subtitle="Zentrale Datenbank. Alle Reiter greifen über die Unternehmens-ID zu." actions={<>
         <Button variant="outline" onClick={() => exportExcel({ section: "Unternehmen", description: "Stammdatenliste", filters: [{ label: "Suche (Name, PLZ, Ort)", value: q }, { label: "WZ", value: flt.industry }, { label: "Organisationstyp", value: flt.org_type }, { label: "Größe", value: flt.size }, { label: "Prüfstatus", value: flt.status }] }, [{ name: "Unternehmen", rows: rows.map((c) => ({ "Unternehmens-ID": c.company_no, Name: c.name, Postleitzahl: c.city, Website: c.website, Ort: c.place, Wirtschaftszweig: c.industry, Abschnitt: wzSection(c.industry), Organisationstyp: c.org_type, Größe: c.size, Status: c.status, Kooperation: c.coop_agreement ? "ja" : "nein", "Eingetragen von": c.created_by_initials, ...xc.exportRow(c) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button>
-        <Button variant="outline" onClick={() => setImp(true)}><Upload className="mr-2 h-4 w-4" />Excel importieren</Button>
+        <div className="flex items-center gap-1"><Button variant="outline" onClick={() => setImp(true)}><Upload className="mr-2 h-4 w-4" />Excel importieren</Button><ImportHelp mode="companies" /></div>
         <Button onClick={() => setOpen(true)}><Plus className="mr-2 h-4 w-4" />Neues Unternehmen</Button></>} />
       <div className="mb-4 flex flex-wrap gap-2">
         <Input placeholder="Name oder PLZ suchen" value={q} onChange={(e) => setQ(e.target.value)} className="w-64" />

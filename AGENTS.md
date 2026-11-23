@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Trafo-Hub
+- Excel import entry points share a mode-specific ImportHelp popover using parser constants for required columns, so explanations match each import without changing its behavior.
 - Notices subscribe to recipient-filtered database changes inside an effect, refetch on subscription/reconnection, and remove their channel on cleanup; a background refetch covers missed events without showing pop-ups.
 - Table title searches share TitleSearch and pure titleSearch helpers; suggestions and exported rows use the same matching rule to keep the four activity views consistent.
 - New activity forms initialize responsible partners through initialActivityPartners using the signed-in profile's organization; abbreviation display is opt-in on OrgMultiSelect to leave unrelated content forms unchanged.
