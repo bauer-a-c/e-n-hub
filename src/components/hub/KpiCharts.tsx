@@ -75,7 +75,7 @@ export function Bars({ data, keys, x = "quarter", stacked, horizontal }: { data:
     <YAxis type={horizontal ? "category" : "number"} {...(horizontal ? { dataKey: x, interval: 0 } : {})} width={horizontal ? 140 : 56} allowDecimals={false} fontSize={12} stroke="var(--border)" tick={{ fill: "var(--foreground)" }} tickLine={false} {...(horizontal ? {} : { label: { value: "Anzahl", angle: -90, position: "insideLeft" as const, fill: "var(--foreground)", fontSize: 12 } })} />
     <Tooltip />{keys.length > 1 && <Legend wrapperStyle={{ paddingTop: 8 }} />}
     {keys.map((k, i) => <Bar key={k} dataKey={k} fill={C[i % C.length] ?? "var(--chart-1)"} maxBarSize={48} isAnimationActive={false} {...(stacked ? { stackId: "a" } : {})}>
-      <LabelList dataKey={k} position={horizontal ? "right" : stacked ? "center" : "top"} fill={stacked ? "var(--primary-foreground)" : "var(--foreground)"} fontSize={12} formatter={(value: unknown) => typeof value === "number" && value > 0 ? value.toLocaleString("de-DE") : ""} />
+      <LabelList dataKey={k} position={horizontal ? "right" : stacked ? "center" : "top"} fill={stacked ? "var(--chart-label)" : "var(--foreground)"} fontSize={12} formatter={(value: unknown) => typeof value === "number" && value > 0 ? value.toLocaleString("de-DE") : ""} />
     </Bar>)}
   </BarChart></ResponsiveContainer>;
 }

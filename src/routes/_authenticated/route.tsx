@@ -7,6 +7,7 @@ import { useMe, ROLE_LABEL, isAdmin } from "@/lib/hub";
 import { Logo } from "@/components/hub/Logo";
 import { Button } from "@/components/ui/button";
 import { Notices } from "@/components/hub/Notices";
+import { ThemeToggle } from "@/components/hub/ThemeProvider";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -69,7 +70,7 @@ function Layout() {
         </div>
       </aside>
       <main className="min-w-0 flex-1">
-        <div className="no-print flex justify-end border-b px-8 py-2"><Notices userId={me.user.id} /></div>
+        <div className="no-print flex items-center justify-end gap-2 border-b px-8 py-2"><Notices userId={me.user.id} /><ThemeToggle /></div>
         <div className="p-8"><Outlet /></div>
       </main>
     </div>

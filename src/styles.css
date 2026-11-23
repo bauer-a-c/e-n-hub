@@ -63,6 +63,7 @@
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
   --color-chart-1: var(--chart-1);
+  --color-chart-label: var(--chart-label);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
@@ -78,6 +79,7 @@
 }
 
 :root {
+  color-scheme: light;
   --status-green: oklch(0.65 0.17 145);
   --status-yellow: oklch(0.82 0.16 85);
   --status-red: oklch(0.5 0.19 27);
@@ -102,6 +104,7 @@
   --input: oklch(0.88 0.002 107);
   --ring: oklch(0.52 0.19 27);
   --chart-1: oklch(0.52 0.19 27);
+  --chart-label: oklch(0.99 0 0);
   --chart-2: oklch(0.58 0.003 107);
   --chart-3: oklch(0.72 0.12 27);
   --chart-4: oklch(0.4 0.003 107);
@@ -116,7 +119,54 @@
   --sidebar-ring: oklch(0.52 0.19 27);
 }
 
-.dark {}
+.dark {
+  color-scheme: dark;
+  --status-green: oklch(0.75 0.16 145);
+  --status-yellow: oklch(0.85 0.15 85);
+  --status-red: oklch(0.72 0.18 27);
+  --background: oklch(0.19 0.002 107);
+  --foreground: oklch(0.93 0.002 107);
+  --card: oklch(0.24 0.002 107);
+  --card-foreground: oklch(0.93 0.002 107);
+  --popover: oklch(0.27 0.002 107);
+  --popover-foreground: oklch(0.93 0.002 107);
+  --primary: oklch(0.72 0.18 27);
+  --primary-foreground: oklch(0.19 0.002 107);
+  --secondary: oklch(0.31 0.002 107);
+  --secondary-foreground: oklch(0.93 0.002 107);
+  --muted: oklch(0.29 0.002 107);
+  --muted-foreground: oklch(0.74 0.002 107);
+  --accent: oklch(0.32 0.04 27);
+  --accent-foreground: oklch(0.82 0.13 27);
+  --destructive: oklch(0.72 0.18 27);
+  --destructive-foreground: oklch(0.19 0.002 107);
+  --border: oklch(0.39 0.002 107);
+  --input: oklch(0.44 0.002 107);
+  --ring: oklch(0.72 0.18 27);
+  --chart-1: oklch(0.58 0.19 27);
+  --chart-label: oklch(0.99 0 0);
+  --chart-2: oklch(0.53 0.003 107);
+  --chart-3: oklch(0.64 0.12 27);
+  --chart-4: oklch(0.42 0.003 107);
+  --chart-5: oklch(0.59 0.003 107);
+  --sidebar: oklch(0.22 0.002 107);
+  --sidebar-foreground: oklch(0.93 0.002 107);
+  --sidebar-primary: oklch(0.72 0.18 27);
+  --sidebar-primary-foreground: oklch(0.19 0.002 107);
+  --sidebar-accent: oklch(0.32 0.04 27);
+  --sidebar-accent-foreground: oklch(0.82 0.13 27);
+  --sidebar-border: oklch(0.39 0.002 107);
+  --sidebar-ring: oklch(0.72 0.18 27);
+}
+
+/* Recharts' default tooltip otherwise introduces a white surface in dark mode. */
+.recharts-default-tooltip {
+  background-color: var(--popover) !important;
+  border-color: var(--border) !important;
+  color: var(--popover-foreground);
+}
+.recharts-tooltip-label { color: var(--popover-foreground); }
+.recharts-legend-item-text { color: var(--foreground) !important; }
 
 @layer base {
   * {
