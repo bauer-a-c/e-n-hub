@@ -10,8 +10,9 @@ describe.skipIf(!configured)("Newsletter live permissions", () => {
   it("partners create assigned entries and edit their own, only leads create empty issues", async () => {
     const partner = client(partnerToken), lead = client(leadToken);
     const anonymous = await client().from("newsletter_items").select("id"); expect(anonymous.data ?? []).toEqual([]);
-    const denied = await partner.rpc("create_named_newsletter_issue", { _name: "Unberechtigte Ausgabe" }); expect(denied.error).not.toBeNull();
-    const issue = await lead.rpc("create_named_newsletter_issue", { _name: "Newsletter Rechteprüfung – bitte entfernen" }); expect(issue.error).toBeNull();
+    const denied = await partner.rpc("create_deadlined_newsletter_issue", { _name: "Unberechtigte Ausgabe", _deadline: "2099-12-01" }); expect(denied.error).not.toBeNull();
+    const missingDeadline = await lead.rpc("create_deadlined_newsletter_issue", { _name: "Unvollständige Ausgabe", _deadline: null }); expect(missingDeadline.error).not.toBeNull();
+    const issue = await lead.rpc("create_deadlined_newsletter_issue", { _name: "Newsletter Rechteprüfung – bitte entfernen", _deadline: "2099-12-01" }); expect(issue.error).toBeNull();
     const entries = await partner.from("newsletter_items").select("id").eq("issue_id", issue.data); expect(entries.data).toEqual([]);
     const fields = { title: "Newsletter Rechteprüfung – bitte entfernen", category: "Information", start_date: "2026-12-01", end_date: "2026-12-03", target_url: "https://example.org", graphic_status: "NEIN" };
     const unassigned = await partner.from("newsletter_items").insert(fields); expect(unassigned.error).not.toBeNull();
@@ -23,5 +24,18 @@ describe.skipIf(!configured)("Newsletter live permissions", () => {
     expect(created.data["issue_id"]).toBe(issue.data);
     const updated = await partner.from("newsletter_items").update({ comments: "Eigene Bearbeitung" }).eq("id", id).select("comments").single(); expect(updated.data?.["comments"]).toBe("Eigene Bearbeitung");
     const moved = await partner.from("newsletter_items").update({ issue_id: null }).eq("id", id); expect(moved.error).not.toBeNull();
+    expect((await partner.rpc("reorder_newsletter_issue", { _issue_id: issue.data, _direction: -1 })).error).not.toBeNull();
+    expect((await partner.rpc("close_newsletter_issue", { _issue_id: issue.data })).error).not.toBeNull();
+    expect((await lead.rpc("close_newsletter_issue", { _issue_id: issue.data })).error).toBeNull();
+    const closedUpdate = await partner.from("newsletter_items").update({ comments: "Unerlaubt" }).eq("id", id).select("id"); expect(closedUpdate.data ?? []).toEqual([]);
+    expect((await partner.from("newsletter_items").insert({ ...fields, issue_id: issue.data })).error).not.toBeNull();
+    expect((await lead.from("newsletter_items").update({ comments: "Lead nach Abschluss" }).eq("id", id).select("comments").single()).data?.["comments"]).toBe("Lead nach Abschluss");
+    const expired = await lead.rpc("create_deadlined_newsletter_issue", { _name: "Newsletter Fristprüfung – bitte entfernen", _deadline: "2020-01-01" }); expect(expired.error).toBeNull();
+    const expiredEntry = await lead.from("newsletter_items").insert({ ...fields, issue_id: expired.data }).select("id").single(); expect(expiredEntry.error).toBeNull();
+    if (!expiredEntry.data) throw new Error("No expired entry");
+    expect((await partner.from("newsletter_items").insert({ ...fields, issue_id: expired.data })).error).not.toBeNull();
+    expect((await partner.from("newsletter_items").update({ comments: "Unerlaubt" }).eq("id", expiredEntry.data["id"]).select("id")).data ?? []).toEqual([]);
+    expect((await lead.rpc("reorder_newsletter_issue", { _issue_id: expired.data, _direction: -1 })).error).toBeNull();
+    expect((await lead.from("newsletter_issues").select("deadline").eq("id", expired.data).single()).data?.["deadline"]).toBe("2020-01-01");
   });
 });

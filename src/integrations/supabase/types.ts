@@ -350,45 +350,54 @@ export type Database = {
       newsletter_issues: {
         Row: {
           archived_at: string | null
+          closed_at: string | null
           created_at: string | null
           created_by: string | null
           created_by_initials: string | null
           created_by_org: string | null
+          deadline: string | null
           id: string
           name: string
           period_from: string
           period_to: string
           snapshot: Json
+          sort_order: number
           updated_at: string | null
           updated_by: string | null
           updated_by_initials: string | null
         }
         Insert: {
           archived_at?: string | null
+          closed_at?: string | null
           created_at?: string | null
           created_by?: string | null
           created_by_initials?: string | null
           created_by_org?: string | null
+          deadline?: string | null
           id?: string
           name?: string
           period_from?: string
           period_to?: string
           snapshot?: Json
+          sort_order?: number
           updated_at?: string | null
           updated_by?: string | null
           updated_by_initials?: string | null
         }
         Update: {
           archived_at?: string | null
+          closed_at?: string | null
           created_at?: string | null
           created_by?: string | null
           created_by_initials?: string | null
           created_by_org?: string | null
+          deadline?: string | null
           id?: string
           name?: string
           period_from?: string
           period_to?: string
           snapshot?: Json
+          sort_order?: number
           updated_at?: string | null
           updated_by?: string | null
           updated_by_initials?: string | null
@@ -860,6 +869,14 @@ export type Database = {
         Args: { _created_by: string; _org: string }
         Returns: boolean
       }
+      close_newsletter_issue: {
+        Args: { _issue_id: string }
+        Returns: undefined
+      }
+      create_deadlined_newsletter_issue: {
+        Args: { _deadline: string; _name: string }
+        Returns: string
+      }
       create_named_newsletter_issue: {
         Args: { _name: string }
         Returns: string
@@ -878,6 +895,14 @@ export type Database = {
       }
       is_active_user: { Args: never; Returns: boolean }
       is_lead: { Args: never; Returns: boolean }
+      newsletter_accepts_contributions: {
+        Args: { _issue_id: string }
+        Returns: boolean
+      }
+      reorder_newsletter_issue: {
+        Args: { _direction: number; _issue_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "lead_admin" | "partner_admin" | "partner_user"

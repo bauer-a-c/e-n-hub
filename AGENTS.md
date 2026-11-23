@@ -32,7 +32,7 @@ use the editor.
 ## Trafo-Hub
 - Theme selection uses a root provider and pre-paint browser-storage bootstrap with semantic CSS tokens; the shared header toggle preserves the preference across navigation without changing account data.
 - Dashboard partner sections use a pure grouping helper and the shared German comparator without mutating stored profiles, keeping grouping and ordering testable.
-- Newsletter issues are created empty via a lead-only database RPC; RLS permits directly assigned contributions with existing ownership-based editing, and exports read current contributions into the sanitized supplied workbook to preserve its layout.
+- Newsletter issues use lead-only RPCs for creation with a deadline, ordering and closure; RLS and a row-locking trigger enforce contribution locks through the end of the Berlin deadline day, preserving ownership rules and lead overrides. Exports read current contributions into the sanitized supplied workbook.
 - Activity creation and list-page editing reuse shared VisitDialog, EventDialog and ProjectDialog modules so validation and persistence stay identical across entry points.
 - Presentation ordering uses shared pure German-label and activity-end-date helpers without mutating cached data; tables and their exports share ordered rows to prevent inconsistent ordering.
 - Workshop agreement warnings share a pure participant-based helper and a clickable popover across all three lists; derive warnings from current agreement data rather than storing a separate flag to avoid stale indicators.

@@ -10,6 +10,21 @@ export const newsletterCategories = ["Information", "Netzwerk", "Wissensaufbau"]
 export const newsletterExportStatus = "Daten vollständig";
 export const emptyNewsletter: NewsletterDraft = { title: "", category: "", status: "Daten vollständig (TRAFO)", comments: "", start_date: null, end_date: null, start_time: null, end_time: null, location: "", additional_info: "", teaser_text: "", target_url: "", graphic_status: "", graphic_path_or_note: "" };
 export const canCreateNewsletterIssue = (role?: Role) => role === "lead_admin";
+type IssueAccess = Pick<NewsletterIssue, "deadline" | "closed_at" | "archived_at">;
+export function newsletterToday(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+export function newsletterDeadlinePassed(issue: Pick<IssueAccess, "deadline">, now = new Date()) {
+  return Boolean(issue.deadline && issue.deadline < newsletterToday(now));
+}
+export function canContributeNewsletter(role: Role | undefined, issue: IssueAccess, now = new Date()) {
+  return Boolean(role && !issue.archived_at && (role === "lead_admin" || (!issue.closed_at && !newsletterDeadlinePassed(issue, now))));
+}
+export function orderedNewsletterIssues(issues: NewsletterIssue[]) {
+  return [...issues].sort((a, b) => a.sort_order - b.sort_order || compareLabels(a.name, b.name) || a.id.localeCompare(b.id));
+}
 export const newsletterGraphicRequested = (item: Pick<NewsletterDraft, "graphic_status">) => item.graphic_status === "BEANTRAGT";
 export function validNewsletterLink(value: string) {
   try { const url = new URL(value.trim()); return ["https:", "http:"].includes(url.protocol) && Boolean(url.hostname) && !/\s/u.test(value.trim()); } catch { return false; }
