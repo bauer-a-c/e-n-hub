@@ -1,5 +1,5 @@
 # Trafo-Hub Roadmap
-- [ ] Newsletter umstellen: Pflichtfelder/Grafikhinweis, frei benannte leere Ausgaben, direkte Beitragsanlage und aktueller Vorlagenexport; Rechte und Speicherung prüfen
+- [x] Newsletter umgestellt: Pflichtfelder/Grafikhinweis, frei benannte leere Ausgaben, direkte Beitragsanlage und aktueller Vorlagenexport; 19 Tests einschließlich echter Partnerrechte, angemeldete Speicherung/Bearbeitung/Wiederaufruf und Excel-Inhalte geprüft; Prüfdaten entfernt
 - [x] Newsletter: Einträge nach Excel-Vorlage, Ausgabe-Erstellung durch Projektlead-Admins, eingeklappte Ausgaben und wiederholbarer Vorlagenexport; angemeldete Speicherung/Wiederaufruf, Partnerrechte und Downloads geprüft; neun Tests bestanden, Excel-Formeln fehlerfrei; Prüfdaten entfernt
 - [x] Zusätzlicher Reiter „Aktivität erfassen“ mit vier Kacheln und bestehenden Eingabemasken; alle vier Masken, bisherige Schaltknöpfe und Speicherung mit Wiederaufruf nach Neuladen angemeldet geprüft; Prüfeintrag archiviert
 - [x] Bezeichnungen in Listen und Auswahlfeldern alphabetisch; Unternehmen nach Name, Aktivitätstabellen nach Enddatum absteigend; 33 Tests sowie angemeldete Auswahllisten, 15 Unternehmen, vier Aktivitätstabellen und Unternehmens-Excel geprüft
