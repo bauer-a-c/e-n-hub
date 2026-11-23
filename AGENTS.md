@@ -37,6 +37,7 @@ use the editor.
 - Table title searches share TitleSearch and pure titleSearch helpers; suggestions and exported rows use the same matching rule to keep the four activity views consistent.
 - New activity forms initialize responsible partners through initialActivityPartners using the signed-in profile's organization; abbreviation display is opt-in on OrgMultiSelect to leave unrelated content forms unchanged.
 - Access control lives in Postgres RLS + security-definer helpers (has_role, can_edit, is_active_user); UI checks are cosmetic only. Why: spec requires DB-level enforcement.
+- Shared dropdowns, organizations and internal settings require an active user for reads; only branding is public, preserving the sign-in logo without exposing internal content.
 - Audit columns (created_by/_initials/_org, updated_*) are set by the set_audit trigger, never by the client. Why: initials must come from login.
 - KPI math lives in pure functions in src/lib/kpi.ts with tests. Why: report and dashboard must show identical numbers.
 - Keep Recharts axes as direct chart children, never inside React fragments; explicit tick colors and nonanimated charts preserve labels in the shared full-card PNG/Excel/PDF capture. Single-card PDFs use a dynamically imported browser PDF library and one aspect-matched page to prevent clipping.
