@@ -903,6 +903,10 @@ export type Database = {
         Args: { _direction: number; _issue_id: string }
         Returns: undefined
       }
+      update_newsletter_issue: {
+        Args: { _deadline: string; _issue_id: string; _name: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "lead_admin" | "partner_admin" | "partner_user"
