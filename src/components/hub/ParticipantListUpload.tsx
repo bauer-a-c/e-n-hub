@@ -103,6 +103,9 @@ export function ParticipantListUpload({ open, onOpenChange, mode, onDone }: { op
         </> : <>
           <DialogHeader><DialogTitle>{withStatus ? "Teilnehmerliste hochladen" : "Excel importieren"}</DialogTitle></DialogHeader>
           {!groups ? <div className="space-y-3">
+            {withStatus && <aside aria-label="Hinweis vor dem Import" className="rounded-sm border border-primary/40 bg-accent p-3 text-sm text-accent-foreground">
+              <strong>Hinweis vor dem Import:</strong> Bitte ergänzen Sie Teilnehmende, die ohne Anmeldung erschienen sind, vor dem Import in der Anmeldeliste mit dem Einladungsstatus „zugesagt“, damit sie korrekt erfasst werden.
+            </aside>}
             <p className="text-sm text-muted-foreground">{withStatus ? "Bitte die unveränderte Excel-Datei aus dem Eventmanager wählen." : "Excel-Liste mit Unternehmen wählen."} Gelesen werden nur die Spalten {(withStatus ? ATTENDANCE_COLUMNS : COMPANY_COLUMNS).join(", ")}{withStatus ? "; nur „zugesagt“ zählt als angemeldet" : ""}. Die Datei, Namen und E-Mail-Adressen werden nicht gespeichert.</p>
             <Input type="file" accept=".xlsx" onChange={(e) => { const file = e.target.files?.[0]; if (file) void read(file); e.target.value = ""; }} />
           </div> : <div className="space-y-3">
