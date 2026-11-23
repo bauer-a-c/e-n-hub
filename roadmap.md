@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] PDF-Export je KPI-Grafik neben PNG ergänzt; angemeldete PDF-Downloads, vollständige Beschriftungen/Legende und bestehenden PNG-Export geprüft
 - [x] Hilfesymbol mit kurzer Kontext-Erklärung bei Unternehmens- und Teilnehmerlisten-Import ergänzen; Öffnen/Schließen in Unternehmen, Workshops und aktiven Veranstaltungen geprüft
 - [x] No-Show-Quote-Dashboard-Baustein endgültig entfernen und prüfen; Teilnahme-Auswertungen unverändert lassen
 - [x] Hinweise an der Glocke in Echtzeit aktualisieren, ohne Hinweisfenster; Empfang ohne Neuladen geprüft

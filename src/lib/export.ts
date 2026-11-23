@@ -1,4 +1,4 @@
-// Excel and image export helpers (browser only).
+// Excel, image and PDF export helpers (browser only).
 import { exportMetadata, type ExportSpec } from "./exportMetadata";
 export { periodFilters, type ExportSpec } from "./exportMetadata";
 export type ExcelSheet = { name: string; rows: Record<string, unknown>[]; images?: { title: string; dataUrl: string }[] };
@@ -52,4 +52,22 @@ export async function elementToImage(el: HTMLElement): Promise<string | null> {
 
 export function imageSize(dataUrl: string): Promise<{ width: number; height: number }> {
   return new Promise((r) => { const i = new Image(); i.onload = () => r({ width: i.naturalWidth, height: i.naturalHeight }); i.onerror = () => r({ width: 1120, height: 800 }); i.src = dataUrl; });
+}
+
+export async function createGraphicPdf(dataUrl: string, size: { width: number; height: number }, title: string) {
+  const { jsPDF } = await import("jspdf");
+  // The shared capture is 2× resolution; preserve its aspect ratio on one page.
+  const width = size.width * 0.375;
+  const height = size.height * 0.375;
+  const pdf = new jsPDF({ orientation: width > height ? "landscape" : "portrait", unit: "pt", format: [width, height], compress: true });
+  pdf.setProperties({ title, creator: "Trafo-Hub" });
+  pdf.addImage(dataUrl, "PNG", 0, 0, width, height);
+  return pdf;
+}
+
+export async function elementToPdf(el: HTMLElement, title: string): Promise<Blob> {
+  const dataUrl = await elementToImage(el);
+  if (!dataUrl) throw new Error("Die Grafik konnte nicht exportiert werden.");
+  const pdf = await createGraphicPdf(dataUrl, await imageSize(dataUrl), title);
+  return pdf.output("blob");
 }

@@ -1,26 +1,40 @@
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Image as ImageIcon } from "lucide-react";
+import { FileDown, Image as ImageIcon, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { progressPercent } from "@/lib/kpi";
-import { download, elementToImage } from "@/lib/export";
+import { download, elementToImage, elementToPdf } from "@/lib/export";
 
 export const C = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
 export function KpiCard({ code, title, value, target, extra, children, chartRef }: { code: string; title: string; value: number; target?: number; extra?: ReactNode; children?: ReactNode; chartRef?: (el: HTMLDivElement | null) => void }) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
   async function save() {
     if (!ref.current) return; const url = await elementToImage(ref.current); if (!url) return;
     download(await (await fetch(url)).blob(), `${code}.png`);
   }
+  async function savePdf() {
+    const el = ref.current;
+    if (!el || pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      download(await elementToPdf(el, `${code} – ${title}`), `${code}.pdf`);
+    } catch {
+      toast.error("PDF-Export fehlgeschlagen. Bitte erneut versuchen.");
+    } finally {
+      setPdfBusy(false);
+    }
+  }
   const pct = target != null ? progressPercent(value, target) : null;
   return (
     <Card ref={(el) => { ref.current = el; chartRef?.(el); }}>
-      <CardHeader className="pb-2"><div className="flex items-start justify-between gap-2">
-        <div><div className="text-xs font-semibold uppercase tracking-wider text-primary">{code}</div><CardTitle className="font-display text-lg font-light">{title}</CardTitle></div>
-        {children && <div className="no-print flex gap-1"><Button size="sm" variant="ghost" onClick={save} title="Als PNG speichern"><ImageIcon className="h-4 w-4" />PNG</Button></div>}
+      <CardHeader className="pb-2"><div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0 flex-1"><div className="text-xs font-semibold uppercase tracking-wider text-primary">{code}</div><CardTitle className="font-display text-lg font-light">{title}</CardTitle></div>
+        {children && <div className="no-print flex shrink-0 gap-1"><Button size="sm" variant="ghost" onClick={save} title="Als PNG speichern"><ImageIcon className="h-4 w-4" />PNG</Button><Button size="sm" variant="ghost" onClick={savePdf} disabled={pdfBusy} aria-busy={pdfBusy} title="Als PDF speichern">{pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}PDF</Button></div>}
       </div></CardHeader>
       <CardContent className="space-y-3">
         <div className="flex items-baseline gap-3"><span className="font-display text-4xl text-primary">{value.toLocaleString("de-DE")}</span>
