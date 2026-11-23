@@ -7,19 +7,21 @@ const client = (token?: string) => {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, ...(token ? { global: { headers: { Authorization: `Bearer ${token}` } } } : {}) });
 };
 describe.skipIf(!configured)("Newsletter live permissions", () => {
-  it("all active partners create entries, only lead admins assign open entries, and issued entries remain protected", async () => {
+  it("partners create assigned entries and edit their own, only leads create empty issues", async () => {
     const partner = client(partnerToken), lead = client(leadToken);
     const anonymous = await client().from("newsletter_items").select("id"); expect(anonymous.data ?? []).toEqual([]);
-    const created = await partner.from("newsletter_items").insert({ title: "Newsletter Rechteprüfung – bitte entfernen", category: "Information", teaser_text: "Integrationstest" }).select("*").single();
+    const denied = await partner.rpc("create_named_newsletter_issue", { _name: "Unberechtigte Ausgabe" }); expect(denied.error).not.toBeNull();
+    const issue = await lead.rpc("create_named_newsletter_issue", { _name: "Newsletter Rechteprüfung – bitte entfernen" }); expect(issue.error).toBeNull();
+    const entries = await partner.from("newsletter_items").select("id").eq("issue_id", issue.data); expect(entries.data).toEqual([]);
+    const fields = { title: "Newsletter Rechteprüfung – bitte entfernen", category: "Information", start_date: "2026-12-01", end_date: "2026-12-03", target_url: "https://example.org", graphic_status: "NEIN" };
+    const unassigned = await partner.from("newsletter_items").insert(fields); expect(unassigned.error).not.toBeNull();
+    const missingLink = await partner.from("newsletter_items").insert({ ...fields, issue_id: issue.data, target_url: "" }); expect(missingLink.error).not.toBeNull();
+    const missingGraphic = await partner.from("newsletter_items").insert({ ...fields, issue_id: issue.data, graphic_status: "JA" }); expect(missingGraphic.error).not.toBeNull();
+    const created = await partner.from("newsletter_items").insert({ ...fields, issue_id: issue.data }).select("*").single();
     expect(created.error).toBeNull(); if (!created.data) throw new Error("No created item");
-    expect(created.data["created_by_initials"]).toBe("TST");
     const id = created.data["id"] as string;
+    expect(created.data["issue_id"]).toBe(issue.data);
     const updated = await partner.from("newsletter_items").update({ comments: "Eigene Bearbeitung" }).eq("id", id).select("comments").single(); expect(updated.data?.["comments"]).toBe("Eigene Bearbeitung");
-    const denied = await partner.rpc("create_newsletter_issue", { _item_ids: [id], _from: "2026-12-01", _to: "2026-12-31" }); expect(denied.error).not.toBeNull();
-    const issue = await lead.rpc("create_newsletter_issue", { _item_ids: [id], _from: "2026-12-01", _to: "2026-12-31" }); expect(issue.error).toBeNull();
-    const readback = await partner.from("newsletter_items").select("issue_id").eq("id", id).single(); expect(readback.data?.["issue_id"]).toBe(issue.data);
-    const again = await lead.rpc("create_newsletter_issue", { _item_ids: [id], _from: "2026-12-01", _to: "2026-12-31" }); expect(again.error).not.toBeNull();
-    const protectedWrite = await partner.from("newsletter_items").update({ title: "Changed" }).eq("id", id).select("id"); expect(protectedWrite.data ?? []).toEqual([]);
-    const saved = await lead.from("newsletter_issues").select("snapshot").eq("id", issue.data).single(); expect(saved.data?.["snapshot"]).toMatchObject([{ title: "Newsletter Rechteprüfung – bitte entfernen", comments: "Eigene Bearbeitung" }]);
+    const moved = await partner.from("newsletter_items").update({ issue_id: null }).eq("id", id); expect(moved.error).not.toBeNull();
   });
 });

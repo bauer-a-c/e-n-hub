@@ -7,7 +7,7 @@ export const newsletterQuery = queryOptions({
   queryFn: async () => {
     const [items, issues, people] = await Promise.all([
       supabase.from("newsletter_items").select("*").is("archived_at", null),
-      supabase.from("newsletter_issues").select("*").order("period_to", { ascending: false }),
+      supabase.from("newsletter_issues").select("*").is("archived_at", null).order("name"),
       supabase.from("profiles").select("id, initials, full_name"),
     ]);
     if (items.error) throw items.error; if (issues.error) throw issues.error; if (people.error) throw people.error;

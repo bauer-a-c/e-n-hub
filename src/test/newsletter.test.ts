@@ -1,16 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { canCreateNewsletterIssue, emptyNewsletter, orderedNewsletterItems, validateNewsletter, wordCount, type NewsletterItem } from "@/lib/newsletter";
-
+import { canCreateNewsletterIssue, emptyNewsletter, newsletterGraphicRequested, newsletterIssueTitle, orderedNewsletterItems, validateNewsletter, wordCount, type NewsletterItem } from "@/lib/newsletter";
+const valid = { ...emptyNewsletter, title: "Workshop", category: "Information", start_date: "2026-12-01", end_date: "2026-12-03", target_url: "https://example.org", graphic_status: "NEIN" };
 describe("Newsletter", () => {
-  it("only project lead admins create issues", () => { expect(canCreateNewsletterIssue("lead_admin")).toBe(true); expect(canCreateNewsletterIssue("partner_admin")).toBe(false); expect(canCreateNewsletterIssue("partner_user")).toBe(false); });
+  it("only project lead admins create empty issues", () => { expect(canCreateNewsletterIssue("lead_admin")).toBe(true); expect(canCreateNewsletterIssue("partner_admin")).toBe(false); expect(canCreateNewsletterIssue("partner_user")).toBe(false); });
+  it("uses free issue names without automatic months", () => { expect(newsletterIssueTitle({ name: "Sonderausgabe KI" })).toBe("Sonderausgabe KI"); });
   it("automatically counts teaser words", () => { expect(wordCount("Ein kurzer\nText mit  fünf Wörtern")).toBe(6); expect(wordCount("  ")).toBe(0); });
-  it("allows undated information as in the template", () => { expect(validateNewsletter({ ...emptyNewsletter, title: "Mobilitätsnavigator" })).toBeNull(); });
-  it("requires a title", () => { expect(validateNewsletter(emptyNewsletter)).not.toBeNull(); });
-  it("rejects unsafe target links", () => { expect(validateNewsletter({ ...emptyNewsletter, title: "Workshop", target_url: "javascript:alert(1)" })).not.toBeNull(); expect(validateNewsletter({ ...emptyNewsletter, title: "Workshop", target_url: "https://example.org" })).toBeNull(); });
-  it("rejects reversed date ranges", () => { expect(validateNewsletter({ ...emptyNewsletter, title: "Workshop", start_date: "2026-12-03", end_date: "2026-12-01" })).not.toBeNull(); });
-  it("orders dated contributions by end date without mutating input", () => {
-    const a = { ...emptyNewsletter, id: "a", start_date: "2026-12-01", end_date: "2026-12-05" } as NewsletterItem;
-    const b = { ...emptyNewsletter, id: "b", start_date: "2026-12-03" } as NewsletterItem;
+  it("accepts complete contributions", () => { expect(validateNewsletter(valid)).toBeNull(); });
+  it("requires title", () => { expect(validateNewsletter({ ...valid, title: "" })).not.toBeNull(); });
+  it("requires category", () => { expect(validateNewsletter({ ...valid, category: "" })).not.toBeNull(); });
+  it("requires start date", () => { expect(validateNewsletter({ ...valid, start_date: null })).not.toBeNull(); });
+  it("requires end date", () => { expect(validateNewsletter({ ...valid, end_date: null })).not.toBeNull(); });
+  it("requires target link", () => { expect(validateNewsletter({ ...valid, target_url: "" })).not.toBeNull(); });
+  it("rejects unsafe target links", () => { expect(validateNewsletter({ ...valid, target_url: "javascript:alert(1)" })).not.toBeNull(); });
+  it("requires explicit graphic choice", () => { expect(emptyNewsletter.graphic_status).toBe(""); expect(validateNewsletter({ ...valid, graphic_status: "" })).not.toBeNull(); });
+  it("requires graphic link for Ja", () => { expect(validateNewsletter({ ...valid, graphic_status: "JA" })).not.toBeNull(); expect(validateNewsletter({ ...valid, graphic_status: "JA", graphic_path_or_note: "https://example.org/graphic" })).toBeNull(); });
+  it("rejects unsafe graphic links", () => { expect(validateNewsletter({ ...valid, graphic_status: "JA", graphic_path_or_note: "javascript:alert(1)" })).not.toBeNull(); });
+  it("Beantragt needs no graphic link and activates warning", () => { expect(validateNewsletter({ ...valid, graphic_status: "BEANTRAGT" })).toBeNull(); expect(newsletterGraphicRequested({ graphic_status: "BEANTRAGT" })).toBe(true); expect(newsletterGraphicRequested({ graphic_status: "JA" })).toBe(false); expect(newsletterGraphicRequested({ graphic_status: "NEIN" })).toBe(false); });
+  it("rejects reversed date ranges", () => { expect(validateNewsletter({ ...valid, start_date: "2026-12-03", end_date: "2026-12-01" })).not.toBeNull(); });
+  it("orders contributions by end date without mutating input", () => {
+    const a = { ...valid, id: "a", end_date: "2026-12-05" } as NewsletterItem;
+    const b = { ...valid, id: "b" } as NewsletterItem;
     const source = [b, a]; expect(orderedNewsletterItems(source).map((item) => item.id)).toEqual(["a", "b"]); expect(source[0]).toBe(b);
   });
 });

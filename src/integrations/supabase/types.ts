@@ -355,6 +355,7 @@ export type Database = {
           created_by_initials: string | null
           created_by_org: string | null
           id: string
+          name: string
           period_from: string
           period_to: string
           snapshot: Json
@@ -369,8 +370,9 @@ export type Database = {
           created_by_initials?: string | null
           created_by_org?: string | null
           id?: string
-          period_from: string
-          period_to: string
+          name?: string
+          period_from?: string
+          period_to?: string
           snapshot?: Json
           updated_at?: string | null
           updated_by?: string | null
@@ -383,6 +385,7 @@ export type Database = {
           created_by_initials?: string | null
           created_by_org?: string | null
           id?: string
+          name?: string
           period_from?: string
           period_to?: string
           snapshot?: Json
@@ -856,6 +859,10 @@ export type Database = {
       can_edit: {
         Args: { _created_by: string; _org: string }
         Returns: boolean
+      }
+      create_named_newsletter_issue: {
+        Args: { _name: string }
+        Returns: string
       }
       create_newsletter_issue: {
         Args: { _from: string; _item_ids: string[]; _to: string }

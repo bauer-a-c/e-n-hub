@@ -127,6 +127,13 @@
       "when": 1795444201627,
       "tag": "0017_newsletter_items_and_issues",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795445620708,
+      "tag": "0018_newsletter_named_issues_direct_entries",
+      "breakpoints": true
     }
   ]
 }
