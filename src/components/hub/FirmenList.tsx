@@ -1,9 +1,11 @@
+import { CoopWarning } from "@/components/hub/CoopWarning";
+import { missingWorkshopAgreements } from "@/lib/coopWarning";
 import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { Link } from "@tanstack/react-router";
 import { wzSection } from "@/lib/wz";
 import { useWz } from "@/lib/useWz";
 import { useMemo, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Download, Plus, Upload } from "lucide-react";
 import { ParticipantListUpload } from "@/components/hub/ParticipantListUpload";
@@ -23,6 +25,15 @@ const ALL = "__all";
 export function FirmenList() {
   const { data: me } = useMe(); const qc = useQueryClient();
   const { data: companies = [] } = useCompanies();
+  const { data: workshops = [] } = useQuery({
+    queryKey: ["events", "workshop-agreements"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("events").select("kind, attendance(company_id, attended)").eq("kind", "workshop").is("archived_at", null);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const missingAgreementIds = new Set(workshops.flatMap((workshop) => missingWorkshopAgreements(workshop, companies).map((company) => company.id)));
   const [q, setQ] = useState(""); const [open, setOpen] = useState(false); const [imp, setImp] = useState(false);
   const [flt, setFlt] = useState({ industry: ALL, org_type: ALL, size: ALL, status: ALL });
   const { options: industries } = useWz();
@@ -60,7 +71,7 @@ export function FirmenList() {
           <TableBody>{rows.map((c) => (
             <TableRow key={c.id}>
               <TableCell className="font-mono text-xs">{c.company_no}</TableCell>
-              <TableCell><Link to="/firmen/$id" params={{ id: c.id }} className="text-primary hover:underline">{c.name}</Link></TableCell>
+              <TableCell><Link to="/firmen/$id" params={{ id: c.id }} className="text-primary hover:underline">{c.name}</Link>{missingAgreementIds.has(c.id) && <CoopWarning companies={[c]} companyView />}</TableCell>
               <TableCell>{c.city}{c.place ? ` ${c.place}` : ""}</TableCell><TableCell>{c.industry}</TableCell><TableCell>{c.org_type}</TableCell><TableCell>{c.size}</TableCell>
               <TableCell><Badge variant={c.status === "geprüft" ? "default" : "outline"}>{c.status}</Badge>
                 {me?.role === "lead_admin" && c.status !== "geprüft" && findDupes(companies, c).length > 0 && <Badge variant="destructive" className="ml-1" title={findDupes(companies, c).map((x) => `${x.name} (${x.company_no})`).join("; ")}>Mögliche Dublette</Badge>}</TableCell>

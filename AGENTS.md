@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Trafo-Hub
+- Workshop agreement warnings share a pure participant-based helper and a clickable popover across all three lists; derive warnings from current agreement data rather than storing a separate flag to avoid stale indicators.
 - Project update notes are optional persisted text submitted only for edits; an empty note clears the indicator, so creation remains unchanged.
 - Account deletion uses an authenticated lead-only server function with self-deletion protection and hard auth deletion; profile cascades clean notices while activity audit snapshots remain intact, preserving project records.
 - Excel import entry points share a mode-specific ImportHelp popover using parser constants for required columns, so explanations match each import without changing its behavior.

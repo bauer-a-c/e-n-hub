@@ -1,3 +1,5 @@
+import { CoopWarning } from "@/components/hub/CoopWarning";
+import { missingWorkshopAgreements } from "@/lib/coopWarning";
 import { TitleSearch } from "@/components/hub/TitleSearch";
 import { matchesTitle } from "@/lib/titleSearch";
 import { useExtraColumns } from "@/components/hub/ExtraColumns";
@@ -7,7 +9,7 @@ import { AttendanceTab, emptyAttFilter, type AttFilter } from "@/components/hub/
 import { ActivityDetail } from "@/components/hub/ActivityDetail";
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
-import { fmtDate, lastChange, useOrgs } from "@/lib/hub";
+import { fmtDate, lastChange, useOrgs, useCompanies } from "@/lib/hub";
 import { useAllData } from "@/lib/useKpi";
 import { exportExcel, periodFilters } from "@/lib/export";
 import { PageHeader, Empty } from "@/components/hub/PageHeader";
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/aktivitaeten")({
 });
 
 function Page() {
-  const { data } = useAllData(); const orgs = useOrgs();
+  const { data } = useAllData(); const orgs = useOrgs(); const { data: companies = [] } = useCompanies();
   const [f, setF] = useState<Filter>({}); const [kind, setKind] = useState("__all"); const [ini, setIni] = useState("__all"); const [open, setOpen] = useState<any | null>(null);
   const [titleQuery, setTitleQuery] = useState("");
   const [tab, setTab] = useState<"list" | "att">("list"); const [af, setAf] = useState<AttFilter>(emptyAttFilter);
@@ -56,7 +58,7 @@ function Page() {
       <div className="mb-3 flex justify-end">{xc.controls}</div>
       {rows.length === 0 ? <Empty>Keine Aktivitäten für die gewählten Filter.</Empty> : (
         <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Art</TableHead><TableHead>Aktivität</TableHead><TableHead>Unternehmen</TableHead><TableHead>Details</TableHead><TableHead>Partner</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead>{xc.heads}</TableRow></TableHeader>
-          <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.date)}</TableCell><TableCell><Badge variant="outline">{r.art}</Badge></TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setOpen(r)}>{r.art === "Unternehmensbesuch" ? `Besuch: ${r.titel}` : r.titel}</button></TableCell><TableCell>{r.att ? <AttendanceCompanies attendance={r.att} companies={data?.companies ?? []} fallbackIds={(r as any).companyIds ?? [r.companyId]} /> : r.companyId ? <Link to="/firmen/$id" params={{ id: r.companyId }} className="text-primary hover:underline">{data?.companies.find((c) => c.id === r.companyId)?.name}</Link> : "–"}</TableCell><TableCell className="max-w-sm text-xs text-muted-foreground">{r.detail}</TableCell><TableCell>{code(r.org)}</TableCell><TableCell>{r.kuerzel}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r.raw)}</TableCell>{xc.cells(r)}</TableRow>)}</TableBody></Table>)}
+          <TableBody>{rows.map((r) => <TableRow key={r.id}><TableCell>{fmtDate(r.date)}</TableCell><TableCell><Badge variant="outline">{r.art}</Badge></TableCell><TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setOpen(r)}>{r.art === "Unternehmensbesuch" ? `Besuch: ${r.titel}` : r.titel}</button>{r.art === "Workshop" && <CoopWarning companies={missingWorkshopAgreements(r.raw, companies)} />}</TableCell><TableCell>{r.att ? <AttendanceCompanies attendance={r.att} companies={data?.companies ?? []} fallbackIds={(r as any).companyIds ?? [r.companyId]} /> : r.companyId ? <Link to="/firmen/$id" params={{ id: r.companyId }} className="text-primary hover:underline">{data?.companies.find((c) => c.id === r.companyId)?.name}</Link> : "–"}</TableCell><TableCell className="max-w-sm text-xs text-muted-foreground">{r.detail}</TableCell><TableCell>{code(r.org)}</TableCell><TableCell>{r.kuerzel}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(r.raw)}</TableCell>{xc.cells(r)}</TableRow>)}</TableBody></Table>)}
       </>}
       <ActivityDetail title={open ? `${open.art}: ${open.titel}` : ""} raw={open?.raw ?? null} onClose={() => setOpen(null)} />
     </>

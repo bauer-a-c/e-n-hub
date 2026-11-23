@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] Warnhinweise bei Workshop-Teilnahme ohne Kooperationsvereinbarung in Aktivitäten, Workshops & Veranstaltungen und Unternehmen; Regeln durch Tests und klickbare Hinweise angemeldet in allen drei Übersichten geprüft
 - [x] Restrict the three selected shared-data read policies to active users, preserving public sign-in branding; verify anonymous, unapproved and approved access.
 - [x] Update-Freitext nur beim Bearbeiten von Projekten/Skizzen; Speicherung, Hinweis nach Neuladen und Entfernen des Hinweises geprüft
 - [x] Nutzer vollständig löschen: Projektlead-Rechte, Bestätigung und Eigenschutz geprüft; Testkonto auch nach Neuladen entfernt, erfasste Aktivitäten bleiben unberührt
