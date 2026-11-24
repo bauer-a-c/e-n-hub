@@ -326,6 +326,7 @@ export type Database = {
       kpi_targets: {
         Row: {
           code: string
+          data_label: string | null
           kind: string
           name: string
           sort: number | null
@@ -333,6 +334,7 @@ export type Database = {
         }
         Insert: {
           code: string
+          data_label?: string | null
           kind: string
           name: string
           sort?: number | null
@@ -340,6 +342,7 @@ export type Database = {
         }
         Update: {
           code?: string
+          data_label?: string | null
           kind?: string
           name?: string
           sort?: number | null

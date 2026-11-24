@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/kpi")({
 
 function Page() {
   const [f, setF] = useState<Filter>({}); const [busy, setBusy] = useState(false); const { data: me } = useMe();
-  const board = useKpiBoard(f, { regional: true });
+  const board = useKpiBoard(f, { regional: true, editRegional: me?.role === "lead_admin" });
   return (
     <>
       <PageHeader title="KPI-Verwaltung" subtitle="Projekt-KPIs berechnen sich automatisch. Regionale KPIs werden gepflegt. Fortschritt = Anteil am Zielwert." actions={<Button variant="outline" disabled={busy} onClick={async () => { setBusy(true); try { await board.exportXlsx(); } finally { setBusy(false); } }}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}{busy ? "Excel wird vorbereitet …" : "Excel mit Grafiken"}</Button>} />
@@ -44,7 +44,7 @@ function LeadTools() {
   }
   async function addRegional() {
     if (!rv.year || rv.value === undefined || rv.value === "") return void toast.error("Jahr und Wert angeben.");
-    const { error } = await supabase.from("regional_values").upsert({ code: rv.code, year: Number(rv.year), value: Number(rv.value), data_label: rv.data_label?.trim() || null, source: rv.source || null, as_of: rv.as_of || null }, { onConflict: "code,year" });
+    const { error } = await supabase.from("regional_values").upsert({ code: rv.code, year: Number(rv.year), value: Number(rv.value), source: rv.source || null, as_of: rv.as_of || null }, { onConflict: "code,year" });
     if (error) toast.error(error.message); else { toast.success("Wert gespeichert."); qc.invalidateQueries({ queryKey: ["alldata"] }); }
   }
   async function delRegional(id: string) { await supabase.from("regional_values").delete().eq("id", id); qc.invalidateQueries({ queryKey: ["alldata"] }); }
@@ -60,12 +60,11 @@ function LeadTools() {
           <Input placeholder="Jahr" type="number" value={rv.year ?? ""} onChange={(e) => setRv({ ...rv, year: e.target.value })} />
           <Input placeholder="Wert" type="number" step="any" value={rv.value ?? ""} onChange={(e) => setRv({ ...rv, value: e.target.value })} />
           <Input placeholder="Quelle" value={rv.source ?? ""} onChange={(e) => setRv({ ...rv, source: e.target.value })} />
-          <label className="col-span-2 text-sm">Daten<Input placeholder="z. B. Anteil an Beschäftigung" value={rv.data_label ?? ""} onChange={(e) => setRv({ ...rv, data_label: e.target.value })} /></label>
           <label className="text-sm">Stand<Input type="date" value={rv.as_of ?? ""} onChange={(e) => setRv({ ...rv, as_of: e.target.value })} /></label>
           <Button className="self-end" onClick={addRegional}>Speichern</Button>
         </div>
-        <Table><TableHeader><TableRow><TableHead>KPI</TableHead><TableHead>Jahr</TableHead><TableHead>Wert</TableHead><TableHead>Daten</TableHead><TableHead>Quelle</TableHead><TableHead /></TableRow></TableHeader>
-          <TableBody>{data.regional.map((r) => <TableRow key={r.id}><TableCell>{r.code}</TableCell><TableCell>{r.year}</TableCell><TableCell>{Number(r.value).toLocaleString("de-DE")}</TableCell><TableCell className="max-w-48 whitespace-normal break-words">{r.data_label}</TableCell><TableCell>{r.source}</TableCell><TableCell><Button size="sm" variant="ghost" onClick={() => delRegional(r.id)}>Löschen</Button></TableCell></TableRow>)}</TableBody></Table>
+        <Table><TableHeader><TableRow><TableHead>KPI</TableHead><TableHead>Jahr</TableHead><TableHead>Wert</TableHead><TableHead>Quelle</TableHead><TableHead /></TableRow></TableHeader>
+          <TableBody>{data.regional.map((r) => <TableRow key={r.id}><TableCell>{r.code}</TableCell><TableCell>{r.year}</TableCell><TableCell>{Number(r.value).toLocaleString("de-DE")}</TableCell><TableCell>{r.source}</TableCell><TableCell><Button size="sm" variant="ghost" onClick={() => delRegional(r.id)}>Löschen</Button></TableCell></TableRow>)}</TableBody></Table>
       </CardContent></Card>
     </div>
   );

@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] RKPI-Datenart an Kacheln verschoben, Stift-Popover für Projektlead-Admins; gemeinsame Beschriftung für Diagramme und Exporte, zehn Tests und angemeldete Speicherung/Wiederaufruf geprüft, ursprüngliche Daten wiederhergestellt
 - [x] Regionale KPIs: Freitext „Daten“ gespeichert, in Grafiken und Exporten angezeigt; angemeldete Speicherung/Wiederaufruf für Linien- und Balkendiagramm sowie PNG/PDF/Excel geprüft, Prüfwerte entfernt
 - [x] Dashboard-Baustein „Projektbeirat“ ohne Organisationsgruppen mit separater Mitgliederpflege und Nachnamensortierung; 13 Tests sowie angemeldete Speicherung, Dashboard-Auswahl und Wiederaufruf geprüft, Prüfmitglied entfernt und ursprüngliches Dashboard wiederhergestellt
 - [x] Unternehmensprüfung: „Nicht freigeben“ mit bestätigtem Löschen oder direktem Zusammenführen; gemeinsame Workshops/Projekte erhalten, Teilnahme-Dubletten summieren; sechs echte Zugriff-/Persistenztests und angemeldete Lösch-/Zusammenführungsabläufe geprüft

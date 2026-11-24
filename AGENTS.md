@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Trafo-Hub
-- Regional KPI data descriptions are optional per-year values; cards and Excel summaries use the latest year's label, while chart tooltips use each point's label, preserving historical meaning and existing access rules.
+- Regional KPI data descriptions are optional KPI-level metadata edited through card popovers; cards, all years' tooltips and exports share kpi_targets.data_label, preserving existing access rules and keeping annual value entry separate.
 - Audit presentation uses pure snapshot diffs and Berlin-day grouping; user-scoped detail reads reuse read-only dialogs, with deleted-record snapshots, preserving existing access rules.
 - Hub-wide search uses a user-scoped, paginated browser query through existing RLS and a pure German-sorted index; shared read-only detail dialogs prevent search from bypassing edit rules.
 - Theme selection uses a root provider and pre-paint browser-storage bootstrap with semantic CSS tokens; the shared header toggle preserves the preference across navigation without changing account data.

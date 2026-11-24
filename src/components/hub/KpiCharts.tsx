@@ -10,7 +10,7 @@ import { download, elementToImage, elementToPdf } from "@/lib/export";
 
 export const C = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
-export function KpiCard({ code, title, value, target, extra, children, chartRef }: { code: string; title: string; value: number; target?: number; extra?: ReactNode; children?: ReactNode; chartRef?: (el: HTMLDivElement | null) => void }) {
+export function KpiCard({ code, title, value, target, extra, children, chartRef, headerActions }: { code: string; title: string; value: number; target?: number; extra?: ReactNode; children?: ReactNode; chartRef?: (el: HTMLDivElement | null) => void; headerActions?: ReactNode }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
   async function save() {
@@ -34,7 +34,7 @@ export function KpiCard({ code, title, value, target, extra, children, chartRef 
     <Card ref={(el) => { ref.current = el; chartRef?.(el); }}>
       <CardHeader className="pb-2"><div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1"><div className="text-xs font-semibold uppercase tracking-wider text-primary">{code}</div><CardTitle className="font-display text-lg font-light">{title}</CardTitle></div>
-        {children && <div className="no-print flex shrink-0 gap-1"><Button size="sm" variant="ghost" onClick={save} title="Als PNG speichern"><ImageIcon className="h-4 w-4" />PNG</Button><Button size="sm" variant="ghost" onClick={savePdf} disabled={pdfBusy} aria-busy={pdfBusy} title="Als PDF speichern">{pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}PDF</Button></div>}
+        {(children || headerActions) && <div className="no-print flex shrink-0 gap-1">{headerActions}{children && <><Button size="sm" variant="ghost" onClick={save} title="Als PNG speichern"><ImageIcon className="h-4 w-4" />PNG</Button><Button size="sm" variant="ghost" onClick={savePdf} disabled={pdfBusy} aria-busy={pdfBusy} title="Als PDF speichern">{pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}PDF</Button></>}</div>}
       </div></CardHeader>
       <CardContent className="space-y-3">
         <div className="flex items-baseline gap-3"><span className="font-display text-4xl text-primary">{value.toLocaleString("de-DE")}</span>
