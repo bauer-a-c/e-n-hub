@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated")({
 
 const NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, parent: null },
-  { to: "/aktivitaet-erfassen", label: "Aktivität erfassen", icon: Plus, parent: "/dashboard" },
+  { to: "/aktivitaet-erfassen", label: "Aktivität erfassen", icon: Plus, parent: null },
   { to: "/aktivitaeten", label: "Aktivitäten", icon: List, parent: null },
   { to: "/besuche", label: "Unternehmensbesuche", icon: Building2, parent: "/aktivitaeten" },
   { to: "/veranstaltungen", label: "Workshops & Veranstaltungen", icon: CalendarDays, parent: "/aktivitaeten" },
