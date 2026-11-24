@@ -705,6 +705,7 @@ export type Database = {
         Row: {
           as_of: string | null
           code: string
+          data_label: string | null
           id: string
           source: string | null
           value: number
@@ -713,6 +714,7 @@ export type Database = {
         Insert: {
           as_of?: string | null
           code: string
+          data_label?: string | null
           id?: string
           source?: string | null
           value: number
@@ -721,6 +723,7 @@ export type Database = {
         Update: {
           as_of?: string | null
           code?: string
+          data_label?: string | null
           id?: string
           source?: string | null
           value?: number

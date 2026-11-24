@@ -15,7 +15,8 @@ export function useKpiBoard(filter: Filter, opts: { regional?: boolean; charts?:
   const t = (c: string) => k.target(c);
   const name = (c: string) => k.targets.find((x) => x.code === c)?.name ?? c;
   const ch = opts.charts !== false;
-  const latest = (code: string) => { const vals = k.raw.regional.filter((r) => r.code === code); return vals.length ? Number(vals[vals.length - 1]!.value) : 0; };
+  const latestRow = (code: string) => k.raw.regional.filter((r) => r.code === code).at(-1);
+  const latest = (code: string) => Number(latestRow(code)?.value ?? 0);
   const rows = [
     { KPI: "PKPI1", Name: name("PKPI1"), Wert: k.p1.value, Ziel: t("PKPI1") },
     { KPI: "PKPI2", Name: name("PKPI2"), Wert: k.p2.value, Ziel: t("PKPI2") },
@@ -23,7 +24,7 @@ export function useKpiBoard(filter: Filter, opts: { regional?: boolean; charts?:
     { KPI: "PKPI4", Name: name("PKPI4"), Wert: k.p4.value, Ziel: t("PKPI4"), Zusatz: `Teilnehmende: ${k.p4.participants}; Zufriedenheit: ${k.p4.satisfaction != null ? `${k.p4.satisfaction} ★` : "–"}` },
     { KPI: "PKPI5", Name: name("PKPI5"), Wert: k.p5.value, Ziel: t("PKPI5"), Zusatz: `Fördersumme: ${eur(k.p5.funding)}` },
     { KPI: "PKPI6", Name: name("PKPI6"), Wert: k.p6.value, Ziel: t("PKPI6"), Zusatz: k.p6.series.slice(0, 5).map((s) => `${s.name} (${s.value})`).join(", ") },
-    ...(opts.regional ? ["RKPI1", "RKPI2", "RKPI3", "RKPI4", "RKPI5", "RKPI6"].map((c) => ({ KPI: c, Name: name(c), Wert: latest(c), Ziel: t(c) })) : []),
+    ...(opts.regional ? ["RKPI1", "RKPI2", "RKPI3", "RKPI4", "RKPI5", "RKPI6"].map((c) => ({ KPI: c, Name: name(c), Wert: latest(c), Ziel: t(c), Daten: latestRow(c)?.data_label ?? "" })) : []),
   ];
   const node = (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -34,10 +35,11 @@ export function useKpiBoard(filter: Filter, opts: { regional?: boolean; charts?:
       <KpiCard code="PKPI5" title={name("PKPI5")} value={k.p5.value} target={t("PKPI5")} extra={`Fördersumme: ${eur(k.p5.funding)}`} chartRef={reg("PKPI5")}>{ch && <Bars data={k.p5.series} keys={["value"]} x="name" />}</KpiCard>
       <KpiCard code="PKPI6" title={name("PKPI6")} value={k.p6.value} target={t("PKPI6")} extra="Nennungen, anonymisiert" chartRef={reg("PKPI6")}>{ch && <Bars data={k.p6.series} keys={["value"]} x="name" horizontal />}</KpiCard>
       {opts.regional && ["RKPI1", "RKPI2", "RKPI3", "RKPI4", "RKPI5", "RKPI6"].map((c) => {
-        const data = k.raw.regional.filter((r) => r.code === c).map((r) => ({ year: r.year, value: Number(r.value), name: String(r.year) }));
-        const last = k.raw.regional.filter((r) => r.code === c).at(-1);
-        return <KpiCard key={c} code={c} title={name(c)} value={latest(c)} target={t(c)} extra={last ? `Stand ${last.year}${last.source ? ` · Quelle: ${last.source}` : ""}` : "Noch keine Werte gepflegt"} chartRef={reg(c)}>
-          {ch && (BAR_RKPI.has(c) ? <Bars data={data} keys={["value"]} x="name" /> : <Lines data={data} />)}</KpiCard>;
+        const data = k.raw.regional.filter((r) => r.code === c).map((r) => ({ year: r.year, value: Number(r.value), name: String(r.year), data_label: r.data_label }));
+        const last = latestRow(c);
+        const dataLabel = last?.data_label?.trim() || "Wert";
+        return <KpiCard key={c} code={c} title={name(c)} value={latest(c)} target={t(c)} extra={last ? <><div className="break-words">{last.data_label}</div><div>{`Stand ${last.year}${last.source ? ` · Quelle: ${last.source}` : ""}`}</div></> : "Noch keine Werte gepflegt"} chartRef={reg(c)}>
+          {ch && (BAR_RKPI.has(c) ? <Bars data={data} keys={["value"]} x="name" valueName={dataLabel} /> : <Lines data={data} valueName={dataLabel} />)}</KpiCard>;
       })}
     </div>
   );
