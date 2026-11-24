@@ -20,16 +20,16 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 const NAV = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/aktivitaeten", label: "Aktivitäten", icon: List },
-  { to: "/aktivitaet-erfassen", label: "Aktivität erfassen", icon: Plus },
-  { to: "/besuche", label: "Unternehmensbesuche", icon: Building2 },
-  { to: "/veranstaltungen", label: "Workshops & Veranstaltungen", icon: CalendarDays },
-  { to: "/projekte", label: "Projekte & Skizzen", icon: FolderKanban },
-  { to: "/firmen", label: "Unternehmen", icon: Factory },
-  { to: "/newsletter", label: "Newsletter", icon: Mail },
-  { to: "/kpi", label: "KPI-Verwaltung", icon: BarChart3 },
-  { to: "/berichte", label: "Berichte", icon: FileText },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, parent: null },
+  { to: "/aktivitaet-erfassen", label: "Aktivität erfassen", icon: Plus, parent: "/dashboard" },
+  { to: "/aktivitaeten", label: "Aktivitäten", icon: List, parent: null },
+  { to: "/besuche", label: "Unternehmensbesuche", icon: Building2, parent: "/aktivitaeten" },
+  { to: "/veranstaltungen", label: "Workshops & Veranstaltungen", icon: CalendarDays, parent: "/aktivitaeten" },
+  { to: "/projekte", label: "Projekte & Skizzen", icon: FolderKanban, parent: "/aktivitaeten" },
+  { to: "/firmen", label: "Unternehmen", icon: Factory, parent: null },
+  { to: "/newsletter", label: "Newsletter", icon: Mail, parent: null },
+  { to: "/kpi", label: "KPI-Verwaltung", icon: BarChart3, parent: null },
+  { to: "/berichte", label: "Berichte", icon: FileText, parent: null },
 ] as const;
 
 function Layout() {
@@ -54,11 +54,26 @@ function Layout() {
         <div className="border-b p-5"><Logo className="h-10" /></div>
         <HubSearch key={me.user.id} userId={me.user.id} areas={isAdmin(me.role) ? [...NAV, { to: "/admin", label: "Administration" }] : NAV} />
         <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
-          {NAV.map((n) => (
-            <Link key={n.to} to={n.to} className="flex items-center gap-3 rounded-sm px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground font-semibold" }}>
-              <n.icon className="h-4 w-4" />{n.label}
-            </Link>
-          ))}
+          <ul className="space-y-0.5">
+            {NAV.filter((n) => n.parent === null).map((n) => (
+              <li key={n.to}>
+                <Link to={n.to} activeOptions={{ exact: true }} className="flex items-center gap-3 rounded-sm px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground font-semibold" }}>
+                  <n.icon className="h-4 w-4 shrink-0" /><span>{n.label}</span>
+                </Link>
+                {NAV.some((child) => child.parent === n.to) && (
+                  <ul className="mb-2 ml-5 space-y-0.5 border-l border-sidebar-border pl-2">
+                    {NAV.filter((child) => child.parent === n.to).map((child) => (
+                      <li key={child.to}>
+                        <Link to={child.to} activeOptions={{ exact: true }} className="flex items-center gap-2 rounded-sm px-2 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground font-semibold" }}>
+                          <child.icon className="h-3.5 w-3.5 shrink-0" /><span className="min-w-0 break-words">{child.label}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
           {isAdmin(me.role) && (
             <Link to="/admin" className="flex items-center gap-3 rounded-sm px-3 py-2 text-sm hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground font-semibold" }}>
               <Settings className="h-4 w-4" />Administration

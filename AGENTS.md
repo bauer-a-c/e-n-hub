@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Trafo-Hub
+- Sidebar hierarchy uses parent metadata and always-visible nested lists; search reuses the flat registry so all destinations remain searchable.
 - Regional KPI data descriptions are optional KPI-level metadata edited through card popovers; cards, all years' tooltips and exports share kpi_targets.data_label, preserving existing access rules and keeping annual value entry separate.
 - Audit presentation uses pure snapshot diffs and Berlin-day grouping; user-scoped detail reads reuse read-only dialogs, with deleted-record snapshots, preserving existing access rules.
 - Hub-wide search uses a user-scoped, paginated browser query through existing RLS and a pure German-sorted index; shared read-only detail dialogs prevent search from bypassing edit rules.
