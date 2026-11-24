@@ -36,7 +36,7 @@ export function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => vo
     if (!f.responsible_initials?.length) return void toast.error("Bitte mindestens ein Kürzel unter Zuständigkeit wählen.");
     if (!f.work_package || !f.sub_item || !f.kind || !f.title || !f.date_from || !f.partner_org_ids?.length || !f.format || !f.topic) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
     if (f.date_to && f.date_to < f.date_from) return void toast.error("Das Enddatum darf nicht vor dem Startdatum liegen.");
-    if (!passive && f.feedback_link?.trim() && !isUrl(f.feedback_link.trim())) return void toast.error("Bitte einen gültigen Link zur Forms-Umfrage angeben (beginnend mit https://).");
+    if (!passive && f.feedback_link?.trim() && !isUrl(f.feedback_link.trim())) return void toast.error("Bitte einen gültigen Link zum Bewertungsnachweis angeben (beginnend mit https://).");
     if (ws && (!f.run_no || !f.feedback_link || f.satisfaction == null || f.satisfaction === "")) return void toast.error("Workshop: Durchlauf, Link zur Bewertung und Zufriedenheit sind Pflicht.");
     if (!passive && f.satisfaction != null && f.satisfaction !== "" && (Number(f.satisfaction) < 1 || Number(f.satisfaction) > 5)) return void toast.error("Die Zufriedenheit muss zwischen 1 und 5 Sternen liegen.");
     if (f.location?.trim() && !/^\d{5}$/.test(f.location.trim())) return void toast.error("Bitte eine gültige fünfstellige Postleitzahl angeben.");
@@ -90,7 +90,8 @@ export function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => vo
             </>}
             {ws && <div className="col-span-2"><Field label="Durchlauf" required><Input type="number" min={1} value={f.run_no ?? ""} onChange={(e) => set("run_no")(e.target.value)} /></Field></div>}
             {!passive && <>
-              <Field label="Bewertungsnachweis (Link)" required={ws}><Input type="url" placeholder="https://forms.office.com/…" value={f.feedback_link ?? ""} onChange={(e) => set("feedback_link")(e.target.value)} /></Field>
+              <div className="col-span-2"><p className="rounded-sm border-l-4 border-primary bg-muted px-3 py-2 text-xs text-muted-foreground">Hinweis zur Bewertung: Zur Evaluation der Zufriedenheit der Teilnehmenden ist ein Umfragetool der eigenen Wahl zu verwenden. Steht das Ergebnis fest, wird es als Nachweis festgehalten (z. B. als PDF oder Screenshot), im SharePoint abgelegt und hier verlinkt.</p></div>
+              <Field label="Bewertungsnachweis (Link)" required={ws}><Input type="url" placeholder="https://…sharepoint.com/…" value={f.feedback_link ?? ""} onChange={(e) => set("feedback_link")(e.target.value)} /></Field>
               <Field label="Zufriedenheit in Sternen (1-5)" required={ws}><Input type="number" min={1} max={5} step="0.1" value={f.satisfaction ?? ""} onChange={(e) => set("satisfaction")(e.target.value)} /></Field>
             </>}
             <div className="col-span-2"><Field label="Bemerkungen"><Textarea value={f.notes ?? ""} onChange={(e) => set("notes")(e.target.value)} /></Field></div>

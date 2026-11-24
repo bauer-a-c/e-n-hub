@@ -38,3 +38,4 @@
 - [ ] Echtes Logo – wartet auf Datei vom Kunden
 
 - [x] Eingabemasken vereinheitlichen; Veranstalter und Reichweite nebeneinander, Teilnehmerlisten-Link differenzieren
+- [x] Hinweisfeld bei Bewertungsnachweis und Zufriedenheit in Workshops/Veranstaltungen: Umfragetool eigener Wahl, Nachweis als PDF/Screenshot im SharePoint verlinken; im Workshop-Dialog sichtbar, bei passiven Veranstaltungen ausgeblendet
