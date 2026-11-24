@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Plus, Trash2, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { partnersOf, noShows } from "@/lib/kpi";
+import { alphabeticalAttendance } from "@/lib/attendanceSorting";
 import { useCompanies, useOptions, useOrgs } from "@/lib/hub";
 import { useWorkPackages, useSubItems } from "@/lib/workPackages";
 import { ParticipantListUpload, type UploadedAttendance } from "@/components/hub/ParticipantListUpload";
@@ -102,7 +103,7 @@ export function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => vo
             <p className="rounded-sm border-l-4 border-primary bg-muted px-3 py-2 text-xs text-muted-foreground">{ws ? "Hinweis: Die unterschriebene Teilnehmerliste ist die offizielle Quelle. Bitte im SharePoint ablegen und hier verlinken." : "Hinweis: „Erschienen“ ist mit „Angemeldet“ vorausgefüllt. Bitte nur bei Abweichungen laut Notiz ändern."}</p>
             <Field label={ws ? "Link zur unterschriebenen Teilnehmerliste (SharePoint)" : "Link zur Teilnehmerliste (abgehakt)"} required={ws}><Input type="url" placeholder="https://…sharepoint.com/…" value={f.signature_list_url ?? ""} onChange={(e) => set("signature_list_url")(e.target.value)} /></Field>
             <Table><TableHeader><TableRow><TableHead className="w-1/2">Unternehmen</TableHead><TableHead>Angemeldet</TableHead><TableHead>Erschienen</TableHead><TableHead>No-Shows</TableHead><TableHead /></TableRow></TableHeader>
-              <TableBody>{rows.map((r, i) => (
+              <TableBody>{alphabeticalAttendance(rows, companies).map(({ row: r, index: i }) => (
                 <TableRow key={i}><TableCell className="space-y-1">
                   {r.no_company_type !== null && !r.company_id ? (
                     <div className="flex items-center gap-2"><span className="text-sm">Ohne Unternehmen:</span><OptionSelect value={r.no_company_type || undefined} onChange={(v) => upd(i, "no_company_type", v)} options={noTypes} /></div>

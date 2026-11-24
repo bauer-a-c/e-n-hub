@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { EventDialog } from "@/routes/_authenticated/veranstaltungen";
@@ -7,13 +7,13 @@ const { insert, errorToast } = vi.hoisted(() => ({ insert: vi.fn(), errorToast: 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => ({ insert }) } }));
 vi.mock("sonner", () => ({ toast: { error: errorToast, success: vi.fn() } }));
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }), useQuery: () => ({ data: [] }) }));
-vi.mock("@/lib/hub", () => ({ useCompanies: () => ({ data: [] }), useOrgs: () => [], useOptions: () => [] }));
+vi.mock("@/lib/hub", () => ({ useCompanies: () => ({ data: [{ id: "z", name: "Zebra" }, { id: "a", name: "Äpfel" }] }), useOrgs: () => [], useOptions: () => [] }));
 vi.mock("@/lib/workPackages", () => ({ useWorkPackages: () => [], useSubItems: () => [] }));
 vi.mock("@/components/hub/ParticipantListUpload", () => ({ ParticipantListUpload: () => null }));
 vi.mock("@/components/hub/Fields", () => ({
   Field: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   OptionSelect: () => null, OrgMultiSelect: () => null, InitialsMultiSelect: () => null,
-  CompanySearch: () => null, CompanyMultiSearch: () => null,
+  CompanySearch: ({ value }: { value: string | null }) => <input aria-label="company" value={value ?? ""} readOnly />, CompanyMultiSearch: () => null,
 }));
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
@@ -32,6 +32,27 @@ async function save(ev: Record<string, unknown>) {
 }
 
 describe("Event form rules", () => {
+  it("edits and removes the original attendance row after alphabetical display sorting", () => {
+    render(<EventDialog ev={{ ...base, attendance: [
+      { company_id: "z", no_company_type: null, registered: 9, attended: 8 },
+      { company_id: "a", no_company_type: null, registered: 3, attended: 2 },
+    ] }} onClose={vi.fn()} />);
+    const companyInputs = screen.getAllByRole("textbox", { name: "company" });
+    expect(companyInputs.map((input) => (input as HTMLInputElement).value)).toEqual(["a", "z"]);
+    const firstInput = companyInputs[0];
+    const firstRow = firstInput?.closest("tr");
+    if (!firstRow) throw new Error("Missing attendance row");
+    const registered = within(firstRow).getAllByRole("spinbutton")[0];
+    if (!registered) throw new Error("Missing registration input");
+    fireEvent.change(registered, { target: { value: "7" } });
+    expect(within(firstRow).getAllByRole("spinbutton").map((input) => (input as HTMLInputElement).value)).toEqual(["7", "2"]);
+    fireEvent.click(within(firstRow).getByRole("button"));
+    const remaining = screen.getByRole("textbox", { name: "company" });
+    expect((remaining as HTMLInputElement).value).toBe("z");
+    const remainingRow = remaining.closest("tr");
+    if (!remainingRow) throw new Error("Missing remaining row");
+    expect(within(remainingRow).getAllByRole("spinbutton").map((input) => (input as HTMLInputElement).value)).toEqual(["9", "8"]);
+  });
   it("accepts active events without a participant list link", async () => {
     await save(base);
     expect(insert).toHaveBeenCalledWith(expect.objectContaining({ signature_list_url: null }));

@@ -38,6 +38,7 @@ use the editor.
 - Newsletter issues use lead-only RPCs for creation, title/deadline editing, ordering and closure; edits preserve closure and contribution assignments. RLS and a row-locking trigger enforce contribution locks through the end of the Berlin deadline day, preserving ownership rules and lead overrides. Exports read current contributions into the sanitized supplied workbook.
 - Activity creation and list-page editing reuse shared VisitDialog, EventDialog and ProjectDialog modules so validation and persistence stay identical across entry points.
 - Presentation ordering uses shared pure German-label and activity-end-date helpers without mutating cached data; tables and their exports share ordered rows to prevent inconsistent ordering.
+- Attendance detail lists and form rows share a pure German-name sort that preserves source indices; editing and deletion must target the original draft row, not its display position.
 - Workshop agreement warnings share a pure participant-based helper and a clickable popover across all three lists; derive warnings from current agreement data rather than storing a separate flag to avoid stale indicators.
 - Project update notes are optional persisted text submitted only for edits; an empty note clears the indicator, so creation remains unchanged.
 - Account deletion uses an authenticated lead-only server function with self-deletion protection and hard auth deletion; profile cascades clean notices while activity audit snapshots remain intact, preserving project records.

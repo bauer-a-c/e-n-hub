@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { Link } from "@tanstack/react-router";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { lastChange, fmtDate, useCompanies, useOrgs } from "@/lib/hub";
+import { alphabeticalAttendance } from "@/lib/attendanceSorting";
 
 export const LABELS: Record<string, string> = { kind: "Art", title: "Titel", date_from: "Datum von", date_to: "Datum bis", visit_date: "Datum", report_date: "Meldung", format: "Durchführungsform", topic: "Thema", topics: "Themen", location: "Postleitzahl", run_no: "Durchlauf", feedback_link: "Link zur Umfrage", satisfaction: "Zufriedenheit in Sternen (1-5)", event_mode: "Veranstaltungsart", reached_estimate: "Erreichte Personen", intent: "Absicht", notes: "Bemerkungen", description: "Beschreibung", funding: "Fördermittel (€)", company_text: "Unternehmen", created_by_initials: "Angelegt durch:", created_at: "Eingetragen am", feedback: "Feedback", signature_list_url: "Unterschriftenliste (SharePoint)", in_workshop: "Im Rahmen eines Workshops", work_package: "Arbeitspaket", sub_item: "Unterpunkt", responsible_initials: "Zuständigkeit", contact_role: "Funktion des Gesprächspartners", follow_up_date: "Folgetermin", offer_interest: "Interesse an Angeboten" };
 
@@ -11,7 +12,7 @@ export function ActivityDetail({ title, raw, onClose }: { title?: string; raw: a
   const companyIds: string[] = raw?.company_id ? [raw.company_id] : raw?.organizer_company_ids?.length ? raw.organizer_company_ids : raw?.organizer_company_id ? [raw.organizer_company_id] : [];
   const coop: string[] = raw?.cooperation_company_ids ?? [];
   const link = (id: string) => <Link key={id} to="/firmen/$id" params={{ id }} className="mr-2 text-primary hover:underline">{cname(id) ?? "Unternehmen öffnen"}</Link>;
-  const att: any[] = raw?.attendance ?? [];
+  const att = alphabeticalAttendance<any>(raw?.attendance ?? [], companies).map(({ row }) => row);
   return (
     <Dialog open={!!raw} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto"><DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>

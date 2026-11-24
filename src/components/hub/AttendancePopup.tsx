@@ -4,10 +4,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useCompanies } from "@/lib/hub";
 import { noShows } from "@/lib/kpi";
+import { alphabeticalAttendance } from "@/lib/attendanceSorting";
 
 export function AttendancePopup({ ev, onClose }: { ev: any | null; onClose: () => void }) {
   const { data: companies = [] } = useCompanies();
-  const att: any[] = ev?.attendance ?? [];
+  const att = alphabeticalAttendance<any>(ev?.attendance ?? [], companies).map(({ row }) => row);
   const name = (a: any) => companies.find((c) => c.id === a.company_id)?.name ?? `Ohne Unternehmen (${a.no_company_type ?? "–"})`;
   const reg = att.reduce((s, a) => s + a.registered, 0), came = att.reduce((s, a) => s + a.attended, 0);
   const ns = att.reduce((s, a) => s + noShows(a.registered, a.attended), 0);
