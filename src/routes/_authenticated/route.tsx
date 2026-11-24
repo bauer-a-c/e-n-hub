@@ -8,6 +8,7 @@ import { Logo } from "@/components/hub/Logo";
 import { Button } from "@/components/ui/button";
 import { Notices } from "@/components/hub/Notices";
 import { ThemeToggle } from "@/components/hub/ThemeProvider";
+import { HubSearch } from "@/components/hub/HubSearch";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -51,6 +52,7 @@ function Layout() {
     <div className="flex min-h-screen">
       <aside className="no-print sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r bg-sidebar">
         <div className="border-b p-5"><Logo className="h-10" /></div>
+        <HubSearch key={me.user.id} userId={me.user.id} areas={isAdmin(me.role) ? [...NAV, { to: "/admin", label: "Administration" }] : NAV} />
         <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} className="flex items-center gap-3 rounded-sm px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground font-semibold" }}>
