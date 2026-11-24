@@ -17,6 +17,7 @@ import { DashboardBlocksAdmin } from "@/components/hub/DashboardBlocksAdmin";
 import { PartnersAdmin } from "@/components/hub/PartnerProfiles";
 import { ProfilesAdmin } from "@/components/hub/ProjectProfiles";
 import { WzAdmin } from "@/components/hub/WzAdmin";
+import { AuditLog } from "@/components/hub/AuditLog";
 import { Logo } from "@/components/hub/Logo";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -230,31 +231,7 @@ function Merge() {
 
 function Log() {
   const { data: profiles = [] } = useProfiles();
-  const T: Record<string, string> = { visits: "Besuch", events: "Workshop/Veranstaltung", attendance: "Teilnahme", projects: "Projekt", companies: "Unternehmen" };
-  const [from, setFrom] = useState(""); const [to, setTo] = useState(""); const [who, setWho] = useState(""); const [area, setArea] = useState("");
-  const { data = [] } = useQuery({ queryKey: ["audit", from, to, who, area], queryFn: async () => {
-    let q = supabase.from("audit_log").select("id,table_name,action,changed_by,changed_at").order("changed_at", { ascending: false }).limit(500);
-    if (from) q = q.gte("changed_at", new Date(from + "T00:00:00").toISOString());
-    if (to) q = q.lte("changed_at", new Date(to + "T23:59:59.999").toISOString());
-    if (who) q = q.eq("changed_by", who);
-    if (area) q = q.eq("table_name", area);
-    return (await q).data ?? [];
-  } });
-  const people = profiles.filter((p) => p.initials).sort((x, y) => compareLabels(String(x.initials), String(y.initials)));
-  const sel = "h-9 rounded-md border border-input bg-background px-2 text-sm";
-  return <>
-    <div className="mb-4 flex flex-wrap items-end gap-3">
-      <label className="text-sm">Von<Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="w-40" /></label>
-      <label className="text-sm">Bis<Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="w-40" /></label>
-      <label className="text-sm flex flex-col">Kürzel<select aria-label="Kürzel" className={sel} value={who} onChange={(e) => setWho(e.target.value)}><option value="">Alle</option>{people.map((p) => <option key={p.id} value={p.id}>{p.initials}</option>)}</select></label>
-      <label className="text-sm flex flex-col">Bereich<select aria-label="Bereich" className={sel} value={area} onChange={(e) => setArea(e.target.value)}><option value="">Alle</option>{alphabetical(Object.entries(T), ([, label]) => label).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-      {(from || to || who || area) && <Button variant="outline" size="sm" onClick={() => { setFrom(""); setTo(""); setWho(""); setArea(""); }}>Filter zurücksetzen</Button>}
-    </div>
-    {!data.length ? <p className="text-sm text-muted-foreground">Keine Einträge für diese Filter.</p> :
-    <Table><TableHeader><TableRow><TableHead>Zeit</TableHead><TableHead>Bereich</TableHead><TableHead>Aktion</TableHead><TableHead>Von</TableHead></TableRow></TableHeader>
-    <TableBody>{data.map((l) => <TableRow key={l.id}><TableCell>{fmtDateTime(l.changed_at)}</TableCell><TableCell>{T[l.table_name ?? ""] ?? l.table_name}</TableCell>
-      <TableCell>{l.action === "INSERT" ? "angelegt" : l.action === "UPDATE" ? "geändert" : "gelöscht"}</TableCell><TableCell>{profiles.find((p) => p.id === l.changed_by)?.initials ?? "–"}</TableCell></TableRow>)}</TableBody></Table>}
-  </>;
+  return <AuditLog profiles={profiles} />;
 }
 
 const ARCH = [

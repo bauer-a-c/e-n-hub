@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Trafo-Hub
+- Audit presentation uses pure snapshot diffs and Berlin-day grouping; user-scoped detail reads reuse read-only dialogs, with deleted-record snapshots, preserving existing access rules.
 - Hub-wide search uses a user-scoped, paginated browser query through existing RLS and a pure German-sorted index; shared read-only detail dialogs prevent search from bypassing edit rules.
 - Theme selection uses a root provider and pre-paint browser-storage bootstrap with semantic CSS tokens; the shared header toggle preserves the preference across navigation without changing account data.
 - Dashboard partner sections use a pure grouping helper and the shared German comparator without mutating stored profiles, keeping grouping and ordering testable.

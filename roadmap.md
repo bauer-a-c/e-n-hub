@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] Änderungsprotokoll: Verweislinks, geänderte Feldnamen und Tagesgruppen mit nur jüngstem Tag geöffnet; 23 Tests, echte Newsletterverweise und Tagesumschaltung angemeldet geprüft; Aktivitäts-/Löschansicht ergänzend mit Browser-Beispielen geprüft, keine Daten verändert
 - [x] Hubweite Suche unter dem Logo: Bereiche, Unternehmen, Aktivitäten, Projekte und Newsletter; zwölf Tests sowie angemeldete Vorschläge, Tastaturnavigation, Newsletterausgabe, Zurücksetzen und Leermeldung geprüft; keine Daten verändert
 - [x] Newsletter: Titel und Frist bestehender Ausgaben als Projektlead-Admin bearbeiten; 22 Tests und angemeldete Speicherung/Wiederaufruf geprüft, Abschlussstatus erhalten, Prüfausgabe entfernt
 - [x] Newsletter: manuelle Ausgabenreihenfolge, Abschlussabschnitt und Frist; 24 Tests inklusive echter Berechtigungen und angemeldete Speicherung/Wiederaufruf/Abschluss sowie schreibgeschützte Partneransicht geprüft; Prüfdaten entfernt
