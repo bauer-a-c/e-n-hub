@@ -3,10 +3,10 @@ import { availableDashboardBlocks, visibleDashboardLayout } from "@/lib/dashboar
 
 describe("Dashboard-Verfügbarkeit", () => {
   it("stellt ohne Einschränkungen alle bestehenden Bausteine bereit", () => {
-    expect(availableDashboardBlocks()).toEqual(["kpi", "overview", "partners", "documents", "status"]);
+    expect(availableDashboardBlocks()).toEqual(["kpi", "overview", "partners", "advisory", "documents", "status"]);
   });
   it("bietet nicht verfügbare Bausteine nicht zum Hinzufügen an", () => {
-    expect(availableDashboardBlocks({ unavailable: ["noshow", "kpi"] })).toEqual(["overview", "partners", "documents", "status"]);
+    expect(availableDashboardBlocks({ unavailable: ["noshow", "kpi"] })).toEqual(["overview", "partners", "advisory", "documents", "status"]);
   });
   it("blendet nicht verfügbare Bausteine aus bestehenden Dashboards aus", () => {
     expect(visibleDashboardLayout(["status", "kpi", "noshow"], { unavailable: ["kpi", "noshow"] })).toEqual(["status"]);

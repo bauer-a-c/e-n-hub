@@ -2,6 +2,7 @@ export const DASHBOARD_BLOCKS: Record<string, string> = {
   kpi: "KPI-Übersicht",
   overview: "Projektübersicht",
   partners: "Projektpartner",
+  advisory: "Projektbeirat",
   documents: "Wichtigste Dokumente",
   status: "Eingabestatus",
 };

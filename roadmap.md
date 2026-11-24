@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] Dashboard-Baustein „Projektbeirat“ ohne Organisationsgruppen mit separater Mitgliederpflege und Nachnamensortierung; 13 Tests sowie angemeldete Speicherung, Dashboard-Auswahl und Wiederaufruf geprüft, Prüfmitglied entfernt und ursprüngliches Dashboard wiederhergestellt
 - [x] Unternehmensprüfung: „Nicht freigeben“ mit bestätigtem Löschen oder direktem Zusammenführen; gemeinsame Workshops/Projekte erhalten, Teilnahme-Dubletten summieren; sechs echte Zugriff-/Persistenztests und angemeldete Lösch-/Zusammenführungsabläufe geprüft
 - [x] Sequenzieller Unternehmensimport: „Überspringen“ ohne Anlage oder Zählung mit Hinweis; sechs Logiktests, bestehende Maskentests sowie beide Importmodi mit Speicherung/Wiederaufruf angemeldet geprüft; Prüfdaten entfernt
 - [x] Änderungsprotokoll: Verweislinks, geänderte Feldnamen und Tagesgruppen mit nur jüngstem Tag geöffnet; 23 Tests, echte Newsletterverweise und Tagesumschaltung angemeldet geprüft; Aktivitäts-/Löschansicht ergänzend mit Browser-Beispielen geprüft, keine Daten verändert

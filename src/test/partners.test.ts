@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { groupPartnersByOrganization, validatePartner, isValidUrl, type Partner } from "@/lib/partners";
+import { groupPartnersByOrganization, sortMembersByLastName, validatePartner, isValidUrl, type Partner } from "@/lib/partners";
 const ok = { first_name: "Anna", last_name: "Muster", initials: "AM", org_id: "o1", responsibility: "Workshops", hub_role: "Koordination" };
 describe("partners", () => {
   it("valid partner", () => expect(validatePartner(ok)).toEqual([]));
@@ -15,6 +15,10 @@ describe("dashboard partner grouping", () => {
     { ...ok, id: "b", first_name: "Zoe", last_name: "Bauer", org_id: "o1" },
     { ...ok, id: "a", first_name: "Max", last_name: "Muster", org_id: "o2" },
   ];
+  it("sorts advisory members across organizations by last name without mutating input", () => {
+    expect(sortMembersByLastName(items).map((p) => p.id)).toEqual(["b", "a", "z"]);
+    expect(items.map((p) => p.id)).toEqual(["z", "b", "a"]);
+  });
   it("creates alphabetically ordered sections per organization", () => {
     expect(groupPartnersByOrganization(items, orgs).map((group) => [group.name, group.partners.map((p) => p.id)])).toEqual([
       ["Bildungswerk", ["a"]], ["Wirtschaftsförderung", ["b", "z"]],

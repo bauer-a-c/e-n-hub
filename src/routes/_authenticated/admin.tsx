@@ -197,6 +197,7 @@ function Content() {
         <p className="text-xs text-muted-foreground">Erscheint in Kopfzeile, Anmeldeseite und Berichten.</p></CardContent></Card>
       <ProfilesAdmin />
       <PartnersAdmin />
+      <PartnersAdmin advisory />
       <DocumentsAdmin />
       <Card><CardHeader><CardTitle>Berichtsvorlage: Abschnitte</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={t} onChange={(e) => setT(e.target.value)} placeholder="Ein Abschnitt je Zeile" />
         <Button onClick={() => save("report_template", { sections: t.split("\n").map((s) => s.trim()).filter(Boolean) })}>Speichern</Button></CardContent></Card>

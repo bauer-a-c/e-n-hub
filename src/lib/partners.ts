@@ -2,6 +2,10 @@ import { compareLabels } from "@/lib/sorting";
 
 export type Partner = { id: string; first_name: string; last_name: string; initials: string; org_id: string; responsibility: string; hub_role: string; image_url?: string };
 
+export function sortMembersByLastName(items: readonly Partner[]) {
+  return [...items].sort((a, b) => compareLabels(a.last_name, b.last_name) || compareLabels(a.first_name, b.first_name));
+}
+
 export function groupPartnersByOrganization(items: readonly Partner[], orgs: readonly { id: string; name: string }[]) {
   const groups = new Map<string, { id: string; name: string; partners: Partner[] }>();
   for (const partner of items) {
@@ -14,7 +18,7 @@ export function groupPartnersByOrganization(items: readonly Partner[], orgs: rea
   }
   return [...groups.values()].sort((a, b) => compareLabels(a.name, b.name)).map((group) => ({
     ...group,
-    partners: [...group.partners].sort((a, b) => compareLabels(a.last_name, b.last_name) || compareLabels(a.first_name, b.first_name)),
+    partners: sortMembersByLastName(group.partners),
   }));
 }
 

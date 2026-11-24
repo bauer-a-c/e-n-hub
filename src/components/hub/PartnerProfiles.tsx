@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrgs, useSetting } from "@/lib/hub";
-import { groupPartnersByOrganization, validatePartner, type Partner } from "@/lib/partners";
+import { groupPartnersByOrganization, sortMembersByLastName, validatePartner, type Partner } from "@/lib/partners";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,8 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { OptionSelect } from "@/components/hub/Fields";
 
-const KEY = "partner_profiles";
-const usePartners = () => useSetting<{ items?: Partner[] }>(KEY);
+const usePartners = (key = "partner_profiles") => useSetting<{ items?: Partner[] }>(key);
 const valid = (p: any): p is Partner => !!p?.last_name;
 
 export function PartnersBlock() {
@@ -41,10 +40,26 @@ export function PartnersBlock() {
   );
 }
 
+export function AdvisoryBlock() {
+  const items = sortMembersByLastName((usePartners("advisory_profiles").data?.items ?? []).filter(valid));
+  const orgs = useOrgs();
+  if (!items.length) return <p className="text-sm text-muted-foreground">Noch keine Mitglieder im Projektbeirat.</p>;
+  return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {items.map((p) => <div key={p.id} className="flex flex-col rounded-sm border bg-card p-4">
+      {p.image_url && <img src={p.image_url} alt={`${p.first_name} ${p.last_name}`} className="mb-3 h-16 w-16 rounded-sm object-cover" />}
+      <h4 className="font-semibold text-primary break-words">{p.first_name} {p.last_name} <span className="font-normal text-muted-foreground">({p.initials})</span></h4>
+      <p className="mt-1 text-sm text-muted-foreground break-words">{orgs.find((o) => o.id === p.org_id)?.name}</p>
+      <p className="mt-2 text-sm break-words"><span className="font-medium">Zuständigkeit: </span>{p.responsibility}</p>
+      <p className="mt-1 text-sm break-words"><span className="font-medium">Rolle im Hub: </span>{p.hub_role}</p>
+    </div>)}
+  </div>;
+}
+
 const EMPTY: Partial<Partner> = { first_name: "", last_name: "", initials: "", org_id: "", responsibility: "", hub_role: "" };
 
-export function PartnersAdmin() {
-  const items = alphabetical((usePartners().data?.items ?? []).filter(valid), (p) => `${p.first_name} ${p.last_name}`); const qc = useQueryClient(); const orgs = useOrgs();
+export function PartnersAdmin({ advisory = false }: { advisory?: boolean }) {
+  const KEY = advisory ? "advisory_profiles" : "partner_profiles";
+  const items = alphabetical((usePartners(KEY).data?.items ?? []).filter(valid), (p) => `${p.first_name} ${p.last_name}`); const qc = useQueryClient(); const orgs = useOrgs();
   const { data: kz = [] } = useQuery({ queryKey: ["initials"], queryFn: async () => ((await supabase.from("profiles").select("initials")).data ?? []).map((x) => x.initials).filter(Boolean) as string[] });
   const [f, setF] = useState<Partial<Partner> | null>(null);
   async function persist(next: Partner[]) {
@@ -54,24 +69,24 @@ export function PartnersAdmin() {
   }
   async function save() {
     if (!f) return; const errs = validatePartner(f); if (errs.length) return void toast.error(errs.join(" "));
-    const p = { ...f, first_name: f.first_name!.trim(), last_name: f.last_name!.trim(), responsibility: f.responsibility!.trim(), hub_role: f.hub_role!.trim() } as Partner;
+    const p = { ...f, first_name: f.first_name?.trim() ?? "", last_name: f.last_name?.trim() ?? "", responsibility: f.responsibility?.trim() ?? "", hub_role: f.hub_role?.trim() ?? "" } as Partner;
     const next = p.id ? items.map((x) => (x.id === p.id ? p : x)) : [...items, { ...p, id: crypto.randomUUID() }];
     if (await persist(next)) { toast.success("Gespeichert."); setF(null); }
   }
   const set = (k: keyof Partner, v: any) => setF((o) => ({ ...o, [k]: v }));
   return (
-    <Card className="lg:col-span-2"><CardHeader className="flex flex-row items-center justify-between"><CardTitle>Projektpartner (Dashboard)</CardTitle>
-      <Button size="sm" onClick={() => setF({ ...EMPTY })}><Plus className="mr-1 h-4 w-4" />Neuer Partner</Button></CardHeader>
+    <Card className="lg:col-span-2"><CardHeader className="flex flex-row items-center justify-between"><CardTitle>{advisory ? "Projektbeirat" : "Projektpartner"} (Dashboard)</CardTitle>
+      <Button size="sm" onClick={() => setF({ ...EMPTY })}><Plus className="mr-1 h-4 w-4" />{advisory ? "Neues Mitglied" : "Neuer Partner"}</Button></CardHeader>
       <CardContent>
-        {items.length === 0 ? <p className="text-sm text-muted-foreground">Noch keine Projektpartner.</p> :
+        {items.length === 0 ? <p className="text-sm text-muted-foreground">{advisory ? "Noch keine Mitglieder im Projektbeirat." : "Noch keine Projektpartner."}</p> :
           <ul className="divide-y">{items.map((p) => <li key={p.id} className="flex items-center gap-3 py-2 text-sm">
             <span className="flex-1 font-medium">{p.first_name} {p.last_name} ({p.initials}) – {orgs.find((o) => o.id === p.org_id)?.code}</span>
-            <Button size="icon" variant="ghost" onClick={() => setF({ ...p })}><Pencil className="h-4 w-4" /></Button>
-            <Button size="icon" variant="ghost" onClick={async () => { if (confirm("Partner entfernen?")) await persist(items.filter((x) => x.id !== p.id)); }}><Trash2 className="h-4 w-4" /></Button></li>)}</ul>}
+            <Button size="icon" variant="ghost" aria-label={`${p.first_name} ${p.last_name} bearbeiten`} title="Bearbeiten" onClick={() => setF({ ...p })}><Pencil className="h-4 w-4" /></Button>
+            <Button size="icon" variant="ghost" aria-label={`${p.first_name} ${p.last_name} entfernen`} title="Entfernen" onClick={async () => { if (confirm(advisory ? "Mitglied entfernen?" : "Partner entfernen?")) await persist(items.filter((x) => x.id !== p.id)); }}><Trash2 className="h-4 w-4" /></Button></li>)}</ul>}
       </CardContent>
       <Dialog open={!!f} onOpenChange={(o) => !o && setF(null)}>
         <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
-          <DialogHeader><DialogTitle>{f?.id ? "Partner bearbeiten" : "Neuer Projektpartner"}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{advisory ? (f?.id ? "Beiratsmitglied bearbeiten" : "Neues Beiratsmitglied") : (f?.id ? "Partner bearbeiten" : "Neuer Projektpartner")}</DialogTitle></DialogHeader>
           {f && <div className="space-y-3">
             <div><Label>Bild (optional, max. 300 KB)</Label>
               <div className="mt-1 flex items-center gap-3">
