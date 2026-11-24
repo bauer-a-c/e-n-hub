@@ -9,6 +9,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Download, Plus, Upload } from "lucide-react";
 import { ParticipantListUpload } from "@/components/hub/ParticipantListUpload";
+import { RejectCompanyDialog } from "@/components/hub/RejectCompanyDialog";
 import { ImportHelp } from "@/components/hub/ImportHelp";
 import { supabase } from "@/integrations/supabase/client";
 import { useCompanies, useMe, useOptions, lastChange } from "@/lib/hub";
@@ -35,6 +36,8 @@ export function FirmenList() {
   });
   const missingAgreementIds = new Set(workshops.flatMap((workshop) => missingWorkshopAgreements(workshop, companies).map((company) => company.id)));
   const [q, setQ] = useState(""); const [open, setOpen] = useState(false); const [imp, setImp] = useState(false);
+  const [rejectedId, setRejectedId] = useState<string | null>(null);
+  const rejected = companies.find((company) => company.id === rejectedId);
   const [flt, setFlt] = useState({ industry: ALL, org_type: ALL, size: ALL, status: ALL });
   const { options: industries } = useWz();
   const types = useOptions("org_type"), sizes = useOptions("size");
@@ -76,12 +79,13 @@ export function FirmenList() {
               <TableCell><Badge variant={c.status === "geprüft" ? "default" : "outline"}>{c.status}</Badge>
                 {me?.role === "lead_admin" && c.status !== "geprüft" && findDupes(companies, c).length > 0 && <Badge variant="destructive" className="ml-1" title={findDupes(companies, c).map((x) => `${x.name} (${x.company_no})`).join("; ")}>Mögliche Dublette</Badge>}</TableCell>
               <TableCell>{c.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(c)}</TableCell>
-              <TableCell>{me?.role === "lead_admin" && c.status !== "geprüft" && <Button size="sm" variant="outline" onClick={() => approve(c.id)}>Freigeben</Button>}</TableCell>
+              <TableCell>{me?.role === "lead_admin" && c.status === "ungeprüft" && <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => approve(c.id)}>Freigeben</Button><Button size="sm" variant="outline" onClick={() => setRejectedId(c.id)}>Nicht freigeben</Button></div>}</TableCell>
             {xc.cells(c)}</TableRow>))}
           </TableBody>
         </Table>)}
       <CompanyDialog open={open} onOpenChange={setOpen} />
       <ParticipantListUpload open={imp} onOpenChange={setImp} mode="companies" />
+      {rejected && <RejectCompanyDialog key={rejected.id} company={rejected} onClose={() => setRejectedId(null)} />}
     </>
   );
 }

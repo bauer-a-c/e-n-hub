@@ -54,6 +54,7 @@ use the editor.
 - Dashboard block availability uses the shared registry and app_settings 'dashboard_blocks'; both the picker and rendered layouts filter unavailable IDs, retaining personal layouts for later re-enabling. Poll every ten seconds to update already-open dashboards; existing settings RLS restricts writes to lead admins.
 
 - Excel exports share ExportSpec and exportMetadata, with filter labels supplied by each view and a notice on every worksheet; this keeps filenames and exported filter context consistent without changing data selection.
-- Sequential company import forms are keyed by draft step with independent empty classification fields; this prevents dropdown display state leaking between companies while retaining each draft on back navigation.
+- Sequential company import forms keep stable source-group indices and independent drafts; pure skip/resolve helpers omit skipped companies and counts without shifting assignments, with client-generated IDs for deterministic resolution.
+- Company rejection and both merge entry points use active-lead-only atomic database RPCs; all references (including project arrays) transfer together, active attendance collisions sum into one row, and audit snapshots/shared activities survive rejection.
 
 - Keep event form relabeling presentation-only: active event partners still use organizer_company_ids and list links use signature_list_url; this preserves existing records and validation.

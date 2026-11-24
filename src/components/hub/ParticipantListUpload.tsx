@@ -11,10 +11,12 @@ import { useCompanies, useOptions, useOrgs } from "@/lib/hub";
 import { useWz } from "@/lib/useWz";
 import { wzSection } from "@/lib/wz";
 import { normName, parseParticipantList, ATTENDANCE_COLUMNS, COMPANY_COLUMNS, type ListGroup } from "@/lib/attendanceImport";
+import { SkipForward } from "lucide-react";
+import { importCreationPlan, NEW_COMPANY, resolveImportedAttendance } from "@/lib/companyImportSelection";
 
 export type UploadedAttendance = { company_id: string; registered: number };
 type Draft = { name: string; city: string; place: string; industry: string; size: string; org_type: string };
-const NEW = "__new__";
+const NEW = NEW_COMPANY;
 
 /** Gemeinsamer Ablauf für Teilnahme-Tabelle (mode "attendance") und Reiter Unternehmen (mode "companies"). Die Datei wird nur im Browser gelesen. */
 export function ParticipantListUpload({ open, onOpenChange, mode, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; mode: "attendance" | "companies"; onDone?: (rows: UploadedAttendance[]) => void }) {
@@ -24,7 +26,8 @@ export function ParticipantListUpload({ open, onOpenChange, mode, onDone }: { op
   const [groups, setGroups] = useState<ListGroup[] | null>(null); const [info, setInfo] = useState({ partners: 0, status: 0 });
   const [choice, setChoice] = useState<string[]>([]);
   const [step, setStep] = useState<number | null>(null); const [drafts, setDrafts] = useState<Draft[]>([]); const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) { setGroups(null); setChoice([]); setStep(null); setDrafts([]); } }, [open]);
+  const [skippedSteps, setSkippedSteps] = useState<number[]>([]);
+  useEffect(() => { if (open) { setGroups(null); setChoice([]); setStep(null); setDrafts([]); setSkippedSteps([]); } }, [open]);
   const coName = (id: string) => { const c = companies.find((x) => x.id === id); return c ? `${c.name} (${c.city}, ${c.company_no})` : ""; };
   const newIdx = useMemo(() => choice.map((c, i) => (c === NEW ? i : -1)).filter((i) => i >= 0), [choice]);
 
@@ -44,38 +47,55 @@ export function ParticipantListUpload({ open, onOpenChange, mode, onDone }: { op
 
   function startNew() {
     if (choice.some((c) => !c)) return void toast.error("Bitte bei allen unsicheren Treffern ein Unternehmen wählen oder „Neu anlegen“.");
-    if (!newIdx.length) return void finish([]);
+    if (!newIdx.length) return void finish([], []);
     if (!groups) return;
     setDrafts(newIdx.flatMap((i) => {
       const group = groups[i];
       return group ? [{ name: group.name, city: group.plz, place: group.place, industry: "", size: "", org_type: "" }] : [];
     }));
     setStep(0);
+    setSkippedSteps([]);
   }
 
-  async function next() {
-    const d = drafts[step!]!;
-    if (!d.name.trim() || !d.place.trim() || !d.industry || !d.size || !d.org_type) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
-    if (!/^\d{5}$/.test(d.city.trim())) return void toast.error("Bitte eine gültige fünfstellige Postleitzahl angeben.");
-    if (step! < drafts.length - 1) return setStep(step! + 1);
-    await finish(drafts);
-  }
-
-  async function finish(all: Draft[]) {
-    setBusy(true);
-    let ids: string[] = [];
-    if (all.length) {
-      const { data, error } = await supabase.from("companies").insert(all.map((d) => ({ name: d.name.trim(), city: d.city.trim(), place: d.place.trim(), industry: d.industry, size: d.size, org_type: d.org_type }))).select("id");
-      if (error) { setBusy(false); return void toast.error(error.message); }
-      ids = (data ?? []).map((x) => x.id);
-      qc.invalidateQueries({ queryKey: ["companies"] });
+  async function next(skip = false) {
+    if (step === null) return;
+    const draft = drafts[step];
+    if (!draft) return;
+    if (!skip) {
+      if (!draft.name.trim() || !draft.place.trim() || !draft.industry || !draft.size || !draft.org_type) return void toast.error("Bitte alle Pflichtfelder ausfüllen.");
+      if (!/^\d{5}$/.test(draft.city.trim())) return void toast.error("Bitte eine gültige fünfstellige Postleitzahl angeben.");
     }
-    setBusy(false);
-    const resolved = groups!.map((g, i) => ({ company_id: choice[i] === NEW ? ids[newIdx.indexOf(i)]! : choice[i]!, registered: g.registered }));
-    const merged = new Map<string, number>(); resolved.forEach((r) => merged.set(r.company_id, (merged.get(r.company_id) ?? 0) + r.registered));
-    if (withStatus) { onDone?.([...merged].map(([company_id, registered]) => ({ company_id, registered }))); toast.success(`Teilnehmerliste übernommen${ids.length ? `, ${ids.length} Unternehmen neu angelegt (ungeprüft)` : ""}.`); }
-    else toast.success(ids.length ? `${ids.length} Unternehmen neu angelegt (ungeprüft). ${groups!.length - ids.length} waren bereits vorhanden.` : "Alle Unternehmen sind bereits vorhanden.");
-    onOpenChange(false);
+    const skipped = [...skippedSteps.filter((index) => index !== step), ...(skip ? [step] : [])];
+    setSkippedSteps(skipped);
+    if (step < drafts.length - 1) return setStep(step + 1);
+    await finish(drafts, skipped);
+  }
+
+  async function finish(all: Draft[], skipped: number[]) {
+    if (!groups) return;
+    setBusy(true);
+    try {
+      const plan = importCreationPlan(choice, all, skipped).map((entry) => ({ ...entry, id: crypto.randomUUID() }));
+      const resolved = resolveImportedAttendance(groups, choice, new Map(plan.map((entry) => [entry.groupIndex, entry.id])), skipped);
+      if (plan.length) {
+        const { error } = await supabase.from("companies").insert(plan.map(({ id, draft }) => ({ id, name: draft.name.trim(), city: draft.city.trim(), place: draft.place.trim(), industry: draft.industry, size: draft.size, org_type: draft.org_type })));
+        if (error) throw error;
+        qc.invalidateQueries({ queryKey: ["companies"] });
+      }
+      const skipNotice = skipped.length ? ` ${skipped.length} Unternehmen übersprungen und nicht gezählt${withStatus ? " (einschließlich ihrer Teilnahmen)" : ""}.` : "";
+      if (withStatus) {
+        onDone?.(resolved);
+        toast.success(`Teilnehmerliste übernommen${plan.length ? `, ${plan.length} Unternehmen neu angelegt (ungeprüft)` : ""}.${skipNotice}`);
+      } else {
+        const existing = choice.filter((value) => value !== NEW).length;
+        toast.success(`${plan.length} Unternehmen neu angelegt (ungeprüft). ${existing} waren bereits vorhanden.${skipNotice}`);
+      }
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Der Import konnte nicht abgeschlossen werden.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   const d = step !== null ? drafts[step] : null;
@@ -85,8 +105,8 @@ export function ParticipantListUpload({ open, onOpenChange, mode, onDone }: { op
   return (
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
       <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
-        {d ? <>
-          <DialogHeader><DialogTitle>Neues Unternehmen {step! + 1} von {drafts.length}</DialogTitle></DialogHeader>
+        {d && step !== null ? <>
+          <DialogHeader><DialogTitle>Neues Unternehmen {step + 1} von {drafts.length}</DialogTitle></DialogHeader>
           <p className="text-sm text-muted-foreground">Bitte ergänzen. Gespeichert wird erst nach dem letzten Unternehmen – bei Abbruch wird nichts gespeichert{withStatus ? ", auch keine Teilnahme" : ""}.</p>
           <div key={step} className="grid grid-cols-2 gap-4">
             <div className="col-span-2"><Field label="Name" required><Input value={d.name} onChange={(e) => setD("name")(e.target.value)} /></Field></div>
@@ -97,9 +117,11 @@ export function ParticipantListUpload({ open, onOpenChange, mode, onDone }: { op
             <Field label="Organisationstyp" required><OptionSelect value={d.org_type} onChange={setD("org_type")} options={types} /></Field>
           </div>
           {dupes.length > 0 && <div className="rounded-sm border border-primary/40 bg-accent p-3 text-sm text-accent-foreground"><strong>Mögliche Dublette:</strong> {dupes.map((c) => `${c.name} (${c.city}, ${c.company_no})`).join(" · ")}</div>}
+          <p role="note" className="text-sm text-muted-foreground">Beim Überspringen wird dieses Unternehmen nicht angelegt und nicht gezählt{withStatus ? "; seine Teilnahmen werden ebenfalls nicht übernommen" : ""}.</p>
           <DialogFooter><Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>Abbrechen</Button>
-            {step! > 0 && <Button variant="outline" disabled={busy} onClick={() => setStep(step! - 1)}>Zurück</Button>}
-            <Button disabled={busy} onClick={next}>{step! < drafts.length - 1 ? "Speichern und weiter" : "Speichern und abschließen"}</Button></DialogFooter>
+            {step > 0 && <Button variant="outline" disabled={busy} onClick={() => setStep(step - 1)}>Zurück</Button>}
+            <Button variant="outline" disabled={busy} onClick={() => next(true)}><SkipForward className="mr-2 h-4 w-4" />Überspringen</Button>
+            <Button disabled={busy} onClick={() => next()}>{step < drafts.length - 1 ? "Speichern und weiter" : "Speichern und abschließen"}</Button></DialogFooter>
         </> : <>
           <DialogHeader><DialogTitle>{withStatus ? "Teilnahmen erfassen" : "Excel importieren"}</DialogTitle></DialogHeader>
           {!groups ? <div className="space-y-3">

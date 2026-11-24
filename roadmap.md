@@ -1,4 +1,6 @@
 # Trafo-Hub Roadmap
+- [x] Unternehmensprüfung: „Nicht freigeben“ mit bestätigtem Löschen oder direktem Zusammenführen; gemeinsame Workshops/Projekte erhalten, Teilnahme-Dubletten summieren; sechs echte Zugriff-/Persistenztests und angemeldete Lösch-/Zusammenführungsabläufe geprüft
+- [x] Sequenzieller Unternehmensimport: „Überspringen“ ohne Anlage oder Zählung mit Hinweis; sechs Logiktests, bestehende Maskentests sowie beide Importmodi mit Speicherung/Wiederaufruf angemeldet geprüft; Prüfdaten entfernt
 - [x] Änderungsprotokoll: Verweislinks, geänderte Feldnamen und Tagesgruppen mit nur jüngstem Tag geöffnet; 23 Tests, echte Newsletterverweise und Tagesumschaltung angemeldet geprüft; Aktivitäts-/Löschansicht ergänzend mit Browser-Beispielen geprüft, keine Daten verändert
 - [x] Hubweite Suche unter dem Logo: Bereiche, Unternehmen, Aktivitäten, Projekte und Newsletter; zwölf Tests sowie angemeldete Vorschläge, Tastaturnavigation, Newsletterausgabe, Zurücksetzen und Leermeldung geprüft; keine Daten verändert
 - [x] Newsletter: Titel und Frist bestehender Ausgaben als Projektlead-Admin bearbeiten; 22 Tests und angemeldete Speicherung/Wiederaufruf geprüft, Abschlussstatus erhalten, Prüfausgabe entfernt

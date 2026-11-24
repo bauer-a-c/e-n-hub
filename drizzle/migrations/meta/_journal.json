@@ -148,6 +148,20 @@
       "when": 1795452109234,
       "tag": "0020_newsletter_issue_edit",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795512130873,
+      "tag": "0021_company_review_rejection_and_merge",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795512428179,
+      "tag": "0022_company_merge_attendance_consolidation",
+      "breakpoints": true
     }
   ]
 }

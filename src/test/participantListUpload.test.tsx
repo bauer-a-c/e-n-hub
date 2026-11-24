@@ -53,6 +53,15 @@ async function startImport() {
 }
 
 describe("Sequential company import", () => {
+  it("skips an incomplete company without inserting it or validating its fields", async () => {
+    await startImport();
+    fireEvent.click(screen.getByRole("button", { name: "Überspringen" }));
+    expect(screen.getByDisplayValue("Test Gamma")).toBeInTheDocument();
+    expect(errorToast).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Zurück" }));
+    expect(screen.getByDisplayValue("Test Beta")).toBeInTheDocument();
+  });
   it.each([["WZ", 0], ["KMU-Status", 1], ["Organisationstyp", 2]] as const)("does not carry %s to the next company", async (_field, index) => {
     await startImport();
     const select = screen.getAllByRole("combobox")[index];

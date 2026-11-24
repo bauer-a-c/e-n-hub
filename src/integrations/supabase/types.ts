@@ -895,9 +895,17 @@ export type Database = {
       }
       is_active_user: { Args: never; Returns: boolean }
       is_lead: { Args: never; Returns: boolean }
+      merge_companies: {
+        Args: { _source: string; _target: string }
+        Returns: undefined
+      }
       newsletter_accepts_contributions: {
         Args: { _issue_id: string }
         Returns: boolean
+      }
+      reject_pending_company: {
+        Args: { _source: string; _target?: string }
+        Returns: undefined
       }
       reorder_newsletter_issue: {
         Args: { _direction: number; _issue_id: string }
