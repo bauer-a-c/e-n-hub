@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrgs, useSetting } from "@/lib/hub";
-import { groupPartnersByOrganization, sortMembersByLastName, validatePartner, type Partner } from "@/lib/partners";
+import { filterPartnerGroups, groupPartnersByOrganization, sortMembersByLastName, validatePartner, type Partner } from "@/lib/partners";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,10 +20,17 @@ const valid = (p: any): p is Partner => !!p?.last_name;
 export function PartnersBlock() {
   const items = (usePartners().data?.items ?? []).filter(valid); const orgs = useOrgs();
   const groups = groupPartnersByOrganization(items, orgs);
+  const [orgFilter, setOrgFilter] = useState<string | null>(null);
+  const active = groups.some((group) => group.id === orgFilter) ? orgFilter : null;
+  const visible = filterPartnerGroups(groups, active);
   if (!items.length) return <Card><CardContent className="pt-6 text-sm text-muted-foreground">Noch keine Projektpartner. Werden in der Administration gepflegt.</CardContent></Card>;
   return (
     <div className="space-y-6">
-      {groups.map((group) => <section key={group.id} aria-label={group.name}>
+      {groups.length > 1 && <div className="flex flex-wrap gap-2" role="group" aria-label="Nach Organisation filtern">
+        <Button size="sm" variant={active === null ? "default" : "outline"} aria-pressed={active === null} onClick={() => setOrgFilter(null)}>Alle Organisationen</Button>
+        {groups.map((group) => <Button key={group.id} size="sm" variant={active === group.id ? "default" : "outline"} aria-pressed={active === group.id} onClick={() => setOrgFilter(group.id)}>{group.name}</Button>)}
+      </div>}
+      {visible.map((group) => <section key={group.id} aria-label={group.name}>
         <h3 className="mb-3 border-b pb-2 text-lg font-semibold break-words">{group.name}</h3>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {group.partners.map((p) => (

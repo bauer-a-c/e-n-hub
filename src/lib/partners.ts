@@ -22,6 +22,11 @@ export function groupPartnersByOrganization(items: readonly Partner[], orgs: rea
   }));
 }
 
+/** Limits the organization sections to one organization; null keeps all of them. */
+export function filterPartnerGroups<T extends { id: string }>(groups: readonly T[], orgId: string | null): T[] {
+  return orgId ? groups.filter((group) => group.id === orgId) : [...groups];
+}
+
 export const isValidUrl = (s: string) => {
   try { const u = new URL(s.trim()); return (u.protocol === "http:" || u.protocol === "https:") && /^[^.\s]+(\.[^.\s]+)+$/.test(u.hostname); } catch { return false; }
 };

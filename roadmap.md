@@ -11,6 +11,7 @@
 - [x] Newsletter: manuelle Ausgabenreihenfolge, Abschlussabschnitt und Frist; 24 Tests inklusive echter Berechtigungen und angemeldete Speicherung/Wiederaufruf/Abschluss sowie schreibgeschützte Partneransicht geprüft; Prüfdaten entfernt
 - [x] Umschaltbarer Dark-Mode neben der Glocke mit gespeicherter Auswahl; 13 Tests, angemeldetes Umschalten, Navigation, Neuladen, Eingabefenster sowie PNG/PDF geprüft
 - [x] Dashboard-Projektpartner in alphabetische Organisationsabschnitte gegliedert und Personen nach Nachnamen sortiert; 13 Tests und angemeldete Anzeige geprüft
+- [x] Projektpartnerübersicht: Organisationsfilter über den Abschnitten, „Alle Organisationen“ als Standard; 13 Tests inklusive Klickumschaltung geprüft
 - [x] Newsletter umgestellt: Pflichtfelder/Grafikhinweis, frei benannte leere Ausgaben, direkte Beitragsanlage und aktueller Vorlagenexport; 19 Tests einschließlich echter Partnerrechte, angemeldete Speicherung/Bearbeitung/Wiederaufruf und Excel-Inhalte geprüft; Prüfdaten entfernt
 - [x] Newsletter: Einträge nach Excel-Vorlage, Ausgabe-Erstellung durch Projektlead-Admins, eingeklappte Ausgaben und wiederholbarer Vorlagenexport; angemeldete Speicherung/Wiederaufruf, Partnerrechte und Downloads geprüft; neun Tests bestanden, Excel-Formeln fehlerfrei; Prüfdaten entfernt
 - [x] Zusätzlicher Reiter „Aktivität erfassen“ mit vier Kacheln und bestehenden Eingabemasken; alle vier Masken, bisherige Schaltknöpfe und Speicherung mit Wiederaufruf nach Neuladen angemeldet geprüft; Prüfeintrag archiviert

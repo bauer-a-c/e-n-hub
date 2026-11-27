@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { groupPartnersByOrganization, sortMembersByLastName, validatePartner, isValidUrl, type Partner } from "@/lib/partners";
+import { filterPartnerGroups, groupPartnersByOrganization, sortMembersByLastName, validatePartner, isValidUrl, type Partner } from "@/lib/partners";
 const ok = { first_name: "Anna", last_name: "Muster", initials: "AM", org_id: "o1", responsibility: "Workshops", hub_role: "Koordination" };
 describe("partners", () => {
   it("valid partner", () => expect(validatePartner(ok)).toEqual([]));
@@ -31,5 +31,19 @@ describe("dashboard partner grouping", () => {
   it("uses first name as a tie breaker and keeps missing organizations visible", () => {
     const partners = [{ ...items[0], ...ok, id: "2", first_name: "Zoe", org_id: "missing" }, { ...ok, id: "1", first_name: "Anna", org_id: "missing" }];
     expect(groupPartnersByOrganization(partners, orgs).map((group) => [group.name, group.partners.map((p) => p.id)])).toEqual([["Ohne Organisation", ["1", "2"]]]);
+  });
+});
+
+describe("dashboard partner organization filter", () => {
+  const groups = [{ id: "o1", name: "Bildungswerk", partners: [] }, { id: "o2", name: "Wirtschaftsförderung", partners: [] }];
+  it("keeps every section when no organization is selected", () => {
+    expect(filterPartnerGroups(groups, null).map((group) => group.id)).toEqual(["o1", "o2"]);
+  });
+  it("shows only the selected organization", () => {
+    expect(filterPartnerGroups(groups, "o2").map((group) => group.id)).toEqual(["o2"]);
+  });
+  it("does not mutate the original sections", () => {
+    filterPartnerGroups(groups, "o1");
+    expect(groups.map((group) => group.id)).toEqual(["o1", "o2"]);
   });
 });
