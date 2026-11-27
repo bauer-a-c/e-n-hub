@@ -1,6 +1,6 @@
 import { compareLabels } from "@/lib/sorting";
 
-export type Partner = { id: string; first_name: string; last_name: string; initials: string; org_id: string; responsibility: string; hub_role: string; image_url?: string };
+export type Partner = { id: string; first_name: string; last_name: string; initials: string; org_id: string; responsibility: string; hub_role: string; image_url?: string; phone?: string; email?: string };
 
 export function sortMembersByLastName(items: readonly Partner[]) {
   return [...items].sort((a, b) => compareLabels(a.last_name, b.last_name) || compareLabels(a.first_name, b.first_name));
@@ -31,6 +31,18 @@ export const isValidUrl = (s: string) => {
   try { const u = new URL(s.trim()); return (u.protocol === "http:" || u.protocol === "https:") && /^[^.\s]+(\.[^.\s]+)+$/.test(u.hostname); } catch { return false; }
 };
 
+/** E-Mail-Adresse: genau ein @, keine Leerzeichen, Domain mit Punkt. Leer = nicht ausgefüllt. */
+export const isValidEmail = (s: string) => {
+  const v = s.trim();
+  return !v || /^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(v);
+};
+
+/** Telefonnummer: Ziffern mit +, Leerzeichen, Bindestrich, Klammern oder Schrägstrich. Leer = nicht ausgefüllt. */
+export const isValidPhone = (s: string) => {
+  const v = s.trim();
+  return !v || (/^\+?[0-9][0-9 ()/\-]{5,24}$/.test(v) && (v.match(/\d/g) ?? []).length >= 6);
+};
+
 /** German error messages; empty = valid. */
 export function validatePartner(p: Partial<Partner>): string[] {
   const e: string[] = [];
@@ -40,5 +52,7 @@ export function validatePartner(p: Partial<Partner>): string[] {
   if (!p.org_id) e.push("Organisation wählen.");
   if (!p.responsibility?.trim()) e.push("Zuständigkeit angeben.");
   if (!p.hub_role?.trim()) e.push("Rolle im Hub angeben.");
+  if (!isValidPhone(p.phone ?? "")) e.push("Telefonnummer ungültig (nur Ziffern, optional +, Leerzeichen oder Bindestrich).");
+  if (!isValidEmail(p.email ?? "")) e.push("E-Mail-Adresse ungültig (z. B. name@organisation.de).");
   return e;
 }

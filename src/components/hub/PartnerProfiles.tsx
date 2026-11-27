@@ -17,6 +17,14 @@ import { OptionSelect } from "@/components/hub/Fields";
 const usePartners = (key = "partner_profiles") => useSetting<{ items?: Partner[] }>(key);
 const valid = (p: any): p is Partner => !!p?.last_name;
 
+/** Kontaktabgaben, nur wenn vorhanden – als anwählbare Links in den Profil-Kacheln. */
+function ContactLines({ p }: { p: Partner }) {
+  return <>
+    {p.phone?.trim() && <p className="mt-1 text-sm break-words"><span className="font-medium">Telefonnummer: </span><a className="text-primary underline" href={`tel:${p.phone.replace(/[^+\d]/g, "")}`}>{p.phone}</a></p>}
+    {p.email?.trim() && <p className="mt-1 text-sm break-words"><span className="font-medium">E-Mail: </span><a className="text-primary underline" href={`mailto:${p.email}`}>{p.email}</a></p>}
+  </>;
+}
+
 export function PartnersBlock() {
   const items = (usePartners().data?.items ?? []).filter(valid); const orgs = useOrgs();
   const groups = groupPartnersByOrganization(items, orgs);
@@ -39,6 +47,7 @@ export function PartnersBlock() {
           <h4 className="font-semibold text-primary break-words">{p.first_name} {p.last_name} <span className="font-normal text-muted-foreground">({p.initials})</span></h4>
           <p className="mt-2 text-sm"><span className="font-medium">Zuständigkeit: </span>{p.responsibility}</p>
           <p className="mt-1 text-sm"><span className="font-medium">Rolle im Hub: </span>{p.hub_role}</p>
+          <ContactLines p={p} />
         </div>
       ))}
         </div>
@@ -58,11 +67,12 @@ export function AdvisoryBlock() {
       <p className="mt-1 text-sm text-muted-foreground break-words">{orgs.find((o) => o.id === p.org_id)?.name}</p>
       <p className="mt-2 text-sm break-words"><span className="font-medium">Zuständigkeit: </span>{p.responsibility}</p>
       <p className="mt-1 text-sm break-words"><span className="font-medium">Rolle im Hub: </span>{p.hub_role}</p>
+      <ContactLines p={p} />
     </div>)}
   </div>;
 }
 
-const EMPTY: Partial<Partner> = { first_name: "", last_name: "", initials: "", org_id: "", responsibility: "", hub_role: "" };
+const EMPTY: Partial<Partner> = { first_name: "", last_name: "", initials: "", org_id: "", responsibility: "", hub_role: "", phone: "", email: "" };
 
 export function PartnersAdmin({ advisory = false }: { advisory?: boolean }) {
   const KEY = advisory ? "advisory_profiles" : "partner_profiles";
@@ -76,7 +86,7 @@ export function PartnersAdmin({ advisory = false }: { advisory?: boolean }) {
   }
   async function save() {
     if (!f) return; const errs = validatePartner(f); if (errs.length) return void toast.error(errs.join(" "));
-    const p = { ...f, first_name: f.first_name?.trim() ?? "", last_name: f.last_name?.trim() ?? "", responsibility: f.responsibility?.trim() ?? "", hub_role: f.hub_role?.trim() ?? "" } as Partner;
+    const p = { ...f, first_name: f.first_name?.trim() ?? "", last_name: f.last_name?.trim() ?? "", responsibility: f.responsibility?.trim() ?? "", hub_role: f.hub_role?.trim() ?? "", phone: f.phone?.trim() || undefined, email: f.email?.trim().toLowerCase() || undefined } as Partner;
     const next = p.id ? items.map((x) => (x.id === p.id ? p : x)) : [...items, { ...p, id: crypto.randomUUID() }];
     if (await persist(next)) { toast.success("Gespeichert."); setF(null); }
   }
@@ -109,6 +119,10 @@ export function PartnersAdmin({ advisory = false }: { advisory?: boolean }) {
             </div>
             <div><Label>Zuständigkeit *</Label><Textarea value={f.responsibility ?? ""} onChange={(e) => set("responsibility", e.target.value)} /></div>
             <div><Label>Rolle im Hub *</Label><Input value={f.hub_role ?? ""} onChange={(e) => set("hub_role", e.target.value)} /></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>Telefonnummer (optional)</Label><Input type="tel" placeholder="z. B. +49 821 123456" value={f.phone ?? ""} onChange={(e) => set("phone", e.target.value)} /></div>
+              <div><Label>E-Mail (optional)</Label><Input type="email" placeholder="z. B. name@organisation.de" value={f.email ?? ""} onChange={(e) => set("email", e.target.value)} /></div>
+            </div>
             <div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setF(null)}>Abbrechen</Button><Button onClick={save}>Speichern</Button></div>
           </div>}
         </DialogContent>

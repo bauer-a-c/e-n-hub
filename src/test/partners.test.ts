@@ -8,6 +8,21 @@ describe("partners", () => {
   it("url check", () => { expect(isValidUrl("abc")).toBe(false); expect(isValidUrl("https://wfg.de")).toBe(true); });
 });
 
+describe("partner contact fields", () => {
+  it("accepts a valid phone number and e-mail", () => {
+    expect(validatePartner({ ...ok, phone: "+49 821 123456", email: "Anna.Muster@WFG.de" })).toEqual([]);
+  });
+  it("leaves both fields optional", () => {
+    expect(validatePartner({ ...ok, phone: "   ", email: "" })).toEqual([]);
+  });
+  it("rejects an e-mail without domain", () => {
+    expect(validatePartner({ ...ok, email: "anna.muster@" })).toContain("E-Mail-Adresse ungültig (z. B. name@organisation.de).");
+  });
+  it("rejects a phone number without enough digits", () => {
+    expect(validatePartner({ ...ok, phone: "abc" })).toContain("Telefonnummer ungültig (nur Ziffern, optional +, Leerzeichen oder Bindestrich).");
+  });
+});
+
 describe("dashboard partner grouping", () => {
   const orgs = [{ id: "o1", name: "Wirtschaftsförderung" }, { id: "o2", name: "Bildungswerk" }];
   const items: Partner[] = [

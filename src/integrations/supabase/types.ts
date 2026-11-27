@@ -143,10 +143,12 @@ export type Database = {
           created_by: string | null
           created_by_initials: string | null
           created_by_org: string | null
+          email: string | null
           id: string
           industry: string
           name: string
           org_type: string
+          phone: string | null
           place: string | null
           size: string
           status: string
@@ -166,10 +168,12 @@ export type Database = {
           created_by?: string | null
           created_by_initials?: string | null
           created_by_org?: string | null
+          email?: string | null
           id?: string
           industry: string
           name: string
           org_type: string
+          phone?: string | null
           place?: string | null
           size: string
           status?: string
@@ -189,10 +193,12 @@ export type Database = {
           created_by?: string | null
           created_by_initials?: string | null
           created_by_org?: string | null
+          email?: string | null
           id?: string
           industry?: string
           name?: string
           org_type?: string
+          phone?: string | null
           place?: string | null
           size?: string
           status?: string

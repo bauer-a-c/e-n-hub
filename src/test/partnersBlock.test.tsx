@@ -4,7 +4,7 @@ import { PartnersBlock } from "@/components/hub/PartnerProfiles";
 
 const { items, orgs } = vi.hoisted(() => ({
   items: [
-    { id: "1", first_name: "Max", last_name: "Muster", initials: "MM", org_id: "o1", responsibility: "Workshops", hub_role: "Koordination" },
+    { id: "1", first_name: "Max", last_name: "Muster", initials: "MM", org_id: "o1", responsibility: "Workshops", hub_role: "Koordination", phone: "+49 821 123456", email: "max.muster@bildungswerk.de" },
     { id: "2", first_name: "Zoe", last_name: "Bauer", initials: "ZB", org_id: "o2", responsibility: "Besuche", hub_role: "Partner" },
   ],
   orgs: [{ id: "o1", name: "Bildungswerk" }, { id: "o2", name: "Wirtschaftsförderung" }],
@@ -35,5 +35,14 @@ describe("dashboard partner overview filter", () => {
     expect(screen.queryByText("Zoe Bauer")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Alle Organisationen" }));
     expect(screen.getByText("Zoe Bauer")).toBeInTheDocument();
+  });
+
+  it("links the stored phone number and e-mail inside the profile card", () => {
+    render(<PartnersBlock />);
+    const phone = screen.getByRole("link", { name: "+49 821 123456" });
+    const mail = screen.getByRole("link", { name: "max.muster@bildungswerk.de" });
+    expect(phone).toHaveAttribute("href", "tel:+49821123456");
+    expect(mail).toHaveAttribute("href", "mailto:max.muster@bildungswerk.de");
+    expect(screen.getAllByRole("link")).toHaveLength(2);
   });
 });
