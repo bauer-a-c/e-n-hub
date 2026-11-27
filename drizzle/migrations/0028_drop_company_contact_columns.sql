@@ -1,0 +1,1 @@
+ALTER TABLE public.companies DROP COLUMN IF EXISTS phone; ALTER TABLE public.companies DROP COLUMN IF EXISTS email;
