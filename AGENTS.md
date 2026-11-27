@@ -63,3 +63,4 @@ use the editor.
 
 - Keep event form relabeling presentation-only: active event partners still use organizer_company_ids and list links use signature_list_url; this preserves existing records and validation.
 - Initials prefill/merge via pure src/lib/activityInitials.ts; visit 'Workshop' intent drives stored in_workshop/workshop_id.
+- Roles rank lead_admin (Super-Admin) > project_lead (Projektleitung, cross-org edit/archive/notices, no system admin) > partner_admin (own org) > partner_user; permissions use highestRole() in src/lib/hub.ts and DB helpers. Why: user wants the highest role to always win.

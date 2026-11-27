@@ -1,11 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-type Role = "lead_admin" | "partner_admin" | "partner_user";
+type Role = "lead_admin" | "project_lead" | "partner_admin" | "partner_user";
 
 async function assertLead(ctx: { supabase: any; userId: string }) {
   const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "lead_admin" });
-  if (!data) throw new Error("Nur der Projektlead darf das.");
+  if (!data) throw new Error("Nur Super-Admins dürfen das.");
 }
 
 export const createHubUser = createServerFn({ method: "POST" })

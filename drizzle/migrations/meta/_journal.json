@@ -204,6 +204,20 @@
       "when": 1795786817681,
       "tag": "0028_drop_company_contact_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795787725521,
+      "tag": "0029_add_project_lead_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795787739892,
+      "tag": "0030_project_lead_permissions",
+      "breakpoints": true
     }
   ]
 }

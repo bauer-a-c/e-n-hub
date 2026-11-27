@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { ROLE_LABEL, canEdit, fmtDate, fmtDateTime, useCompanies, useMe, useOrgs, useSetting, type Role } from "@/lib/hub";
+import { ROLE_LABEL, highestRole, canEdit, fmtDate, fmtDateTime, useCompanies, useMe, useOrgs, useSetting, type Role } from "@/lib/hub";
 import { createHubUser, setHubUserRole, deleteHubUser } from "@/lib/admin.functions";
 import { Loader2, Trash2 } from "lucide-react";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
@@ -38,7 +38,7 @@ function Page() {
   if (!me || me.role === "partner_user") return <p>Kein Zugriff.</p>;
   return (
     <>
-      <PageHeader title="Administration" subtitle={lead ? "Projektlead: volle Rechte." : "Partner-Admin: Statistik und Hinweise für die eigene Organisation."} />
+      <PageHeader title="Administration" subtitle={lead ? "Super-Admin: volle Rechte." : me.role === "project_lead" ? "Projektleitung: Statistik, Archiv und Hinweise für alle Organisationen." : "Partner-Admin: Statistik und Hinweise für die eigene Organisation."} />
       <Tabs defaultValue="stats">
         <TabsList className="mb-6">
           <TabsTrigger value="stats">Nutzerstatistik</TabsTrigger><TabsTrigger value="archive">Archiv</TabsTrigger>
@@ -56,7 +56,7 @@ function Page() {
 function useProfiles() {
   return useQuery({ queryKey: ["profiles"], queryFn: async () => {
     const [p, r] = await Promise.all([supabase.from("profiles").select("*").order("full_name"), supabase.from("user_roles").select("*")]);
-    return (p.data ?? []).map((x) => ({ ...x, role: ((r.data ?? []).find((y) => y.user_id === x.id)?.role ?? "partner_user") as Role }));
+    return (p.data ?? []).map((x) => ({ ...x, role: highestRole((r.data ?? []).filter((y) => y.user_id === x.id).map((y) => y.role as Role)) }));
   } });
 }
 
@@ -73,7 +73,7 @@ function Stats() {
     }
     return res;
   } });
-  const list = profiles.filter((p) => me?.role === "lead_admin" || p.org_id === me?.profile?.org_id);
+  const list = profiles.filter((p) => me?.role === "lead_admin" || me?.role === "project_lead" || p.org_id === me?.profile?.org_id);
   const cutoff = Date.now() - days * 864e5;
   const inactive = (p: any) => (!p.last_seen_at || +new Date(p.last_seen_at) < cutoff) && (!counts[p.id]?.last || +new Date(counts[p.id]!.last!) < cutoff);
   async function notify(id: string) {

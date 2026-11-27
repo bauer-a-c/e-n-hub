@@ -32,7 +32,7 @@ describe("permanent user deletion", () => {
   });
   it("rejects non-lead users", async () => {
     mocks.rpc.mockResolvedValue({ data: false });
-    await expect(remove()).rejects.toThrow("Nur der Projektlead");
+    await expect(remove()).rejects.toThrow("Nur Super-Admins");
     expect(mocks.deleteUser).not.toHaveBeenCalled();
   });
   it("rejects deletion of the caller's own account", async () => {
