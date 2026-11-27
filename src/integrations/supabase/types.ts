@@ -549,18 +549,21 @@ export type Database = {
       }
       organizations: {
         Row: {
+          active: boolean
           code: string
           id: string
           name: string
           sort: number | null
         }
         Insert: {
+          active?: boolean
           code: string
           id?: string
           name: string
           sort?: number | null
         }
         Update: {
+          active?: boolean
           code?: string
           id?: string
           name?: string

@@ -16,6 +16,7 @@ import { DocumentsAdmin } from "@/components/hub/DocumentsAdmin";
 import { DashboardBlocksAdmin } from "@/components/hub/DashboardBlocksAdmin";
 import { PartnersAdmin } from "@/components/hub/PartnerProfiles";
 import { ProfilesAdmin } from "@/components/hub/ProjectProfiles";
+import { OrganizationsAdmin } from "@/components/hub/OrganizationsAdmin";
 import { WzAdmin } from "@/components/hub/WzAdmin";
 import { AuditLog } from "@/components/hub/AuditLog";
 import { Logo } from "@/components/hub/Logo";
@@ -42,7 +43,7 @@ function Page() {
         <TabsList className="mb-6">
           <TabsTrigger value="stats">Nutzerstatistik</TabsTrigger><TabsTrigger value="archive">Archiv</TabsTrigger>
           {lead && <><TabsTrigger value="users">Benutzer</TabsTrigger><TabsTrigger value="lists">Drop-Downs anpassen</TabsTrigger>
-            <TabsTrigger value="content">Inhalte & Logo</TabsTrigger><TabsTrigger value="merge">Unternehmen zusammenführen</TabsTrigger><TabsTrigger value="log">Änderungsprotokoll</TabsTrigger></>}
+            <TabsTrigger value="content">Inhalte anpassen</TabsTrigger><TabsTrigger value="merge">Unternehmen zusammenführen</TabsTrigger><TabsTrigger value="log">Änderungsprotokoll</TabsTrigger></>}
         </TabsList>
         <TabsContent value="stats"><Stats /></TabsContent><TabsContent value="archive"><Archive /></TabsContent>
         {lead && <><TabsContent value="users"><Users /></TabsContent><TabsContent value="lists"><Lists /></TabsContent>
@@ -112,7 +113,7 @@ function Users() {
         <Field label="E-Mail (Benutzername)"><Input value={n.email ?? ""} onChange={(e) => setN({ ...n, email: e.target.value })} /></Field>
         <Field label="Start-Passwort"><Input value={n.password ?? ""} onChange={(e) => setN({ ...n, password: e.target.value })} /></Field>
         <Field label="Kürzel"><Input value={n.initials ?? ""} onChange={(e) => setN({ ...n, initials: e.target.value })} /></Field>
-        <Field label="Organisation"><OptionSelect value={n.org_id} onChange={(v) => setN({ ...n, org_id: v })} options={orgs.map((o) => ({ value: o.id, label: o.name }))} /></Field>
+        <Field label="Organisation"><OptionSelect value={n.org_id} onChange={(v) => setN({ ...n, org_id: v })} options={orgs.filter((o) => o.active !== false).map((o) => ({ value: o.id, label: o.name }))} /></Field>
         <Field label="Rolle"><OptionSelect value={n.role} onChange={(v) => setN({ ...n, role: v })} options={roles} /></Field>
         <Button className="col-span-3 justify-self-start" onClick={async () => { try { await create({ data: n }); toast.success("Person angelegt."); setN({ role: "partner_user" }); refresh(); } catch (e: any) { toast.error(e.message); } }}>Anlegen</Button>
       </CardContent></Card>
@@ -120,7 +121,7 @@ function Users() {
         <TableBody>{profiles.map((p) => <TableRow key={p.id}>
           <TableCell><div>{p.full_name}</div><div className="text-xs text-muted-foreground">{p.email}</div></TableCell>
           <TableCell className="w-28"><Input defaultValue={p.initials ?? ""} onBlur={(e) => e.target.value !== (p.initials ?? "") && upd(p.id, { initials: e.target.value.toUpperCase() || null })} /></TableCell>
-          <TableCell className="w-56"><OptionSelect value={p.org_id} onChange={(v) => upd(p.id, { org_id: v })} options={orgs.map((o) => ({ value: o.id, label: o.code }))} /></TableCell>
+          <TableCell className="w-56"><OptionSelect value={p.org_id} onChange={(v) => upd(p.id, { org_id: v })} options={orgs.filter((o) => o.active !== false || o.id === p.org_id).map((o) => ({ value: o.id, label: o.code }))} /></TableCell>
           <TableCell className="w-48"><OptionSelect value={p.role} onChange={async (v) => { try { await setRole({ data: { user_id: p.id, role: v as Role } }); toast.success("Rolle geändert."); refresh(); } catch (e: any) { toast.error(e.message); } }} options={roles} /></TableCell>
           <TableCell><Switch checked={p.active} onCheckedChange={(c) => { if (c && (!p.initials || !p.org_id)) return void toast.error("Erst Kürzel und Organisation vergeben."); upd(p.id, { active: c }); }} /></TableCell>
           <TableCell><Button size="icon" variant="ghost" className="text-destructive" disabled={p.id === me?.user.id} aria-label={`Nutzer ${p.full_name || p.email || p.initials || ""} löschen`} title={p.id === me?.user.id ? "Eigenes Konto kann nicht gelöscht werden" : "Nutzer vollständig löschen"} onClick={() => { setConfirmation(""); setDeleting({ id: p.id, name: p.full_name || p.email || p.initials || "Nutzer" }); }}><Trash2 className="h-4 w-4" /></Button></TableCell></TableRow>)}</TableBody></Table>
@@ -195,6 +196,7 @@ function Content() {
         <Logo className="h-14" /><Input type="file" accept="image/png,image/svg+xml,image/jpeg" onChange={(e) => e.target.files?.[0] && uploadLogo(e.target.files[0])} />
         <Button variant="outline" onClick={() => save("branding", { logo_url: null })}>Platzhalter wiederherstellen</Button>
         <p className="text-xs text-muted-foreground">Erscheint in Kopfzeile, Anmeldeseite und Berichten.</p></CardContent></Card>
+      <OrganizationsAdmin />
       <ProfilesAdmin />
       <PartnersAdmin />
       <PartnersAdmin advisory />

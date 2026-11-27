@@ -98,7 +98,7 @@ export function PartnersAdmin({ advisory = false }: { advisory?: boolean }) {
               <div><Label>Vorname *</Label><Input value={f.first_name ?? ""} onChange={(e) => set("first_name", e.target.value)} /></div>
               <div><Label>Name *</Label><Input value={f.last_name ?? ""} onChange={(e) => set("last_name", e.target.value)} /></div>
               <div><Label>Kürzel *</Label><OptionSelect value={f.initials || undefined} onChange={(v) => set("initials", v)} options={[...new Set(kz)].sort().map((k) => ({ value: k, label: k }))} /></div>
-              <div><Label>Organisation *</Label><OptionSelect value={f.org_id || undefined} onChange={(v) => set("org_id", v)} options={orgs.map((o) => ({ value: o.id, label: o.name }))} /></div>
+              <div><Label>Organisation *</Label><OptionSelect value={f.org_id || undefined} onChange={(v) => set("org_id", v)} options={orgs.filter((o) => o.active !== false || o.id === f.org_id).map((o) => ({ value: o.id, label: o.name }))} /></div>
             </div>
             <div><Label>Zuständigkeit *</Label><Textarea value={f.responsibility ?? ""} onChange={(e) => set("responsibility", e.target.value)} /></div>
             <div><Label>Rolle im Hub *</Label><Input value={f.hub_role ?? ""} onChange={(e) => set("hub_role", e.target.value)} /></div>

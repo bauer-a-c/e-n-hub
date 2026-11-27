@@ -83,7 +83,7 @@ export function OrgMultiSelect({ value, onChange, abbreviations = false }: { val
   const orgs = useOrgs();
   return (
     <div className="grid grid-cols-2 gap-2 rounded-sm border p-3">
-      {alphabetical(orgs, (o) => abbreviations ? o.code : o.name).map((o) => (
+      {alphabetical(orgs.filter((o) => o.active !== false || value.includes(o.id)), (o) => abbreviations ? o.code : o.name).map((o) => (
         <label key={o.id} className="flex items-center gap-2 text-sm">
           <Checkbox checked={value.includes(o.id)} onCheckedChange={(c) => onChange(c ? [...value, o.id] : value.filter((x) => x !== o.id))} />{abbreviations ? o.code : o.name}
         </label>
