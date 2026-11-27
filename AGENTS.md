@@ -62,3 +62,4 @@ use the editor.
 - Company rejection and both merge entry points use active-lead-only atomic database RPCs; all references (including project arrays) transfer together, active attendance collisions sum into one row, and audit snapshots/shared activities survive rejection.
 
 - Keep event form relabeling presentation-only: active event partners still use organizer_company_ids and list links use signature_list_url; this preserves existing records and validation.
+- Responsibility initials prefill from the signed-in profile and merge from a linked workshop via pure helpers in src/lib/activityInitials.ts; visit workshop linkage is driven by the 'Workshop' intent while in_workshop/workshop_id stay stored for compatibility.

@@ -10,6 +10,7 @@ import { Check, ChevronsUpDown, Plus } from "lucide-react";
 import { useCompanies, useOrgs } from "@/lib/hub";
 import { X } from "lucide-react";
 import { CompanyDialog } from "@/components/hub/CompanyDialog";
+import { availableInitials } from "@/lib/activityInitials";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -107,12 +108,12 @@ export function CompanyMultiSearch({ value, onChange }: { value: string[]; onCha
 
 export function InitialsMultiSelect({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const { data: kz = [] } = useActiveInitials();
-  const [open, setOpen] = useState(false);
-  const all = alphabetical([...new Set([...kz, ...value])], (k) => k);
+  const [open, setOpen] = useState(false); const [q, setQ] = useState("");
+  const all = availableInitials(alphabetical([...new Set(kz)], (k) => k), value);
   const toggle = (k: string) => onChange(value.includes(k) ? value.filter((x) => x !== k) : [...value, k]);
   return (
     <div className="space-y-2">
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setQ(""); }}>
         <PopoverTrigger asChild>
           <Button type="button" variant="outline" className="w-full justify-between font-normal">
             {value.length ? alphabetical(value, (k) => k).join(", ") : "Kürzel auswählen …"}<ChevronsUpDown className="h-4 w-4 opacity-50" />
@@ -120,14 +121,12 @@ export function InitialsMultiSelect({ value, onChange }: { value: string[]; onCh
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
           <Command>
-            <CommandInput placeholder="Kürzel suchen …" />
-            <CommandList>
-              <CommandEmpty>Keine aktiven Mitarbeiter mit Kürzel.</CommandEmpty>
+            <CommandInput placeholder="Kürzel suchen …" value={q} onValueChange={setQ} />
+            <CommandList onWheel={(e) => e.stopPropagation()}>
+              <CommandEmpty>{kz.length ? "Keine weiteren Kürzel." : "Keine aktiven Mitarbeiter mit Kürzel."}</CommandEmpty>
               <CommandGroup>
                 {all.map((k) => (
-                  <CommandItem key={k} value={k} onSelect={() => toggle(k)}>
-                    <Check className={`mr-2 h-4 w-4 ${value.includes(k) ? "opacity-100" : "opacity-0"}`} />{k}
-                  </CommandItem>
+                  <CommandItem key={k} value={k} onSelect={() => { toggle(k); setQ(""); }}>{k}</CommandItem>
                 ))}
               </CommandGroup>
             </CommandList>

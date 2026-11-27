@@ -3,6 +3,7 @@ import { TitleSearch } from "@/components/hub/TitleSearch";
 import { activityEndDate, latestFirst } from "@/lib/sorting";
 import { matchesTitle } from "@/lib/titleSearch";
 import { initialActivityPartners } from "@/lib/activityPartners";
+import { initialActivityInitials } from "@/lib/activityInitials";
 import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ActivityDetail } from "@/components/hub/ActivityDetail";
@@ -36,7 +37,7 @@ function Page() {
   const xc = useExtraColumns(visits, ['visit_date','company_id','intent','topics','created_by_initials']);
   return (
     <>
-      <PageHeader title="Unternehmensbesuche" subtitle="Erfasst wird nach dem Besuch." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel({ section: "Unternehmensbesuche", description: "Liste", filters: [{ label: "Titel", value: titleQuery }] }, [{ name: "Besuche", rows: visits.map((v) => ({ Datum: fmtDate(v.visit_date), Unternehmen: cname(v.company_id), Partner: partnersOf(v).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), Absicht: v.intent ?? "", Themen: (v.topics ?? []).join(", "), Wiederholung: repeat(v) ? "ja" : "nein", Kürzel: v.created_by_initials ?? "", "Letzte Änderung": lastChange(v), ...xc.exportRow(v) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setEdit({ partner_org_ids: initialActivityPartners(me?.profile?.org_id) })}><Plus className="mr-2 h-4 w-4" />Neuer Besuch</Button></div>} />
+      <PageHeader title="Unternehmensbesuche" subtitle="Erfasst wird nach dem Besuch." actions={<div className="flex gap-2"><Button variant="outline" onClick={() => exportExcel({ section: "Unternehmensbesuche", description: "Liste", filters: [{ label: "Titel", value: titleQuery }] }, [{ name: "Besuche", rows: visits.map((v) => ({ Datum: fmtDate(v.visit_date), Unternehmen: cname(v.company_id), Partner: partnersOf(v).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", "), Absicht: v.intent ?? "", Themen: (v.topics ?? []).join(", "), Wiederholung: repeat(v) ? "ja" : "nein", Kürzel: v.created_by_initials ?? "", "Letzte Änderung": lastChange(v), ...xc.exportRow(v) })) }])}><Download className="mr-2 h-4 w-4" />Excel</Button><Button onClick={() => setEdit({ partner_org_ids: initialActivityPartners(me?.profile?.org_id), responsible_initials: initialActivityInitials(me?.profile?.initials) })}><Plus className="mr-2 h-4 w-4" />Neuer Besuch</Button></div>} />
       <div className="no-print mb-4 flex flex-wrap items-end justify-between gap-3"><TitleSearch value={titleQuery} onChange={setTitleQuery} titles={allRows.map((r) => cname(r.company_id))} label="Besuch / Unternehmen suchen" />{xc.controls}</div>
       {visits.length === 0 ? <Empty>Keine Besuche für die gewählte Suche.</Empty> : (
         <Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Besuch</TableHead><TableHead>Unternehmen</TableHead><TableHead>Partner</TableHead><TableHead>Absicht</TableHead><TableHead>Themen</TableHead><TableHead>Wdh.</TableHead><TableHead>Kürzel</TableHead><TableHead>Letzte Änderung</TableHead><TableHead />{xc.heads}</TableRow></TableHeader>

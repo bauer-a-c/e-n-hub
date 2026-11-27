@@ -18,7 +18,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 type Att = { company_id: string | null; no_company_type: string | null; registered: number; attended: number };
 
-export function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => void }) {
+export function EventDialog({ ev, onClose, onSaved }: { ev: any | null; onClose: () => void; onSaved?: (row: { id: string; responsible_initials?: string[] | null }) => void }) {
   const qc = useQueryClient(); const orgs = useOrgs(); const { data: companies = [] } = useCompanies();
   const workPackages = useWorkPackages(), subItems = useSubItems(); const formats = useOptions("format"), topics = useOptions("topic"), noTypes = useOptions("no_company_type");
   const [f, setF] = useState<any>({}); const [rows, setRows] = useState<Att[]>([]); const [up, setUp] = useState(false);
@@ -60,7 +60,7 @@ export function EventDialog({ ev, onClose }: { ev: any | null; onClose: () => vo
       const ins = await supabase.from("attendance").insert(rows.map((x) => ({ event_id: id, company_id: x.company_id, no_company_type: x.company_id ? null : x.no_company_type, registered: +x.registered || 0, attended: +x.attended || 0 })));
       if (ins.error) return void toast.error(ins.error.message);
     }
-    toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["events"] }); qc.invalidateQueries({ queryKey: ["workshops"] }); onClose();
+    toast.success("Gespeichert."); qc.invalidateQueries({ queryKey: ["events"] }); qc.invalidateQueries({ queryKey: ["workshops"] }); onSaved?.(r.data); onClose();
   }
 
   const upd = (i: number, k: keyof Att, v: any) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));

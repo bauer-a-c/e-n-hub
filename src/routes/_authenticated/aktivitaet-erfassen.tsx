@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Building2, CalendarDays, FolderKanban, Presentation, Plus } from "lucide-react";
 import { useMe } from "@/lib/hub";
 import { initialActivityPartners } from "@/lib/activityPartners";
+import { initialActivityInitials } from "@/lib/activityInitials";
 import { alphabetical } from "@/lib/sorting";
 import { PageHeader } from "@/components/hub/PageHeader";
 import { VisitDialog } from "@/components/hub/VisitDialog";
@@ -35,7 +36,7 @@ function Page() {
   const [draft, setDraft] = useState<{ kind: ActivityKind; data: Record<string, unknown> } | null>(null);
   function open(kind: ActivityKind) {
     setDraft({ kind, data: {
-      partner_org_ids: initialActivityPartners(me?.profile?.org_id),
+      partner_org_ids: initialActivityPartners(me?.profile?.org_id), responsible_initials: initialActivityInitials(me?.profile?.initials),
       ...(kind === "workshop" ? { kind: "workshop" } : {}),
       ...(kind === "event" ? { kind: "veranstaltung" } : {}),
       ...(kind === "project" ? { report_date: new Date().toISOString().slice(0, 10) } : {}),
