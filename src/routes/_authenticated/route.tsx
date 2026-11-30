@@ -26,7 +26,7 @@ const NAV = [
   { to: "/besuche", label: "Unternehmensbesuche", icon: Building2, parent: "/aktivitaeten" },
   { to: "/veranstaltungen", label: "Workshops & Veranstaltungen", icon: CalendarDays, parent: "/aktivitaeten" },
   { to: "/projekte", label: "Projekte & Skizzen", icon: FolderKanban, parent: "/aktivitaeten" },
-  { to: "/firmen", label: "Unternehmen", icon: Factory, parent: null },
+  { to: "/firmen", label: "Unternehmen und Organisationen", icon: Factory, parent: null },
   { to: "/newsletter", label: "Newsletter", icon: Mail, parent: null },
   { to: "/kpi", label: "KPI-Verwaltung", icon: BarChart3, parent: null },
   { to: "/berichte", label: "Berichte", icon: FileText, parent: null },
