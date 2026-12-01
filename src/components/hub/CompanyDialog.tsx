@@ -11,6 +11,9 @@ import { wzSection } from "@/lib/wz";
 import { useWz } from "@/lib/useWz";
 import { useCompanies, useOptions } from "@/lib/hub";
 import { isUrl } from "@/lib/urls";
+import { looksLikeInstitution } from "@/lib/institutionHint";
+import { AlertTriangle } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export const norm = (s?: string | null) => (s ?? "").toLowerCase().replace(/https?:\/\/|www\.|gmbh|ag|kg|&|co\.?|[^a-z0-9äöüß]/g, "");
 
@@ -57,7 +60,9 @@ export function CompanyDialog({ open, onOpenChange, company, initialName, onSave
       <DialogContent className="max-w-xl">
         <DialogHeader><DialogTitle>{company ? `Unternehmen bearbeiten (${company.company_no})` : "Neues Unternehmen"}</DialogTitle></DialogHeader>
         <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2"><Field label="Name" required><Input value={f.name} onChange={(e) => set("name")(e.target.value)} /></Field></div>
+          <div className="col-span-2"><Field label="Name" required><div className="flex items-center gap-2"><Input value={f.name} onChange={(e) => set("name")(e.target.value)} />{looksLikeInstitution(f.name) && f.org_type !== "Institution" && (
+            <TooltipProvider delayDuration={100}><Tooltip><TooltipTrigger asChild><button type="button" aria-label="Hinweis: Bitte als Institution erfassen" className="shrink-0 text-amber-600"><AlertTriangle className="h-5 w-5" /></button></TooltipTrigger>
+              <TooltipContent className="max-w-xs"><p className="font-semibold">Bitte als „Institution“ erfassen!</p><p>Öffentliche Verwaltungen, Kommunen und Behörden gehören nicht zu den gewerblichen Unternehmen. Wählen Sie beim Organisationstyp bitte <strong>„Institution“</strong> aus.</p></TooltipContent></Tooltip></TooltipProvider>)}</div></Field></div>
           <Field label="Postleitzahl" required><Input inputMode="numeric" maxLength={5} placeholder="z. B. 86150" value={f.city} onChange={(e) => set("city")(e.target.value)} /></Field>
           <Field label="Ort" required><Input value={f.place ?? ""} onChange={(e) => set("place")(e.target.value)} /></Field>
           <div className="col-span-2"><Field label="Wirtschaftszweig (WZ 2025)" required><OptionSelect value={f.industry} onChange={set("industry")} options={company && f.industry && !industries.includes(f.industry) ? [{ value: f.industry, label: `${f.industry} (ausgeblendet)`, disabled: true }, ...industries.map((value) => ({ value, label: value }))] : industries} />{f.industry && <p className="mt-1 text-xs text-muted-foreground">Abschnitt: {wzSection(f.industry)}</p>}</Field></div>
