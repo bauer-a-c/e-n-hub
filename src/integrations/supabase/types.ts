@@ -359,6 +359,7 @@ export type Database = {
       newsletter_issues: {
         Row: {
           archived_at: string | null
+          article_limit: number
           closed_at: string | null
           created_at: string | null
           created_by: string | null
@@ -378,6 +379,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           archived_at?: string | null
+          article_limit?: number
           closed_at?: string | null
           created_at?: string | null
           created_by?: string | null
@@ -396,6 +398,7 @@ export type Database = {
         }
         Update: {
           archived_at?: string | null
+          article_limit?: number
           closed_at?: string | null
           created_at?: string | null
           created_by?: string | null
@@ -910,6 +913,10 @@ export type Database = {
         Args: { _deadline: string; _name: string }
         Returns: string
       }
+      create_limited_newsletter_issue: {
+        Args: { _deadline: string; _limit: number; _name: string }
+        Returns: string
+      }
       create_named_newsletter_issue: {
         Args: { _name: string }
         Returns: string
@@ -944,8 +951,16 @@ export type Database = {
         Args: { _source: string; _target?: string }
         Returns: undefined
       }
+      reopen_newsletter_issue: {
+        Args: { _issue_id: string }
+        Returns: undefined
+      }
       reorder_newsletter_issue: {
         Args: { _direction: number; _issue_id: string }
+        Returns: undefined
+      }
+      set_newsletter_issue_limit: {
+        Args: { _issue_id: string; _limit: number }
         Returns: undefined
       }
       update_newsletter_issue: {

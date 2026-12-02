@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { emptyNewsletter, newsletterCategories, newsletterStatusOptions, validateNewsletter, wordCount, type NewsletterDraft, type NewsletterItem } from "@/lib/newsletter";
+import { emptyNewsletter, newsletterCategories, newsletterStatusOptions, newsletterStatusSelectOptions, validateNewsletter, wordCount, type NewsletterDraft, type NewsletterItem } from "@/lib/newsletter";
 import { Field, OptionSelect } from "@/components/hub/Fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +24,7 @@ export function NewsletterDialog({ item, issueId, responsible, readOnly = false,
   }
   return <Dialog open onOpenChange={(open) => !open && onClose()}><DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto"><DialogHeader><DialogTitle>{readOnly ? "Newsletterbeitrag" : item ? "Newsletterbeitrag bearbeiten" : "Newsletter-Eintrag erstellen"}</DialogTitle><DialogDescription>Verantwortliche Person: {responsible || "–"}</DialogDescription></DialogHeader>
     <fieldset disabled={readOnly || busy} className="grid grid-cols-2 gap-4">
-      <div className="col-span-2"><Field label="Status" required><OptionSelect value={form.status} options={newsletterStatusOptions(admin || form.status === "Angelegt").map((s) => ({ value: s, label: s, disabled: s === "Angelegt" && !admin }))} onChange={(v) => set("status", v)} /></Field></div>
+      <div className="col-span-2"><Field label="Status" required><OptionSelect value={form.status} options={newsletterStatusSelectOptions(newsletterStatusOptions(admin || form.status === "Angelegt"), admin)} onChange={(v) => set("status", v)} /></Field></div>
       <div className="col-span-2"><Field label="Titel / Veranstaltung" required>{text("title", "Titel / Veranstaltung")}</Field></div>
       <div className="col-span-2"><Field label="Kategorie" required><OptionSelect value={form.category} options={newsletterCategories} onChange={(v) => set("category", v)} /></Field></div>
       <Field label="Startdatum">{text("start_date", "Startdatum", "date")}</Field><Field label="Enddatum">{text("end_date", "Enddatum", "date")}</Field>

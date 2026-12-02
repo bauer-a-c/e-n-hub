@@ -25,3 +25,11 @@ describe("Newsletter", () => {
     const source = [b, a]; expect(orderedNewsletterItems(source).map((item) => item.id)).toEqual(["a", "b"]); expect(source[0]).toBe(b);
   });
 });
+
+import { newsletterLimitReached, parseArticleLimit, newsletterStatusLabel, defaultArticleLimit } from "@/lib/newsletter";
+describe("article limit", () => {
+  it("defaults to nine", () => expect(defaultArticleLimit).toBe(9));
+  it("blocks at the limit", () => { expect(newsletterLimitReached(8, 9)).toBe(false); expect(newsletterLimitReached(9, 9)).toBe(true); });
+  it("accepts only whole numbers from 1", () => { expect(parseArticleLimit("12")).toBe(12); expect(parseArticleLimit("0")).toBeNull(); expect(parseArticleLimit("2.5")).toBeNull(); });
+  it("labels Angelegt as In Newsletter eingetragen", () => expect(newsletterStatusLabel("Angelegt")).toBe("In Newsletter eingetragen"));
+});

@@ -9,6 +9,12 @@ export type NewsletterDraft = Pick<NewsletterItem, "title" | "category" | "statu
 export const newsletterCategories = ["Information", "Netzwerk", "Wissensaufbau"];
 export const newsletterStatuses = ["In Bearbeitung", "Daten vollständig", "Angelegt"] as const;
 export const newsletterLockedStatus = "Angelegt";
+/** Display label; the stored value stays "Angelegt". */
+export const newsletterStatusLabel = (status: string) => status === newsletterLockedStatus ? "In Newsletter eingetragen" : status;
+export const newsletterStatusSelectOptions = (statuses: readonly string[], admin: boolean) => statuses.map((s) => ({ value: s, label: newsletterStatusLabel(s), disabled: s === newsletterLockedStatus && !admin }));
+export const defaultArticleLimit = 9;
+export const newsletterLimitReached = (count: number, limit: number) => count >= limit;
+export function parseArticleLimit(value: string) { const n = Number(value.trim()); return Number.isInteger(n) && n >= 1 ? n : null; }
 /** Super-Admins and Newsletter-Admins manage the whole Newsletter tab. */
 export const canManageNewsletter = (roles: Role[] | undefined) => Boolean(roles?.some((r) => r === "lead_admin" || r === "newsletter_admin"));
 export const newsletterStatusOptions = (admin: boolean) => newsletterStatuses.filter((s) => admin || s !== newsletterLockedStatus);

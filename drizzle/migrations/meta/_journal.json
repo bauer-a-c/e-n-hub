@@ -232,6 +232,13 @@
       "when": 1796200210014,
       "tag": "0032_newsletter_status_and_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796201901480,
+      "tag": "0033_newsletter_article_limit_reopen",
+      "breakpoints": true
     }
   ]
 }
