@@ -34,7 +34,6 @@ use the editor.
 - Regional KPI data descriptions are optional KPI-level metadata edited through card popovers; cards, all years' tooltips and exports share kpi_targets.data_label, preserving existing access rules and keeping annual value entry separate.
 - Audit presentation uses pure snapshot diffs and Berlin-day grouping; user-scoped detail reads reuse read-only dialogs, with deleted-record snapshots, preserving existing access rules.
 - Hub-wide search uses a user-scoped, paginated browser query through existing RLS and a pure German-sorted index; shared read-only detail dialogs prevent search from bypassing edit rules.
-- Theme: root provider + pre-paint storage bootstrap with semantic CSS tokens.
 - Dashboard partner sections use a pure grouping helper and the shared German comparator without mutating stored profiles, keeping grouping and ordering testable.
 - Advisory dashboard profiles reuse partner administration with a separate app_settings key and a pure ungrouped last-name sort, preserving existing settings access and partner records.
 - Newsletter issues use newsletter-admin-only RPCs (is_newsletter_admin: Super-Admin or Newsletter-Admin) for creation, title/deadline editing, ordering and closure; edits preserve closure and contribution assignments. RLS and a row-locking trigger enforce contribution locks through the end of the Berlin deadline day, preserving ownership rules and lead overrides. Exports read current contributions into the sanitized supplied workbook.
@@ -64,4 +63,4 @@ use the editor.
 - Initials prefill/merge via pure src/lib/activityInitials.ts; visit 'Workshop' intent drives stored in_workshop/workshop_id.
 - Roles: lead_admin > project_lead (cross-org) > partner_admin (own org) > newsletter_admin (Newsletter only) > partner_user; highestRole() wins. Why: user rule.
 - Newsletter "Angelegt" lock lives in trg_newsletter_status (DB-enforced); shown as "In Newsletter eingetragen". Article limit enforced by trg_newsletter_limit.
-- Newsletter deadline reminders: pg_cron weekdays 06:00 UTC calls send_newsletter_deadline_reminders() (2 business days before deadline, Hub notices only; full issues notify only authors with 'In Bearbeitung'); reminder_sent_at prevents duplicates.
+- Newsletter reminders: weekday pg_cron → send_newsletter_deadline_reminders(); reminder_sent_at dedupes.
