@@ -943,6 +943,10 @@ export type Database = {
         Args: { _source: string; _target: string }
         Returns: undefined
       }
+      move_newsletter_item: {
+        Args: { _item_id: string; _target_issue_id: string }
+        Returns: undefined
+      }
       newsletter_accepts_contributions: {
         Args: { _issue_id: string }
         Returns: boolean

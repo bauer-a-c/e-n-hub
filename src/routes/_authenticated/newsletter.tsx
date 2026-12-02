@@ -1,7 +1,7 @@
 import { useState, useEffect, Fragment } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Plus, FileSpreadsheet, ChevronRight, ChevronDown, Pencil, ExternalLink, TriangleAlert, ArrowUp, ArrowDown, RotateCcw } from "lucide-react";
+import { Plus, FileSpreadsheet, ChevronRight, ChevronDown, Pencil, ExternalLink, TriangleAlert, ArrowUp, ArrowDown, RotateCcw, ArrowRightLeft } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { canEdit, fmtDate, useMe } from "@/lib/hub";
@@ -30,7 +30,7 @@ function NewsletterPage() {
   const [dialog, setDialog] = useState<{ item: NewsletterItem | null; issueId: string; readOnly: boolean } | null>(null);
   const [creating, setCreating] = useState(false); const [name, setName] = useState("");
   const [editingIssue, setEditingIssue] = useState<NewsletterIssue | null>(null);
-  const [deadline, setDeadline] = useState(""); const [limit, setLimit] = useState(String(defaultArticleLimit)); const [limitWarning, setLimitWarning] = useState<NewsletterIssue | null>(null); const [reopening, setReopening] = useState<NewsletterIssue | null>(null); const [closing, setClosing] = useState<NewsletterIssue | null>(null);
+  const [deadline, setDeadline] = useState(""); const [limit, setLimit] = useState(String(defaultArticleLimit)); const [limitWarning, setLimitWarning] = useState<NewsletterIssue | null>(null); const [reopening, setReopening] = useState<NewsletterIssue | null>(null); const [closing, setClosing] = useState<NewsletterIssue | null>(null); const [moving, setMoving] = useState<NewsletterItem | null>(null); const [moveTarget, setMoveTarget] = useState("");
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const timer = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(timer); }, []);
   const lead = canManageNewsletter(me?.roles);
@@ -49,6 +49,20 @@ function NewsletterPage() {
       if (result.error) throw new Error(result.error.message);
       await qc.invalidateQueries({ queryKey: ["newsletter"] }); setClosing(null);
     } catch (error) { toast.error(error instanceof Error ? error.message : "Die Ausgabe konnte nicht geändert werden."); }
+    finally { setBusy(null); }
+  }
+  const moveTargets = (item: NewsletterItem) => orderedNewsletterIssues(data.issues.filter((issue) => issue.id !== item.issue_id && !issue.closed_at && accepts(issue)));
+  const issueCount = (issue: NewsletterIssue) => data.items.filter((entry) => entry.issue_id === issue.id).length;
+  async function moveItem() {
+    if (!moving || !moveTarget) return;
+    setBusy("move");
+    try {
+      const result = await supabase.rpc("move_newsletter_item", { _item_id: moving.id, _target_issue_id: moveTarget });
+      if (result.error) throw new Error(result.error.message);
+      await qc.invalidateQueries({ queryKey: ["newsletter"] });
+      setExpanded((prev) => prev.includes(moveTarget) ? prev : [...prev, moveTarget]);
+      toast.success("Beitrag verschoben."); setMoving(null);
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Der Beitrag konnte nicht verschoben werden."); }
     finally { setBusy(null); }
   }
   async function reopenIssue(issue: NewsletterIssue) {
@@ -113,7 +127,7 @@ function NewsletterPage() {
       <td className="p-3">{item.target_url ? <a href={item.target_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary" title={item.target_url}>Ziellink<ExternalLink className="h-3 w-3" /></a> : "–"}</td>
       <td className="p-3"><Badge variant="outline">{item.graphic_status === "JA" ? "Ja" : item.graphic_status === "NEIN" ? "Nein" : "Beantragt"}</Badge>{item.graphic_status === "JA" && item.graphic_path_or_note && <a href={item.graphic_path_or_note} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-center gap-1 text-xs text-primary">Grafik<ExternalLink className="h-3 w-3" /></a>}</td>
       <td className="p-3 text-sm">{fmtDate(item.created_at)}</td><td className="p-3 text-sm">{p?.initials ?? item.created_by_initials ?? "–"}</td>
-      <td className="p-3">{editable(item) && <Button size="icon" variant="ghost" aria-label={`Bearbeiten: ${item.title}`} title="Bearbeiten" onClick={() => showItem(item)}><Pencil className="h-4 w-4" /></Button>}</td>
+      <td className="p-3">{editable(item) && <Button size="icon" variant="ghost" aria-label={`Bearbeiten: ${item.title}`} title="Bearbeiten" onClick={() => showItem(item)}><Pencil className="h-4 w-4" /></Button>}{editable(item) && <Button size="icon" variant="ghost" aria-label={`In andere Ausgabe verschieben: ${item.title}`} title="In andere Ausgabe verschieben" onClick={() => { setMoveTarget(""); setMoving(item); }}><ArrowRightLeft className="h-4 w-4" /></Button>}</td>
     </tr>;
   }
   return <>
@@ -130,6 +144,7 @@ function NewsletterPage() {
     <Dialog open={creating || !!editingIssue} onOpenChange={(open) => { if (!open && !busy) { setCreating(false); setEditingIssue(null); } }}><DialogContent><DialogHeader><DialogTitle>{editingIssue ? "Newsletterausgabe bearbeiten" : "Newsletterausgabe erstellen"}</DialogTitle></DialogHeader><div className="space-y-2"><label htmlFor="issue-name" className="text-sm font-medium">Name der Ausgabe <span className="text-primary">*</span></label><Input id="issue-name" value={name} onChange={(e) => setName(e.target.value)} /></div><div className="space-y-2"><label className="text-sm font-medium">Frist <span className="text-primary">*</span></label><NewsletterDeadlinePicker value={deadline} onChange={setDeadline} /></div><div className="space-y-2"><label htmlFor="issue-limit" className="text-sm font-medium">Artikellimit <span className="text-primary">*</span></label><Input id="issue-limit" type="number" min={1} step={1} value={limit} onChange={(e) => setLimit(e.target.value)} className="w-32" /><p className="text-xs text-muted-foreground">Maximale Anzahl an Beiträgen in dieser Ausgabe.</p></div><DialogFooter><Button variant="outline" disabled={!!busy} onClick={() => { setCreating(false); setEditingIssue(null); }}>Abbrechen</Button><Button disabled={!!busy} onClick={saveIssue}>{busy === "save-issue" ? "Speichert …" : editingIssue ? "Änderungen speichern" : "Ausgabe erstellen"}</Button></DialogFooter></DialogContent></Dialog>
     <Dialog open={!!limitWarning} onOpenChange={(open) => !open && setLimitWarning(null)}><DialogContent><DialogHeader><DialogTitle className="flex items-center gap-2"><TriangleAlert className="h-5 w-5 text-destructive" />Artikellimit erreicht</DialogTitle></DialogHeader><p className="text-sm">„{limitWarning?.name}“ hat das Artikellimit von {limitWarning?.article_limit} Beiträgen erreicht. Es kann kein weiterer Beitrag angelegt werden. Bitte wenden Sie sich an die Newsletterverantwortlichen.</p><DialogFooter><Button onClick={() => setLimitWarning(null)}>Verstanden</Button></DialogFooter></DialogContent></Dialog>
     <Dialog open={!!reopening} onOpenChange={(open) => { if (!open && !busy) setReopening(null); }}><DialogContent><DialogHeader><DialogTitle>Ausgabe wieder öffnen</DialogTitle></DialogHeader><p className="text-sm">„{reopening?.name}“ zurück zu „Offene Newsletter“ verschieben? Beiträge mit „In Newsletter eingetragen“ werden wieder auf „Daten vollständig“ gestellt und sind dann wieder bearbeitbar.</p><DialogFooter><Button variant="outline" disabled={!!busy} onClick={() => setReopening(null)}>Abbrechen</Button><Button disabled={!!busy} onClick={() => reopening && reopenIssue(reopening)}>{busy ? "Öffnet …" : "Wieder öffnen"}</Button></DialogFooter></DialogContent></Dialog>
+    <Dialog open={!!moving} onOpenChange={(open) => { if (!open && !busy) setMoving(null); }}><DialogContent><DialogHeader><DialogTitle>Beitrag verschieben</DialogTitle></DialogHeader>{moving && <div className="space-y-3 text-sm"><p>„{moving.title}“ ist aktuell in „{data.issues.find((i) => i.id === moving.issue_id)?.name ?? "–"}“.</p>{moveTargets(moving).length ? <div className="space-y-2"><label className="font-medium">Zielausgabe wählen</label><OptionSelect value={moveTarget} options={moveTargets(moving).map((issue) => { const count = issueCount(issue); const full = newsletterLimitReached(count, issue.article_limit); return { value: issue.id, label: `${issue.name} (${count}/${issue.article_limit})${full ? " – Limit erreicht" : ""}`, disabled: full }; })} onChange={setMoveTarget} /></div> : <p className="text-muted-foreground">Es gibt keine andere offene Ausgabe, in die der Beitrag verschoben werden kann.</p>}</div>}<DialogFooter><Button variant="outline" disabled={!!busy} onClick={() => setMoving(null)}>Abbrechen</Button><Button disabled={!!busy || !moveTarget} onClick={moveItem}>{busy === "move" ? "Verschiebt …" : "Beitrag verschieben"}</Button></DialogFooter></DialogContent></Dialog>
     {closing && <NewsletterCloseDialog issue={closing} items={data.items.filter((item) => item.issue_id === closing.id)} issues={data.issues} onClose={() => setClosing(null)} />}
   </>;
 }

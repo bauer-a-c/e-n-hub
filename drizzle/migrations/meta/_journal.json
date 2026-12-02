@@ -239,6 +239,13 @@
       "when": 1796201901480,
       "tag": "0033_newsletter_article_limit_reopen",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796202443341,
+      "tag": "0034_newsletter_move_item",
+      "breakpoints": true
     }
   ]
 }
