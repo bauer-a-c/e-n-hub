@@ -218,6 +218,20 @@
       "when": 1795787739892,
       "tag": "0030_project_lead_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796200159108,
+      "tag": "0031_add_newsletter_admin_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796200210014,
+      "tag": "0032_newsletter_status_and_admin",
+      "breakpoints": true
     }
   ]
 }

@@ -2,8 +2,8 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { alphabetical } from "@/lib/sorting";
 
-export type Role = "lead_admin" | "project_lead" | "partner_admin" | "partner_user";
-export const ROLE_LABEL: Record<Role, string> = { lead_admin: "Super-Admin", project_lead: "Projektleitung", partner_admin: "Partner-Admin", partner_user: "Nutzer" };
+export type Role = "lead_admin" | "project_lead" | "partner_admin" | "newsletter_admin" | "partner_user";
+export const ROLE_LABEL: Record<Role, string> = { lead_admin: "Super-Admin", project_lead: "Projektleitung", partner_admin: "Partner-Admin", newsletter_admin: "Newsletter-Admin", partner_user: "Nutzer" };
 
 export const meQuery = queryOptions({
   queryKey: ["me"],
@@ -16,7 +16,7 @@ export const meQuery = queryOptions({
     ]);
     const roleList = (roles ?? []).map((r) => r.role as Role);
     const role = highestRole(roleList);
-    return { user: u.user, profile, role };
+    return { user: u.user, profile, role, roles: roleList };
   },
 });
 export function useMe() { return useQuery(meQuery); }
@@ -32,7 +32,7 @@ export function canEdit(me: { role: Role; user: { id: string }; profile: { org_i
 }
 export function isAdmin(role?: Role) { return role === "lead_admin" || role === "project_lead" || role === "partner_admin"; }
 /** Permissions always follow the highest assigned role. */
-export const ROLE_RANK: Role[] = ["lead_admin", "project_lead", "partner_admin", "partner_user"];
+export const ROLE_RANK: Role[] = ["lead_admin", "project_lead", "partner_admin", "newsletter_admin", "partner_user"];
 export function highestRole(roles: Role[]): Role { return ROLE_RANK.find((r) => roles.includes(r)) ?? "partner_user"; }
 
 export function useOptions(key: string) {

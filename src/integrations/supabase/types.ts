@@ -18,17 +18,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -49,6 +50,7 @@ export type Database = {
           updated_by: string | null
           updated_by_initials: string | null
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           attended?: number
@@ -109,6 +111,7 @@ export type Database = {
           row_id: string | null
           table_name: string | null
         }
+        ComputedFields: never
         Insert: {
           action?: string | null
           changed_at?: string | null
@@ -155,6 +158,7 @@ export type Database = {
           updated_by_initials: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           city: string
@@ -238,6 +242,7 @@ export type Database = {
           updated_by_initials: string | null
           work_package: string | null
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           cooperation_company_ids?: string[]
@@ -332,6 +337,7 @@ export type Database = {
           sort: number | null
           target: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           data_label?: string | null
@@ -363,12 +369,13 @@ export type Database = {
           name: string
           period_from: string
           period_to: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           sort_order: number
           updated_at: string | null
           updated_by: string | null
           updated_by_initials: string | null
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           closed_at?: string | null
@@ -381,7 +388,7 @@ export type Database = {
           name?: string
           period_from?: string
           period_to?: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           sort_order?: number
           updated_at?: string | null
           updated_by?: string | null
@@ -399,7 +406,7 @@ export type Database = {
           name?: string
           period_from?: string
           period_to?: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           sort_order?: number
           updated_at?: string | null
           updated_by?: string | null
@@ -434,6 +441,7 @@ export type Database = {
           updated_by: string | null
           updated_by_initials: string | null
         }
+        ComputedFields: never
         Insert: {
           additional_info?: string
           archived_at?: string | null
@@ -505,6 +513,7 @@ export type Database = {
           read_at: string | null
           to_user: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           from_user?: string
@@ -531,6 +540,7 @@ export type Database = {
           sort: number | null
           value: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           id?: string
@@ -555,6 +565,7 @@ export type Database = {
           name: string
           sort: number | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           code: string
@@ -583,6 +594,7 @@ export type Database = {
           last_seen_at: string | null
           org_id: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -643,6 +655,7 @@ export type Database = {
           updated_by_initials: string | null
           work_package: string | null
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           company_ids?: string[]
@@ -717,6 +730,7 @@ export type Database = {
           value: number
           year: number
         }
+        ComputedFields: never
         Insert: {
           as_of?: string | null
           code: string
@@ -751,6 +765,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -791,6 +806,7 @@ export type Database = {
           work_package: string | null
           workshop_id: string | null
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           company_id: string
@@ -882,6 +898,14 @@ export type Database = {
         Args: { _issue_id: string }
         Returns: undefined
       }
+      close_newsletter_issue_moving: {
+        Args: {
+          _issue_id: string
+          _move_item_ids: string[]
+          _target_issue_id: string
+        }
+        Returns: undefined
+      }
       create_deadlined_newsletter_issue: {
         Args: { _deadline: string; _name: string }
         Returns: string
@@ -894,7 +918,7 @@ export type Database = {
         Args: { _from: string; _item_ids: string[]; _to: string }
         Returns: string
       }
-      current_org: { Args: never; Returns: string }
+      current_org: { Args: Record<PropertyKey, never>; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -902,8 +926,12 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_active_user: { Args: never; Returns: boolean }
-      is_lead: { Args: never; Returns: boolean }
+      is_active_user: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_lead: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_newsletter_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       merge_companies: {
         Args: { _source: string; _target: string }
         Returns: undefined
@@ -926,7 +954,12 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "lead_admin" | "partner_admin" | "partner_user" | "project_lead"
+      app_role:
+        | "lead_admin"
+        | "partner_admin"
+        | "partner_user"
+        | "project_lead"
+        | "newsletter_admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1054,7 +1087,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["lead_admin", "partner_admin", "partner_user", "project_lead"],
+      app_role: [
+        "lead_admin",
+        "partner_admin",
+        "partner_user",
+        "project_lead",
+        "newsletter_admin",
+      ],
     },
   },
 } as const

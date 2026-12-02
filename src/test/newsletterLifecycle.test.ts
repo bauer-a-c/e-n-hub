@@ -11,17 +11,17 @@ describe("Newsletter lifecycle", () => {
     expect(newsletterDeadlinePassed(open, now)).toBe(true);
     expect(canContributeNewsletter("partner_user", open, now)).toBe(false);
     expect(canContributeNewsletter("partner_admin", open, now)).toBe(false);
-    expect(canContributeNewsletter("lead_admin", open, now)).toBe(true);
+    expect(canContributeNewsletter("lead_admin", open, now, true)).toBe(true);
   });
   it("locks published issues for normal users, preserving lead access", () => {
     const issue = { ...open, closed_at: "2026-11-23T16:00:00Z" };
     const now = new Date("2026-11-23T17:00:00Z");
     expect(canContributeNewsletter("partner_user", issue, now)).toBe(false);
     expect(canContributeNewsletter("partner_admin", issue, now)).toBe(false);
-    expect(canContributeNewsletter("lead_admin", issue, now)).toBe(true);
+    expect(canContributeNewsletter("lead_admin", issue, now, true)).toBe(true);
   });
   it("never allows contributions into archived issues or signed out", () => {
-    expect(canContributeNewsletter("lead_admin", { ...open, archived_at: "2026-11-23T16:00:00Z" })).toBe(false);
+    expect(canContributeNewsletter("lead_admin", { ...open, archived_at: "2026-11-23T16:00:00Z" }, new Date(), true)).toBe(false);
     expect(canContributeNewsletter(undefined, open)).toBe(false);
   });
   it("uses saved manual order rather than alphabetic order without mutating input", () => {

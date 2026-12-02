@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { canCreateNewsletterIssue, emptyNewsletter, newsletterGraphicRequested, newsletterIssueTitle, orderedNewsletterItems, validateNewsletter, wordCount, type NewsletterItem } from "@/lib/newsletter";
-const valid = { ...emptyNewsletter, title: "Workshop", category: "Information", start_date: "2026-12-01", end_date: "2026-12-03", target_url: "https://example.org", graphic_status: "NEIN" };
+import { canManageNewsletter, newsletterStatusOptions, emptyNewsletter, newsletterGraphicRequested, newsletterIssueTitle, orderedNewsletterItems, validateNewsletter, wordCount, type NewsletterItem } from "@/lib/newsletter";
+const valid = { ...emptyNewsletter, status: "In Bearbeitung", teaser_text: "Kurzer Teaser", title: "Workshop", category: "Information", start_date: "2026-12-01", end_date: "2026-12-03", target_url: "https://example.org", graphic_status: "NEIN" };
 describe("Newsletter", () => {
-  it("only project lead admins create empty issues", () => { expect(canCreateNewsletterIssue("lead_admin")).toBe(true); expect(canCreateNewsletterIssue("partner_admin")).toBe(false); expect(canCreateNewsletterIssue("partner_user")).toBe(false); });
+  it("Super-Admins and Newsletter-Admins manage the newsletter", () => { expect(canManageNewsletter(["lead_admin"])).toBe(true); expect(canManageNewsletter(["newsletter_admin"])).toBe(true); expect(canManageNewsletter(["project_lead"])).toBe(false); expect(canManageNewsletter(["partner_admin"])).toBe(false); expect(canManageNewsletter(["partner_user"])).toBe(false); });
+  it("only admins may choose Angelegt", () => { expect(newsletterStatusOptions(false)).toEqual(["In Bearbeitung", "Daten vollständig"]); expect(newsletterStatusOptions(true)).toContain("Angelegt"); });
+  it("requires a status", () => { expect(validateNewsletter({ ...valid, status: "" })).not.toBeNull(); });
+  it("requires teaser text", () => { expect(validateNewsletter({ ...valid, teaser_text: "  " })).not.toBeNull(); });
   it("uses free issue names without automatic months", () => { expect(newsletterIssueTitle({ name: "Sonderausgabe KI" })).toBe("Sonderausgabe KI"); });
   it("automatically counts teaser words", () => { expect(wordCount("Ein kurzer\nText mit  fünf Wörtern")).toBe(6); expect(wordCount("  ")).toBe(0); });
   it("accepts complete contributions", () => { expect(validateNewsletter(valid)).toBeNull(); });
   it("requires title", () => { expect(validateNewsletter({ ...valid, title: "" })).not.toBeNull(); });
   it("requires category", () => { expect(validateNewsletter({ ...valid, category: "" })).not.toBeNull(); });
-  it("requires start date", () => { expect(validateNewsletter({ ...valid, start_date: null })).not.toBeNull(); });
-  it("requires end date", () => { expect(validateNewsletter({ ...valid, end_date: null })).not.toBeNull(); });
+  it("dates are optional", () => { expect(validateNewsletter({ ...valid, start_date: null, end_date: null })).toBeNull(); });
   it("requires target link", () => { expect(validateNewsletter({ ...valid, target_url: "" })).not.toBeNull(); });
   it("rejects unsafe target links", () => { expect(validateNewsletter({ ...valid, target_url: "javascript:alert(1)" })).not.toBeNull(); });
   it("requires explicit graphic choice", () => { expect(emptyNewsletter.graphic_status).toBe(""); expect(validateNewsletter({ ...valid, graphic_status: "" })).not.toBeNull(); });

@@ -1,7 +1,7 @@
 import template from "@/assets/newsletter-template.asset.json";
 import { download } from "@/lib/export";
 import { exportMetadata } from "@/lib/exportMetadata";
-import { newsletterExportStatus, newsletterIssueTitle, newsletterPeriod, wordCount, type NewsletterSnapshot, type NewsletterIssue } from "@/lib/newsletter";
+import { newsletterIssueTitle, newsletterPeriod, wordCount, type NewsletterSnapshot, type NewsletterIssue } from "@/lib/newsletter";
 
 const excelDate = (s: string | null) => s ? new Date(`${s}T00:00:00Z`) : null;
 const excelTime = (s: string | null) => { if (!s) return null; const [h, m, sec] = s.split(":").map(Number); return ((h ?? 0) * 3600 + (m ?? 0) * 60 + (sec ?? 0)) / 86400; };
@@ -20,7 +20,7 @@ export async function createNewsletterWorkbook(items: NewsletterSnapshot[], issu
   if (ws.rowCount > 2) ws.spliceRows(3, ws.rowCount - 2);
   items.forEach((item, index) => {
     const r = index + 3;
-    const values = [newsletterExportStatus, item.responsible_person, item.comments, item.category, item.title, excelDate(item.start_date), excelDate(item.end_date), excelTime(item.start_time), excelTime(item.end_time), item.location, item.additional_info, item.teaser_text, null, item.target_url, item.graphic_status, item.graphic_status === "JA" ? item.graphic_path_or_note : "", null];
+    const values = [item.status, item.responsible_person, item.comments, item.category, item.title, excelDate(item.start_date), excelDate(item.end_date), excelTime(item.start_time), excelTime(item.end_time), item.location, item.additional_info, item.teaser_text, null, item.target_url, item.graphic_status, item.graphic_status === "JA" ? item.graphic_path_or_note : "", null];
     const row = ws.getRow(r); row.values = values; row.height = 128.25;
     for (let c = 1; c <= 17; c++) { row.getCell(c).style = structuredClone(styles[c - 1] ?? {}); row.getCell(c).alignment = { ...row.getCell(c).alignment, wrapText: true, vertical: "top" }; }
     for (const c of [6, 7]) row.getCell(c).numFmt = "dd.mm.yyyy";

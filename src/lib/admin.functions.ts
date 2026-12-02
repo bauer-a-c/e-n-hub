@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-type Role = "lead_admin" | "project_lead" | "partner_admin" | "partner_user";
+type Role = "lead_admin" | "project_lead" | "partner_admin" | "newsletter_admin" | "partner_user";
 
 async function assertLead(ctx: { supabase: any; userId: string }) {
   const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "lead_admin" });
