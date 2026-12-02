@@ -370,6 +370,7 @@ export type Database = {
           name: string
           period_from: string
           period_to: string
+          reminder_sent_at: string | null
           snapshot: NonNullable<Json>
           sort_order: number
           updated_at: string | null
@@ -390,6 +391,7 @@ export type Database = {
           name?: string
           period_from?: string
           period_to?: string
+          reminder_sent_at?: string | null
           snapshot?: NonNullable<Json>
           sort_order?: number
           updated_at?: string | null
@@ -409,6 +411,7 @@ export type Database = {
           name?: string
           period_from?: string
           period_to?: string
+          reminder_sent_at?: string | null
           snapshot?: NonNullable<Json>
           sort_order?: number
           updated_at?: string | null
@@ -951,6 +954,7 @@ export type Database = {
         Args: { _issue_id: string }
         Returns: boolean
       }
+      newsletter_reminder_date: { Args: { _deadline: string }; Returns: string }
       reject_pending_company: {
         Args: { _source: string; _target?: string }
         Returns: undefined
@@ -962,6 +966,10 @@ export type Database = {
       reorder_newsletter_issue: {
         Args: { _direction: number; _issue_id: string }
         Returns: undefined
+      }
+      send_newsletter_deadline_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       set_newsletter_issue_limit: {
         Args: { _issue_id: string; _limit: number }

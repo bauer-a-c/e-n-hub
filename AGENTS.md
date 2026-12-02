@@ -64,3 +64,4 @@ use the editor.
 - Initials prefill/merge via pure src/lib/activityInitials.ts; visit 'Workshop' intent drives stored in_workshop/workshop_id.
 - Roles: lead_admin > project_lead (cross-org) > partner_admin (own org) > newsletter_admin (Newsletter only) > partner_user; highestRole() wins. Why: user rule.
 - Newsletter "Angelegt" lock lives in trg_newsletter_status (DB-enforced); shown as "In Newsletter eingetragen". Article limit enforced by trg_newsletter_limit.
+- Newsletter deadline reminders: pg_cron weekdays 06:00 UTC calls send_newsletter_deadline_reminders() (2 business days before deadline, Hub notices only; full issues notify only authors with 'In Bearbeitung'); reminder_sent_at prevents duplicates.
