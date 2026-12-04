@@ -42,3 +42,5 @@
 
 - [x] Eingabemasken vereinheitlichen; Veranstalter und Reichweite nebeneinander, Teilnehmerlisten-Link differenzieren
 - [x] Hinweisfeld bei Bewertungsnachweis und Zufriedenheit in Workshops/Veranstaltungen: Umfragetool eigener Wahl, Nachweis als PDF/Screenshot im SharePoint verlinken; im Workshop-Dialog sichtbar, bei passiven Veranstaltungen ausgeblendet
+
+- [x] Newsletter: Excel durch gruppierten TXT-Export im Beispielformat ersetzt; Grafikpfad optional; 32 Tests bestanden, Speicherung/Wiederaufruf ohne Grafikpfad und TXT-Download mit temporärem Prüfkonto geprüft

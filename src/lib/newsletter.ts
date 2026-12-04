@@ -49,7 +49,7 @@ export function validateNewsletter(f: NewsletterDraft) {
   if (!f.teaser_text.trim()) return "Bitte einen Teasertext angeben.";
   if (!validNewsletterLink(f.target_url)) return "Bitte einen gültigen Ziellink angeben.";
   if (!["JA", "NEIN", "BEANTRAGT"].includes(f.graphic_status)) return "Bitte Grafik vorhanden? auswählen.";
-  if (f.graphic_status === "JA" && !validNewsletterLink(f.graphic_path_or_note)) return "Bitte einen gültigen Link im Feld Pfad zur Grafik angeben.";
+  if (f.graphic_status === "JA" && f.graphic_path_or_note.trim() && !validNewsletterLink(f.graphic_path_or_note)) return "Bitte einen gültigen Link im Feld Pfad zur Grafik angeben.";
   return null;
 }
 export const newsletterDate = (date?: string | null) => date ? date.split("-").reverse().join(".") : "";

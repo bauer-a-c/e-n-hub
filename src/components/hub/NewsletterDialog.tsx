@@ -34,7 +34,7 @@ export function NewsletterDialog({ item, issueId, responsible, readOnly = false,
       <div className="col-span-2"><Field label="Teasertext (30–60 Wörter)" required><Textarea aria-label="Teasertext" rows={5} value={form.teaser_text} onChange={(e) => set("teaser_text", e.target.value)} /><p className={wordCount(form.teaser_text) >= 30 && wordCount(form.teaser_text) <= 60 ? "text-xs text-muted-foreground" : "text-xs text-primary"}>{wordCount(form.teaser_text)} Wörter · Richtwert: 30–60</p></Field></div>
       <div className="col-span-2"><Field label="Ziellink" required>{text("target_url", "Ziellink", "url")}</Field></div>
       <Field label="Grafik vorhanden?" required><OptionSelect value={form.graphic_status} options={[{ value: "JA", label: "Ja" }, { value: "NEIN", label: "Nein" }, { value: "BEANTRAGT", label: "Beantragt" }]} onChange={(v) => setForm((f) => ({ ...f, graphic_status: v, graphic_path_or_note: v === "JA" ? f.graphic_path_or_note : "" }))} /></Field>
-      {form.graphic_status === "JA" && <Field label="Pfad zur Grafik" required>{text("graphic_path_or_note", "Pfad zur Grafik", "url")}</Field>}
+      {form.graphic_status === "JA" && <Field label="Pfad zur Grafik">{text("graphic_path_or_note", "Pfad zur Grafik", "url")}</Field>}
       <div className="col-span-2"><Field label="Kommentare"><Textarea aria-label="Kommentare" value={form.comments} onChange={(e) => set("comments", e.target.value)} /></Field></div>
     </fieldset><DialogFooter><Button variant="outline" onClick={onClose}>{readOnly ? "Schließen" : "Abbrechen"}</Button>{!readOnly && <Button disabled={busy} onClick={save}>{busy ? "Speichert …" : "Speichern"}</Button>}</DialogFooter>
   </DialogContent></Dialog>;
