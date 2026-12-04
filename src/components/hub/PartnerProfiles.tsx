@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { WzSelect, WzText } from "@/components/hub/WzSelect";
 import { alphabetical } from "@/lib/sorting";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -68,7 +69,7 @@ export function AdvisoryBlock() {
     {items.map((p) => <div key={p.id} className="flex min-w-0 flex-col rounded-sm border bg-card p-4">
       <h4 className="font-semibold text-primary break-words">{p.organization}</h4>
       <p className="mt-1 text-sm text-muted-foreground break-words">{p.function}</p>
-      <p className="mt-2 text-sm break-words"><span className="font-medium">Branche: </span>{p.industry}</p>
+      <p className="mt-2 text-sm break-words"><span className="font-medium">Branche: </span><WzText industry={p.industry} /></p>
       <p className="mt-1 text-sm"><span className="font-medium">Mitglied seit: </span>{fmtDate(p.member_since)}</p>
       <ContactLines p={p as any} />
       {p.networks?.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{p.networks.map((n) => <span key={n} className="rounded-sm border px-2 py-0.5 text-xs break-words">{n}</span>)}</div>}
@@ -97,7 +98,6 @@ export function AdvisoryAdmin() {
   }
   const set = (k: keyof AdvisoryMember, v: any) => setF((o) => ({ ...o, [k]: v }));
   const addNet = () => { set("networks", addNetwork(f?.networks ?? [], net)); setNet(""); };
-  const industryOptions = f?.industry && !industries.includes(f.industry) ? [{ value: f.industry, label: `${f.industry} (ausgeblendet)`, disabled: true }, ...industries.map((value) => ({ value, label: value }))] : industries;
   return (
     <Card className="lg:col-span-2"><CardHeader className="flex flex-row items-center justify-between"><CardTitle>Projektbeirat (Dashboard)</CardTitle>
       <Button size="sm" onClick={() => { setF({ ...EMPTY_ADVISORY }); setNet(""); }}><Plus className="mr-1 h-4 w-4" />Neues Mitglied</Button></CardHeader>
@@ -118,7 +118,7 @@ export function AdvisoryAdmin() {
               <div><Label htmlFor="adv-mail">E-Mail</Label><Input id="adv-mail" type="email" placeholder="z. B. name@organisation.de" value={f.email ?? ""} onChange={(e) => set("email", e.target.value)} /></div>
               <div><Label htmlFor="adv-tel">Telefon</Label><Input id="adv-tel" type="tel" placeholder="z. B. +49 7131 123456" value={f.phone ?? ""} onChange={(e) => set("phone", e.target.value)} /></div>
             </div>
-            <div><Label>Branche (WZ 2025) *</Label><OptionSelect value={f.industry || undefined} onChange={(v) => set("industry", v)} options={industryOptions} /></div>
+            <div><Label>Branche (WZ 2025) *</Label><WzSelect key={f.id ?? "new"} value={f.industry || undefined} onChange={(v) => set("industry", v)} options={industries} /></div>
             <div><Label htmlFor="adv-since">Mitgliedschaft seit *</Label><Input id="adv-since" type="date" className="w-48" value={f.member_since ?? ""} onChange={(e) => set("member_since", e.target.value)} /></div>
             <div><Label htmlFor="adv-net">Netzwerk</Label>
               <div className="mt-1 flex gap-2"><Input id="adv-net" placeholder="Netzwerk eingeben" value={net} onChange={(e) => setNet(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addNet(); } }} /><Button type="button" variant="outline" onClick={addNet}>Hinzufügen</Button></div>

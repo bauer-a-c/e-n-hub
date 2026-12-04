@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { WzSelect } from "@/components/hub/WzSelect";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -112,7 +113,7 @@ export function ParticipantListUpload({ open, onOpenChange, mode, onDone }: { op
             <div className="col-span-2"><Field label="Name" required><Input value={d.name} onChange={(e) => setD("name")(e.target.value)} /></Field></div>
             <Field label="Postleitzahl" required><Input inputMode="numeric" maxLength={5} value={d.city} onChange={(e) => setD("city")(e.target.value)} /></Field>
             <Field label="Ort" required><Input value={d.place} onChange={(e) => setD("place")(e.target.value)} /></Field>
-            <div className="col-span-2"><Field label="Wirtschaftszweig (WZ 2025)" required><OptionSelect value={d.industry} onChange={setD("industry")} options={industries} />{d.industry && <p className="mt-1 text-xs text-muted-foreground">Abschnitt: {wzSection(d.industry)}</p>}</Field></div>
+            <div className="col-span-2"><Field label="Wirtschaftszweig (WZ 2025)" required><WzSelect value={d.industry} onChange={setD("industry")} options={industries} />{d.industry && <p className="mt-1 text-xs text-muted-foreground">Abschnitt: {wzSection(d.industry)}</p>}</Field></div>
             <Field label="Größe (KMU)" required><OptionSelect value={d.size} onChange={setD("size")} options={sizes} /></Field>
             <Field label="Organisationstyp" required><OptionSelect value={d.org_type} onChange={setD("org_type")} options={types} /></Field>
           </div>

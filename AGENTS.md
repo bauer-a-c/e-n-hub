@@ -64,3 +64,4 @@ use the editor.
 - Roles: lead_admin > project_lead (cross-org) > partner_admin (own org) > newsletter_admin (Newsletter only) > partner_user; highestRole() wins. Why: user rule.
 - Newsletter "Angelegt" lock lives in trg_newsletter_status (DB-enforced); shown as "In Newsletter eingetragen". Article limit enforced by trg_newsletter_limit.
 - Newsletter reminders: weekday pg_cron; reminder_sent_at dedupes.
+- WZ requests: industry text "Beantragt: …" via WzSelect; no schema change.

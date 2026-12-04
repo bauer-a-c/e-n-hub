@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { WzSelect } from "@/components/hub/WzSelect";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -65,7 +66,7 @@ export function CompanyDialog({ open, onOpenChange, company, initialName, onSave
               <TooltipContent className="max-w-xs"><p className="font-semibold">Bitte als „Institution“ erfassen!</p><p>Öffentliche Verwaltungen, Kommunen und Behörden gehören nicht zu den gewerblichen Unternehmen. Wählen Sie beim Organisationstyp bitte <strong>„Institution“</strong> aus.</p></TooltipContent></Tooltip></TooltipProvider>)}</div></Field></div>
           <Field label="Postleitzahl" required><Input inputMode="numeric" maxLength={5} placeholder="z. B. 86150" value={f.city} onChange={(e) => set("city")(e.target.value)} /></Field>
           <Field label="Ort" required><Input value={f.place ?? ""} onChange={(e) => set("place")(e.target.value)} /></Field>
-          <div className="col-span-2"><Field label="Wirtschaftszweig (WZ 2025)" required><OptionSelect value={f.industry} onChange={set("industry")} options={company && f.industry && !industries.includes(f.industry) ? [{ value: f.industry, label: `${f.industry} (ausgeblendet)`, disabled: true }, ...industries.map((value) => ({ value, label: value }))] : industries} />{f.industry && <p className="mt-1 text-xs text-muted-foreground">Abschnitt: {wzSection(f.industry)}</p>}</Field></div>
+          <div className="col-span-2"><Field label="Wirtschaftszweig (WZ 2025)" required><WzSelect key={company?.id ?? "new"} value={f.industry} onChange={set("industry")} options={industries} />{f.industry && <p className="mt-1 text-xs text-muted-foreground">Abschnitt: {wzSection(f.industry)}</p>}</Field></div>
           <Field label="Website"><Input value={f.website ?? ""} onChange={(e) => set("website")(e.target.value)} /></Field>
           <Field label="Organisationstyp" required><OptionSelect value={f.org_type} onChange={set("org_type")} options={types} /></Field>
           <Field label="Größe" required><OptionSelect value={f.size} onChange={set("size")} options={sizes} /></Field>

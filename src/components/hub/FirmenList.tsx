@@ -1,4 +1,5 @@
 import { CoopWarning } from "@/components/hub/CoopWarning";
+import { WzText } from "@/components/hub/WzSelect";
 import { missingWorkshopAgreements } from "@/lib/coopWarning";
 import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { Link } from "@tanstack/react-router";
@@ -75,7 +76,7 @@ export function FirmenList() {
             <TableRow key={c.id}>
               <TableCell className="font-mono text-xs">{c.company_no}</TableCell>
               <TableCell><Link to="/firmen/$id" params={{ id: c.id }} className="text-primary hover:underline">{c.name}</Link>{missingAgreementIds.has(c.id) && <CoopWarning companies={[c]} companyView />}</TableCell>
-              <TableCell>{c.city}{c.place ? ` ${c.place}` : ""}</TableCell><TableCell>{c.industry}</TableCell><TableCell>{c.org_type}</TableCell><TableCell>{c.size}</TableCell>
+              <TableCell>{c.city}{c.place ? ` ${c.place}` : ""}</TableCell><TableCell><WzText industry={c.industry} /></TableCell><TableCell>{c.org_type}</TableCell><TableCell>{c.size}</TableCell>
               <TableCell><Badge variant={c.status === "geprüft" ? "default" : "outline"}>{c.status}</Badge>
                 {me?.role === "lead_admin" && c.status !== "geprüft" && findDupes(companies, c).length > 0 && <Badge variant="destructive" className="ml-1" title={findDupes(companies, c).map((x) => `${x.name} (${x.company_no})`).join("; ")}>Mögliche Dublette</Badge>}</TableCell>
               <TableCell>{c.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(c)}</TableCell>
