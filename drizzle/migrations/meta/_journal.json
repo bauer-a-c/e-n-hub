@@ -267,6 +267,13 @@
       "when": 1796396072538,
       "tag": "0037_newsletter_optional_graphic_path",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796397532183,
+      "tag": "0038_newsletter_optional_end_date",
+      "breakpoints": true
     }
   ]
 }

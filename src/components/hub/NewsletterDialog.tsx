@@ -27,7 +27,7 @@ export function NewsletterDialog({ item, issueId, responsible, readOnly = false,
       <div className="col-span-2"><Field label="Status" required><OptionSelect value={form.status} options={newsletterStatusSelectOptions(newsletterStatusOptions(admin || form.status === "Angelegt"), admin)} onChange={(v) => set("status", v)} /></Field></div>
       <div className="col-span-2"><Field label="Titel / Veranstaltung" required>{text("title", "Titel / Veranstaltung")}</Field></div>
       <div className="col-span-2"><Field label="Kategorie" required><OptionSelect value={form.category} options={newsletterCategories} onChange={(v) => set("category", v)} /></Field></div>
-      <Field label="Startdatum">{text("start_date", "Startdatum", "date")}</Field><Field label="Enddatum">{text("end_date", "Enddatum", "date")}</Field>
+      <Field label="Startdatum">{text("start_date", "Startdatum", "date")}</Field><Field label="Enddatum (optional)">{text("end_date", "Enddatum", "date")}</Field>
       <Field label="Startzeit">{text("start_time", "Startzeit", "time")}</Field><Field label="Endzeit (optional)">{text("end_time", "Endzeit", "time")}</Field>
       <div className="col-span-2"><Field label="Ort" hint="Einrichtung, Straße, Ort, PLZ">{text("location", "Ort")}</Field></div>
       <div className="col-span-2"><Field label="Zusatzinfo (optional)" hint="Anzahl der Workshoptage oder Name der Workshopreihe">{text("additional_info", "Zusatzinfo")}</Field></div>

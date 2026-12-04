@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] Newsletter: Enddatum optional in Speicherung und Formular; 33 Tests bestanden, Beitrag ohne Enddatum mit temporärem Prüfkonto gespeichert und nach Neuladen erneut geöffnet; Prüfdaten entfernt
 - [x] Projektpartner-Profile: Felder Telefonnummer und E-Mail in Pflege und Dashboard-Kacheln; 4 neue Modelltests, 1 neuer Kacheltest, 18 Partnerprüfungen bestanden, angemeldete Eingabe und Anzeige im Dashboard geprüft, Prüfspur entfernt
 - [x] Seitenleiste: Aktivität erfassen unter Dashboard, drei dauerhaft sichtbare Unterbereiche unter Aktivitäten; Darstellung und alle vier Verweise angemeldet geprüft, neun bestehende Tests bestanden
 - [x] RKPI-Datenart an Kacheln verschoben, Stift-Popover für Projektlead-Admins; gemeinsame Beschriftung für Diagramme und Exporte, zehn Tests und angemeldete Speicherung/Wiederaufruf geprüft, ursprüngliche Daten wiederhergestellt
