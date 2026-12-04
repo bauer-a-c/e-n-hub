@@ -35,7 +35,7 @@ use the editor.
 - Audit presentation uses pure snapshot diffs and Berlin-day grouping; user-scoped detail reads reuse read-only dialogs, with deleted-record snapshots, preserving existing access rules.
 - Hub-wide search uses a user-scoped, paginated browser query through existing RLS and a pure German-sorted index; shared read-only detail dialogs prevent search from bypassing edit rules.
 - Dashboard partner sections use a pure grouping helper and the shared German comparator without mutating stored profiles, keeping grouping and ordering testable.
-- Advisory dashboard profiles reuse partner administration with a separate app_settings key and a pure ungrouped last-name sort, preserving existing settings access and partner records.
+- Advisory board members are organization-based AdvisoryMember entries (separate type, validation and admin form) in app_settings advisory_profiles, sorted by organization; partner profiles stay unchanged.
 - Newsletter issues use newsletter-admin-only RPCs (is_newsletter_admin: Super-Admin or Newsletter-Admin) for creation, title/deadline editing, ordering and closure; edits preserve closure and contribution assignments. RLS and a row-locking trigger enforce contribution locks through the end of the Berlin deadline day, preserving ownership rules and lead overrides. Exports read current contributions into the sanitized supplied workbook.
 - Activity creation and list-page editing reuse shared VisitDialog, EventDialog and ProjectDialog modules so validation and persistence stay identical across entry points.
 - Presentation ordering uses shared pure German-label and activity-end-date helpers without mutating cached data; tables and their exports share ordered rows to prevent inconsistent ordering.

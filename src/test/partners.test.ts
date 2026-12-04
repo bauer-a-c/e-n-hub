@@ -62,3 +62,12 @@ describe("dashboard partner organization filter", () => {
     expect(groups.map((group) => group.id)).toEqual(["o1", "o2"]);
   });
 });
+
+import { addNetwork, validateAdvisory, sortAdvisoryMembers } from "@/lib/partners";
+describe("Projektbeirat", () => {
+  const m = { organization: "IHK", function: "Vorsitz", industry: "28 – Maschinenbau", member_since: "2026-01-01", networks: [] };
+  it("valid with only required fields", () => expect(validateAdvisory(m)).toEqual([]));
+  it("requires Organisation, Funktion, Branche, Mitgliedschaft seit", () => expect(validateAdvisory({ networks: [] })).toEqual(["Organisation angeben.", "Funktion angeben.", "Branche wählen.", "Mitgliedschaft seit angeben."]));
+  it("adds networks without blanks or duplicates", () => { expect(addNetwork(["A"], " b ")).toEqual(["A", "b"]); expect(addNetwork(["A"], "a")).toEqual(["A"]); expect(addNetwork(["A"], " ")).toEqual(["A"]); });
+  it("sorts by Organisation", () => expect(sortAdvisoryMembers([{ ...m, id: "2", organization: "Zoll" }, { ...m, id: "1", organization: "Amt" }]).map((x) => x.id)).toEqual(["1", "2"]));
+});

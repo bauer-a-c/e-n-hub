@@ -56,3 +56,28 @@ export function validatePartner(p: Partial<Partner>): string[] {
   if (!isValidEmail(p.email ?? "")) e.push("E-Mail-Adresse ungültig (z. B. name@organisation.de).");
   return e;
 }
+
+/** Projektbeirat: organisationsbezogene Mitgliedsdaten (ersetzt die früheren Personenfelder). */
+export type AdvisoryMember = { id: string; organization: string; function: string; email?: string; phone?: string; industry: string; member_since: string; networks: string[]; remarks?: string };
+
+export function sortAdvisoryMembers(items: readonly AdvisoryMember[]) {
+  return [...items].sort((a, b) => compareLabels(a.organization, b.organization) || compareLabels(a.function, b.function));
+}
+
+/** Fügt einen Netzwerk-Eintrag hinzu; leer oder doppelt (ohne Groß-/Kleinschreibung) bleibt unverändert. */
+export function addNetwork(list: readonly string[], value: string): string[] {
+  const v = value.trim();
+  if (!v || list.some((x) => x.toLowerCase() === v.toLowerCase())) return [...list];
+  return [...list, v];
+}
+
+export function validateAdvisory(p: Partial<AdvisoryMember>): string[] {
+  const e: string[] = [];
+  if (!p.organization?.trim()) e.push("Organisation angeben.");
+  if (!p.function?.trim()) e.push("Funktion angeben.");
+  if (!p.industry) e.push("Branche wählen.");
+  if (!p.member_since) e.push("Mitgliedschaft seit angeben.");
+  if (!isValidPhone(p.phone ?? "")) e.push("Telefonnummer ungültig (nur Ziffern, optional +, Leerzeichen oder Bindestrich).");
+  if (!isValidEmail(p.email ?? "")) e.push("E-Mail-Adresse ungültig (z. B. name@organisation.de).");
+  return e;
+}

@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/hub/PageHeader";
 import { Field, OptionSelect } from "@/components/hub/Fields";
 import { DocumentsAdmin } from "@/components/hub/DocumentsAdmin";
 import { DashboardBlocksAdmin } from "@/components/hub/DashboardBlocksAdmin";
-import { PartnersAdmin } from "@/components/hub/PartnerProfiles";
+import { AdvisoryAdmin, PartnersAdmin } from "@/components/hub/PartnerProfiles";
 import { ProfilesAdmin } from "@/components/hub/ProjectProfiles";
 import { OrganizationsAdmin } from "@/components/hub/OrganizationsAdmin";
 import { WzAdmin } from "@/components/hub/WzAdmin";
@@ -199,7 +199,7 @@ function Content() {
       <OrganizationsAdmin />
       <ProfilesAdmin />
       <PartnersAdmin />
-      <PartnersAdmin advisory />
+      <AdvisoryAdmin />
       <DocumentsAdmin />
       <Card><CardHeader><CardTitle>Berichtsvorlage: Abschnitte</CardTitle></CardHeader><CardContent className="space-y-2"><Textarea className="min-h-32" value={t} onChange={(e) => setT(e.target.value)} placeholder="Ein Abschnitt je Zeile" />
         <Button onClick={() => save("report_template", { sections: t.split("\n").map((s) => s.trim()).filter(Boolean) })}>Speichern</Button></CardContent></Card>
