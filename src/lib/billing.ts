@@ -17,11 +17,11 @@ const r = (label: string, position = "-", firma?: string): BillingRow => ({ labe
 
 export function defaultSections(): BillingSection[] {
   return [
-    { key: "fees", title: "Teilnahmegebühren", rows: [r(""), r(""), r("")] },
-    { key: "venue", title: "Veranstaltungsort", rows: [r("Gebühren für Raum/Halle"), r("Personal Veranstaltungsort"), r("Ausstattung")] },
-    { key: "pr", title: "Öffentlichkeitsarbeit", rows: [r("Druckkosten Einladungen", "F843 lfd. Nr. 3"), r("Porto", "F843 lfd. Nr. 6"), r("Werbematerialien")] },
-    { key: "catering", title: "Bewirtung", rows: [r("Essen", "F835 lfd. Nr. 5", ""), r("Essen", "F835 lfd. Nr. 5", ""), r("Essen", "F835 lfd. Nr. 5", ""), r("Getränke", "F835 lfd. Nr. 5", "")] },
-    { key: "other", title: "Sonstiges", rows: [r("Referenten", "F835 lfd. Nr. 6"), r("Transport Pop-up-Stores", "F835 lfd. Nr. 30"), r("Verbrauchsmaterial")] },
+    { key: "fees", title: "Teilnahmegebühren", rows: [r("")] },
+    { key: "venue", title: "Veranstaltungsort", rows: [r("")] },
+    { key: "pr", title: "Öffentlichkeitsarbeit", rows: [r("")] },
+    { key: "catering", title: "Bewirtung", rows: [r("", "-", "")] },
+    { key: "other", title: "Sonstiges", rows: [r("")] },
   ];
 }
 
