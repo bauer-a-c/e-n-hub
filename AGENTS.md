@@ -58,11 +58,10 @@ use the editor.
 - Company rejection and both merge entry points use active-lead-only atomic database RPCs; all references (including project arrays) transfer together, active attendance collisions sum into one row, and audit snapshots/shared activities survive rejection.
 
 - Keep event form relabeling presentation-only: active event partners still use organizer_company_ids and list links use signature_list_url; this preserves existing records and validation.
-- Initials prefill via src/lib/activityInitials.ts; visit "Workshop" intent sets in_workshop/workshop_id.
+- Initials prefill: lib/activityInitials.ts; visit intent "Workshop" sets workshop_id.
 - Roles: lead_admin > project_lead (cross-org) > partner_admin (own org) > newsletter_admin (Newsletter only) > partner_user; highestRole() wins. Why: user rule.
 - Newsletter "Angelegt" lock lives in trg_newsletter_status (DB-enforced); shown as "In Newsletter eingetragen". Article limit enforced by trg_newsletter_limit.
-- NL reminders: pg_cron; reminder_sent_at dedupes.
-- WZ requests: "Beantragt:" via WzSelect.
+- NL reminders: pg_cron, reminder_sent_at dedupes. WZ requests: "Beantragt:" via WzSelect.
 - Calendar: ICS from app_settings 'calendar' fetched server-side; pure src/lib/calendar.ts parses/groups by Berlin day; CALENDAR_WINDOW limits import.
 - Brand: ProjectMark footer (logo + BMWE mark) on signed-in pages per CD handbook; logo white in dark mode only.
-- Event billing (Abrechnung) is optional events.billing jsonb edited by the shared BillingForm in the row dialog and EventDialog; pure sums in src/lib/billing.ts, PDF via lazy jspdf in billingPdf.ts, so table, form and PDF stay identical.
+- Event billing: optional events.billing jsonb, shared BillingForm; sums in lib/billing.ts, lazy-jspdf PDF, so views match.
