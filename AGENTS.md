@@ -35,7 +35,7 @@ use the editor.
 - Audit presentation uses pure snapshot diffs and Berlin-day grouping; user-scoped detail reads reuse read-only dialogs, with deleted-record snapshots, preserving existing access rules.
 - Hub-wide search uses a user-scoped, paginated browser query through existing RLS and a pure German-sorted index; shared read-only detail dialogs prevent search from bypassing edit rules.
 - Dashboard partner sections use a pure grouping helper and the shared German comparator without mutating stored profiles, keeping grouping and ordering testable.
-- Advisory board: own AdvisoryMember type/form in app_settings advisory_profiles, sorted by organization.
+- Advisory board: AdvisoryMember in app_settings advisory_profiles, sorted by organization.
 - Newsletter issues use newsletter-admin-only RPCs (is_newsletter_admin: Super-Admin or Newsletter-Admin) for creation, title/deadline editing, ordering and closure; edits preserve closure and contribution assignments. RLS and a row-locking trigger enforce contribution locks through the end of the Berlin deadline day, preserving ownership rules and lead overrides. Newsletter UTF-8 exports use current accessible rows and pure category/start-date/time ordering, independent of tables.
 - Activity creation and list-page editing reuse shared VisitDialog, EventDialog and ProjectDialog modules so validation and persistence stay identical across entry points.
 - Presentation ordering uses shared pure German-label and activity-end-date helpers without mutating cached data; tables and their exports share ordered rows to prevent inconsistent ordering.
@@ -59,7 +59,7 @@ use the editor.
 - Company rejection and both merge entry points use active-lead-only atomic database RPCs; all references (including project arrays) transfer together, active attendance collisions sum into one row, and audit snapshots/shared activities survive rejection.
 
 - Keep event form relabeling presentation-only: active event partners still use organizer_company_ids and list links use signature_list_url; this preserves existing records and validation.
-- Initials prefill/merge via pure src/lib/activityInitials.ts; visit 'Workshop' intent drives stored in_workshop/workshop_id.
+- Initials prefill via src/lib/activityInitials.ts; visit "Workshop" intent sets in_workshop/workshop_id.
 - Roles: lead_admin > project_lead (cross-org) > partner_admin (own org) > newsletter_admin (Newsletter only) > partner_user; highestRole() wins. Why: user rule.
 - Newsletter "Angelegt" lock lives in trg_newsletter_status (DB-enforced); shown as "In Newsletter eingetragen". Article limit enforced by trg_newsletter_limit.
 - Newsletter reminders: pg_cron, reminder_sent_at dedupes.
