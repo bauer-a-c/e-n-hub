@@ -28,7 +28,7 @@ export function ManualDialog() {
               </dl>
               {s.guides && s.guides.length > 0 && (
                 <details className="mt-3 rounded-md border bg-muted/40 p-3">
-                  <summary className="cursor-pointer text-sm font-semibold">👉 Schritt-für-Schritt-Klickanleitung</summary>
+                  <summary className="cursor-pointer text-sm font-semibold">Schritt-für-Schritt-Klickanleitung</summary>
                   <div className="mt-3 space-y-3">
                     {s.guides.map((g) => (
                       <div key={g.title}>
