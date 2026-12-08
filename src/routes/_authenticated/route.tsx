@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Notices } from "@/components/hub/Notices";
 import { ThemeToggle } from "@/components/hub/ThemeProvider";
 import { HubSearch } from "@/components/hub/HubSearch";
+import { ManualDialog } from "@/components/hub/ManualDialog";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -89,7 +90,7 @@ function Layout() {
         </div>
       </aside>
       <main className="flex min-w-0 flex-1 flex-col">
-        <div className="no-print flex items-center justify-end gap-2 border-b px-8 py-2"><Notices userId={me.user.id} /><ThemeToggle /></div>
+        <div className="no-print flex items-center justify-end gap-2 border-b px-8 py-2"><Notices userId={me.user.id} /><ManualDialog /><ThemeToggle /></div>
         <div className="flex-1 p-8"><Outlet /></div>
         <ProjectMark />
       </main>

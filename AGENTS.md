@@ -65,3 +65,5 @@ use the editor.
 - Calendar: ICS from app_settings 'calendar' fetched server-side; pure src/lib/calendar.ts parses/groups by Berlin day; CALENDAR_WINDOW limits import.
 - Brand: ProjectMark footer (logo + BMWE mark) on signed-in pages per CD handbook; logo white in dark mode only.
 - Event billing: optional events.billing jsonb, shared BillingForm; sums in lib/billing.ts, lazy-jspdf PDF, so views match.
+
+- Hub manual: src/lib/manual.ts is the single source for the help dialog and its PDF; update it when features change.
