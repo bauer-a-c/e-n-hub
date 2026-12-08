@@ -5,6 +5,7 @@ import { LayoutDashboard, List, Building2, CalendarDays, FolderKanban, Factory, 
 import { supabase } from "@/integrations/supabase/client";
 import { useMe, ROLE_LABEL, isAdmin } from "@/lib/hub";
 import { Logo } from "@/components/hub/Logo";
+import { ProjectMark } from "@/components/hub/ProjectMark";
 import { Button } from "@/components/ui/button";
 import { Notices } from "@/components/hub/Notices";
 import { ThemeToggle } from "@/components/hub/ThemeProvider";
@@ -87,9 +88,10 @@ function Layout() {
           <Button variant="ghost" size="sm" className="mt-2 -ml-2" onClick={signOut}><LogOut className="mr-2 h-4 w-4" />Abmelden</Button>
         </div>
       </aside>
-      <main className="min-w-0 flex-1">
+      <main className="flex min-w-0 flex-1 flex-col">
         <div className="no-print flex items-center justify-end gap-2 border-b px-8 py-2"><Notices userId={me.user.id} /><ThemeToggle /></div>
-        <div className="p-8"><Outlet /></div>
+        <div className="flex-1 p-8"><Outlet /></div>
+        <ProjectMark />
       </main>
     </div>
   );
