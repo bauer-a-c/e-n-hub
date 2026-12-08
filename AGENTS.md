@@ -62,6 +62,6 @@ use the editor.
 - Initials prefill via src/lib/activityInitials.ts; visit "Workshop" intent sets in_workshop/workshop_id.
 - Roles: lead_admin > project_lead (cross-org) > partner_admin (own org) > newsletter_admin (Newsletter only) > partner_user; highestRole() wins. Why: user rule.
 - Newsletter "Angelegt" lock lives in trg_newsletter_status (DB-enforced); shown as "In Newsletter eingetragen". Article limit enforced by trg_newsletter_limit.
-- Newsletter reminders: pg_cron, reminder_sent_at dedupes.
-- WZ requests: "Beantragt: …" via WzSelect.
+- NL reminders: pg_cron; reminder_sent_at dedupes.
+- WZ requests: "Beantragt:" via WzSelect.
 - Calendar: ICS from app_settings 'calendar' fetched server-side; pure src/lib/calendar.ts parses/groups by Berlin day; CALENDAR_WINDOW limits import.
