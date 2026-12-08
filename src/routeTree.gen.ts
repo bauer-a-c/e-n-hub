@@ -19,6 +19,7 @@ import { Route as AuthenticatedAktivitaetenRouteImport } from './routes/_authent
 import { Route as AuthenticatedBerichteRouteImport } from './routes/_authenticated/berichte'
 import { Route as AuthenticatedBesucheRouteImport } from './routes/_authenticated/besuche'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedKalenderRouteImport } from './routes/_authenticated/kalender'
 import { Route as AuthenticatedKpiRouteImport } from './routes/_authenticated/kpi'
 import { Route as AuthenticatedNewsletterRouteImport } from './routes/_authenticated/newsletter'
 import { Route as AuthenticatedProjekteRouteImport } from './routes/_authenticated/projekte'
@@ -77,6 +78,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedKalenderRoute = AuthenticatedKalenderRouteImport.update({
+  id: '/kalender',
+  path: '/kalender',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedKpiRoute = AuthenticatedKpiRouteImport.update({
   id: '/kpi',
   path: '/kpi',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/berichte': typeof AuthenticatedBerichteRoute
   '/besuche': typeof AuthenticatedBesucheRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/kalender': typeof AuthenticatedKalenderRoute
   '/kpi': typeof AuthenticatedKpiRoute
   '/newsletter': typeof AuthenticatedNewsletterRoute
   '/projekte': typeof AuthenticatedProjekteRoute
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/berichte': typeof AuthenticatedBerichteRoute
   '/besuche': typeof AuthenticatedBesucheRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/kalender': typeof AuthenticatedKalenderRoute
   '/kpi': typeof AuthenticatedKpiRoute
   '/newsletter': typeof AuthenticatedNewsletterRoute
   '/projekte': typeof AuthenticatedProjekteRoute
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/_authenticated/berichte': typeof AuthenticatedBerichteRoute
   '/_authenticated/besuche': typeof AuthenticatedBesucheRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/kalender': typeof AuthenticatedKalenderRoute
   '/_authenticated/kpi': typeof AuthenticatedKpiRoute
   '/_authenticated/newsletter': typeof AuthenticatedNewsletterRoute
   '/_authenticated/projekte': typeof AuthenticatedProjekteRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/berichte'
     | '/besuche'
     | '/dashboard'
+    | '/kalender'
     | '/kpi'
     | '/newsletter'
     | '/projekte'
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/berichte'
     | '/besuche'
     | '/dashboard'
+    | '/kalender'
     | '/kpi'
     | '/newsletter'
     | '/projekte'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/_authenticated/berichte'
     | '/_authenticated/besuche'
     | '/_authenticated/dashboard'
+    | '/_authenticated/kalender'
     | '/_authenticated/kpi'
     | '/_authenticated/newsletter'
     | '/_authenticated/projekte'
@@ -297,6 +309,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/kalender': {
+      id: '/_authenticated/kalender'
+      path: '/kalender'
+      fullPath: '/kalender'
+      preLoaderRoute: typeof AuthenticatedKalenderRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/kpi': {
       id: '/_authenticated/kpi'
       path: '/kpi'
@@ -349,6 +368,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBerichteRoute: typeof AuthenticatedBerichteRoute
   AuthenticatedBesucheRoute: typeof AuthenticatedBesucheRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedKalenderRoute: typeof AuthenticatedKalenderRoute
   AuthenticatedKpiRoute: typeof AuthenticatedKpiRoute
   AuthenticatedNewsletterRoute: typeof AuthenticatedNewsletterRoute
   AuthenticatedProjekteRoute: typeof AuthenticatedProjekteRoute
@@ -364,6 +384,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBerichteRoute: AuthenticatedBerichteRoute,
   AuthenticatedBesucheRoute: AuthenticatedBesucheRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedKalenderRoute: AuthenticatedKalenderRoute,
   AuthenticatedKpiRoute: AuthenticatedKpiRoute,
   AuthenticatedNewsletterRoute: AuthenticatedNewsletterRoute,
   AuthenticatedProjekteRoute: AuthenticatedProjekteRoute,

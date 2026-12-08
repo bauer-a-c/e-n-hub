@@ -64,4 +64,4 @@ use the editor.
 - Newsletter "Angelegt" lock lives in trg_newsletter_status (DB-enforced); shown as "In Newsletter eingetragen". Article limit enforced by trg_newsletter_limit.
 - Newsletter reminders: weekday pg_cron; reminder_sent_at dedupes.
 - WZ requests: "Beantragt: …" industry text via WzSelect.
-- Dashboard calendar: ICS link in app_settings 'calendar', fetched server-side (no CORS), parsed by pure src/lib/calendar.ts.
+- Calendar: ICS link in app_settings 'calendar', fetched server-side (no CORS), parsed and grouped by Berlin day in pure src/lib/calendar.ts; CALENDAR_WINDOW limits the import (test phase: Dec 2026); /kalender page and dashboard block share one query.

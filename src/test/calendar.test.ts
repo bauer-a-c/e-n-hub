@@ -51,3 +51,20 @@ describe("upcomingEvents", () => {
     expect(isCalendarUrl("http://x.de/a.ics")).toBe(false);
   });
 });
+
+describe("groupByDay", () => {
+  it("places multi-day events on every Berlin day and sorts by start", async () => {
+    const { groupByDay } = await import("@/lib/calendar");
+    const m = groupByDay([
+      { id: "b", title: "B", start: "2026-12-02T09:00:00Z", end: "2026-12-02T10:00:00Z", allDay: false, location: "", description: "" },
+      { id: "a", title: "A", start: "2026-12-01T23:30:00Z", end: "2026-12-03T23:00:00Z", allDay: false, location: "", description: "" },
+      { id: "c", title: "C", start: "2026-12-04T23:00:00Z", end: "2026-12-05T23:00:00Z", allDay: true, location: "", description: "" },
+    ]);
+    expect(m.get("2026-12-01")).toBeUndefined();
+    expect(m.get("2026-12-02")?.map((e) => e.id)).toEqual(["a", "b"]);
+    expect(m.get("2026-12-03")?.map((e) => e.id)).toEqual(["a"]);
+    expect(m.get("2026-12-04")).toBeUndefined();
+    expect(m.get("2026-12-05")?.map((e) => e.id)).toEqual(["c"]);
+    expect(m.get("2026-12-06")).toBeUndefined();
+  });
+});
