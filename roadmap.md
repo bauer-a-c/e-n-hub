@@ -1,4 +1,5 @@
 # Trafo-Hub Roadmap
+- [x] Newsletter: Startdatum optional, auch bei vorhandenem Enddatum; 34 Tests bestanden, ohne beide Daten und mit Enddatum ohne Startdatum gespeichert und nach Neuladen geöffnet; Prüfdaten entfernt
 - [x] Newsletter: Enddatum optional in Speicherung und Formular; 33 Tests bestanden, Beitrag ohne Enddatum mit temporärem Prüfkonto gespeichert und nach Neuladen erneut geöffnet; Prüfdaten entfernt
 - [x] Projektpartner-Profile: Felder Telefonnummer und E-Mail in Pflege und Dashboard-Kacheln; 4 neue Modelltests, 1 neuer Kacheltest, 18 Partnerprüfungen bestanden, angemeldete Eingabe und Anzeige im Dashboard geprüft, Prüfspur entfernt
 - [x] Seitenleiste: Aktivität erfassen unter Dashboard, drei dauerhaft sichtbare Unterbereiche unter Aktivitäten; Darstellung und alle vier Verweise angemeldet geprüft, neun bestehende Tests bestanden

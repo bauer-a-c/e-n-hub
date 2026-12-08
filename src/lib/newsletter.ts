@@ -45,7 +45,7 @@ export function validateNewsletter(f: NewsletterDraft) {
   if (!(newsletterStatuses as readonly string[]).includes(f.status)) return "Bitte einen Status auswählen.";
   if (!f.title.trim()) return "Bitte Titel / Veranstaltung angeben.";
   if (!newsletterCategories.includes(f.category)) return "Bitte eine Kategorie auswählen.";
-  if (f.end_date && (!f.start_date || f.end_date < f.start_date)) return "Das Enddatum darf nicht vor dem Startdatum liegen.";
+  if (f.start_date && f.end_date && f.end_date < f.start_date) return "Das Enddatum darf nicht vor dem Startdatum liegen.";
   if (!f.teaser_text.trim()) return "Bitte einen Teasertext angeben.";
   if (!validNewsletterLink(f.target_url)) return "Bitte einen gültigen Ziellink angeben.";
   if (!["JA", "NEIN", "BEANTRAGT"].includes(f.graphic_status)) return "Bitte Grafik vorhanden? auswählen.";

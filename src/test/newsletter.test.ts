@@ -12,6 +12,7 @@ describe("Newsletter", () => {
   it("requires title", () => { expect(validateNewsletter({ ...valid, title: "" })).not.toBeNull(); });
   it("requires category", () => { expect(validateNewsletter({ ...valid, category: "" })).not.toBeNull(); });
   it("dates are optional", () => { expect(validateNewsletter({ ...valid, start_date: null, end_date: null })).toBeNull(); });
+  it("accepts an end date without a start date", () => { expect(validateNewsletter({ ...valid, start_date: null, end_date: "2026-12-08" })).toBeNull(); });
   it("accepts a start date without an end date", () => { expect(validateNewsletter({ ...valid, start_date: "2026-12-04", end_date: null })).toBeNull(); });
   it("requires target link", () => { expect(validateNewsletter({ ...valid, target_url: "" })).not.toBeNull(); });
   it("rejects unsafe target links", () => { expect(validateNewsletter({ ...valid, target_url: "javascript:alert(1)" })).not.toBeNull(); });
