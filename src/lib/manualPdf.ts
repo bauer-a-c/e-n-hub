@@ -28,6 +28,18 @@ export function buildManualPdf(JsPDFCtor: typeof JsPDF): JsPDF {
       doc.setFont("helvetica", "normal"); doc.text(lines, M + 48, y);
       y += Math.max(lines.length, doc.splitTextToSize(k, 45).length) * 4.5 + 2;
     }
+    for (const g of s.guides ?? []) {
+      ensure(12);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...RED);
+      doc.text(`So geht's: ${g.title}`, M, y + 2); y += 7;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(30);
+      g.steps.forEach((st, i) => {
+        const l = doc.splitTextToSize(st, W - 2 * M - 8);
+        ensure(l.length * 4.5 + 1);
+        doc.text(`${i + 1}.`, M + 2, y); doc.text(l, M + 8, y); y += l.length * 4.5 + 1;
+      });
+      y += 2;
+    }
     y += 4;
   }
   const n = doc.getNumberOfPages();

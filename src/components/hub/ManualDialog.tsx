@@ -26,6 +26,21 @@ export function ManualDialog() {
               <dl className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
                 {s.items.map(([k, v]) => [<dt key={`${k}-t`} className="font-medium">{k}</dt>, <dd key={`${k}-d`} className="text-muted-foreground">{v}</dd>])}
               </dl>
+              {s.guides && s.guides.length > 0 && (
+                <details className="mt-3 rounded-md border bg-muted/40 p-3">
+                  <summary className="cursor-pointer text-sm font-semibold">👉 Schritt-für-Schritt-Klickanleitung</summary>
+                  <div className="mt-3 space-y-3">
+                    {s.guides.map((g) => (
+                      <div key={g.title}>
+                        <h3 className="text-sm font-semibold text-primary">{g.title}</h3>
+                        <ol className="ml-5 list-decimal space-y-0.5 text-sm text-muted-foreground">
+                          {g.steps.map((st) => <li key={st}>{st}</li>)}
+                        </ol>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              )}
             </section>
           ))}
         </div>
