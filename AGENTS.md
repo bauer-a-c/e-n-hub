@@ -50,7 +50,7 @@ use the editor.
 - Audit columns (created_by/_initials/_org, updated_*) are set by the set_audit trigger, never by the client. Why: initials must come from login.
 - KPI math lives in pure functions in src/lib/kpi.ts with tests. Why: report and dashboard must show identical numbers.
 - Recharts axes stay direct chart children (no fragments), explicit tick colors, no animation, so PNG/Excel/PDF capture keeps labels; single-card PDFs use a lazy-loaded PDF lib, one aspect-matched page.
-- Logo is stored as data URL in app_settings 'branding' (public buckets are blocked in this workspace).
+- Logo: data URL in app_settings branding (public buckets blocked).
 - WZ visibility is stored separately as hidden codes in app_settings 'wz_visibility'; useWz supplies selectable values while the official classification stays immutable, preserving existing company data.
 - Dashboard block availability uses the shared registry and app_settings 'dashboard_blocks'; both the picker and rendered layouts filter unavailable IDs, retaining personal layouts for later re-enabling. Poll every ten seconds to update already-open dashboards; existing settings RLS restricts writes to lead admins.
 
