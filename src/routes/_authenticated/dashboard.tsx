@@ -11,6 +11,7 @@ import { LIGHT_CLASS, agoLabel, daysSince, lastEntry, lightFor, timelyQuota, typ
 import { useKpiBoard } from "@/components/hub/KpiBoard";
 import { AdvisoryBlock, PartnersBlock } from "@/components/hub/PartnerProfiles";
 import { ProfilesBlock } from "@/components/hub/ProjectProfiles";
+import { CalendarBlock } from "@/components/hub/CalendarBlock";
 import { PageHeader } from "@/components/hub/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,7 +52,7 @@ function Page() {
               <Button size="icon" variant="ghost" onClick={() => save(layout.filter((x) => x !== b))}><X className="h-4 w-4" /></Button></div></div>
           {b === "kpi" && <KpiBlock />}{b === "overview" && <ProfilesBlock />}{b === "partners" && <PartnersBlock />}
           {b === "advisory" && <AdvisoryBlock />}
-          {b === "documents" && <DocsBlock />}{b === "status" && <StatusBlock />}
+          {b === "documents" && <DocsBlock />}{b === "status" && <StatusBlock />}{b === "calendar" && <CalendarBlock />}
         </section>))}
         {availability && visibleLayout.length === 0 && <p className="text-muted-foreground">Keine verfügbaren Bausteine gewählt.</p>}
       </div>

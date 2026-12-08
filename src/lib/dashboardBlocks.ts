@@ -5,6 +5,7 @@ export const DASHBOARD_BLOCKS: Record<string, string> = {
   advisory: "Projektbeirat",
   documents: "Wichtigste Dokumente",
   status: "Eingabestatus",
+  calendar: "Anstehende Termine",
 };
 
 export type DashboardAvailability = { unavailable?: string[] };

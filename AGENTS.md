@@ -65,3 +65,4 @@ use the editor.
 - Newsletter "Angelegt" lock lives in trg_newsletter_status (DB-enforced); shown as "In Newsletter eingetragen". Article limit enforced by trg_newsletter_limit.
 - Newsletter reminders: weekday pg_cron; reminder_sent_at dedupes.
 - WZ requests: industry text "Beantragt: …" via WzSelect; no schema change.
+- Dashboard calendar reads the Outlook ICS link from app_settings 'calendar' in an authenticated server function and expands recurrences with ical.js in pure src/lib/calendar.ts; the browser cannot fetch Outlook feeds (no CORS).
