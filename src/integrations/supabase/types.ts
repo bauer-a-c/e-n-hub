@@ -210,6 +210,7 @@ export type Database = {
       events: {
         Row: {
           archived_at: string | null
+          billing: Json | null
           cooperation_company_ids: string[]
           created_at: string | null
           created_by: string | null
@@ -245,6 +246,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           archived_at?: string | null
+          billing?: Json | null
           cooperation_company_ids?: string[]
           created_at?: string | null
           created_by?: string | null
@@ -279,6 +281,7 @@ export type Database = {
         }
         Update: {
           archived_at?: string | null
+          billing?: Json | null
           cooperation_company_ids?: string[]
           created_at?: string | null
           created_by?: string | null

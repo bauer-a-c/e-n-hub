@@ -65,3 +65,4 @@ use the editor.
 - WZ requests: "Beantragt:" via WzSelect.
 - Calendar: ICS from app_settings 'calendar' fetched server-side; pure src/lib/calendar.ts parses/groups by Berlin day; CALENDAR_WINDOW limits import.
 - Brand: ProjectMark footer (logo + BMWE mark) on signed-in pages per CD handbook; logo white in dark mode only.
+- Event billing (Abrechnung) is optional events.billing jsonb edited by the shared BillingForm in the row dialog and EventDialog; pure sums in src/lib/billing.ts, PDF via lazy jspdf in billingPdf.ts, so table, form and PDF stay identical.

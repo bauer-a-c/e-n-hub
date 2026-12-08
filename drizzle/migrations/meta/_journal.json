@@ -281,6 +281,13 @@
       "when": 1796715268023,
       "tag": "0039_newsletter_optional_start_date",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796726269122,
+      "tag": "0040_event_billing",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { BillingForm } from "@/components/hub/BillingForm";
+import { useBillingDefaults } from "@/components/hub/BillingDialog";
+import { initialBilling } from "@/lib/billing";
+import { downloadBillingPdf } from "@/lib/billingPdf";
+import { ChevronDown, ChevronRight, FileDown } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Att = { company_id: string | null; no_company_type: string | null; registered: number; attended: number };
@@ -21,7 +26,7 @@ type Att = { company_id: string | null; no_company_type: string | null; register
 export function EventDialog({ ev, onClose, onSaved }: { ev: any | null; onClose: () => void; onSaved?: (row: { id: string; responsible_initials?: string[] | null }) => void }) {
   const qc = useQueryClient(); const orgs = useOrgs(); const { data: companies = [] } = useCompanies();
   const workPackages = useWorkPackages(), subItems = useSubItems(); const formats = useOptions("format"), topics = useOptions("topic"), noTypes = useOptions("no_company_type");
-  const [f, setF] = useState<any>({}); const [rows, setRows] = useState<Att[]>([]); const [up, setUp] = useState(false);
+  const [f, setF] = useState<any>({}); const [rows, setRows] = useState<Att[]>([]); const [up, setUp] = useState(false); const [billOpen, setBillOpen] = useState(false); const billDefaults = useBillingDefaults(f);
   const applyUpload = (list: UploadedAttendance[]) => setRows((prev) => { const out = [...prev.filter((r) => r.company_id || r.no_company_type !== null)]; for (const u of list) { const i = out.findIndex((r) => r.company_id === u.company_id); const row = { company_id: u.company_id, no_company_type: null, registered: u.registered, attended: u.registered }; if (i >= 0) out[i] = row; else out.push(row); } return out; });
   useEffect(() => { if (ev) { setF({ districts: [], cooperation_company_ids: [], ...ev, partner_org_ids: partnersOf(ev), organizer_company_ids: ev.organizer_company_ids?.length ? ev.organizer_company_ids : ev.organizer_company_id ? [ev.organizer_company_id] : [] }); setRows((ev.attendance ?? []).map((a: any) => ({ company_id: a.company_id, no_company_type: a.no_company_type, registered: a.registered, attended: a.attended }))); } }, [ev]);
   const set = (k: string) => (v: any) => setF((p: any) => ({ ...p, [k]: v }));
@@ -51,7 +56,7 @@ export function EventDialog({ ev, onClose, onSaved }: { ev: any | null; onClose:
     void miss;
     const p = { responsible_initials: f.responsible_initials, work_package: f.work_package, sub_item: f.sub_item, kind: f.kind, title: f.title, date_from: f.date_from, date_to: f.date_to || null, partner_org_ids: f.partner_org_ids, partner_org_id: f.partner_org_ids[0], format: f.format, topic: f.topic,
       location: f.location || null, run_no: ws ? Number(f.run_no) : null, feedback_link: passive ? null : f.feedback_link?.trim() || null, satisfaction: passive || f.satisfaction === "" || f.satisfaction == null ? null : Number(f.satisfaction),
-      event_mode: ws ? null : f.event_mode, organizer_company_ids: ws ? [] : f.organizer_company_ids ?? [], organizer_company_id: ws ? null : f.organizer_company_ids?.[0] ?? null, cooperation_company_ids: ws ? f.cooperation_company_ids ?? [] : [], districts: f.districts ?? [], reached_estimate: passive ? Number(f.reached_estimate) : null, signature_list_url: passive ? null : f.signature_list_url?.trim() || null, notes: f.notes?.trim() || null };
+      event_mode: ws ? null : f.event_mode, organizer_company_ids: ws ? [] : f.organizer_company_ids ?? [], organizer_company_id: ws ? null : f.organizer_company_ids?.[0] ?? null, cooperation_company_ids: ws ? f.cooperation_company_ids ?? [] : [], districts: f.districts ?? [], reached_estimate: passive ? Number(f.reached_estimate) : null, signature_list_url: passive ? null : f.signature_list_url?.trim() || null, notes: f.notes?.trim() || null, billing: f.billing ?? null };
     const r = f.id ? await supabase.from("events").update(p).eq("id", f.id).select().single() : await supabase.from("events").insert(p).select().single();
     if (r.error) return void toast.error(r.error.message);
     const id = r.data.id;
@@ -119,6 +124,11 @@ export function EventDialog({ ev, onClose, onSaved }: { ev: any | null; onClose:
             <div className="grid grid-cols-5 gap-2 rounded-sm bg-muted p-3 text-sm">
               <div>Angemeldet: <strong>{sum.reg}</strong></div><div>Erschienen: <strong>{sum.att}</strong></div><div>No-Shows: <strong>{noShows(sum.reg, sum.att)}</strong></div>
               <div>Unternehmen: <strong>{withCo.length}</strong></div><div>davon KMU: <strong>{kmu}</strong></div></div>
+          </div>)}
+        {f.kind && (
+          <div className="mt-4 rounded-md border">
+            <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-lg" aria-expanded={billOpen} onClick={() => { if (!billOpen && !f.billing) set("billing")(initialBilling(f, billDefaults.employer)); setBillOpen(!billOpen); }}>{billOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}Abrechnung (optional)</button>
+            {billOpen && f.billing && <div className="space-y-3 border-t p-3"><BillingForm value={f.billing} onChange={set("billing")} suppliers={billDefaults.suppliers} /><Button type="button" variant="outline" onClick={() => void downloadBillingPdf(f.billing)}><FileDown className="mr-2 h-4 w-4" />Abrechnung als PDF herunterladen</Button></div>}
           </div>)}
         <DialogFooter><Button variant="outline" onClick={onClose}>Abbrechen</Button><Button onClick={save}>Speichern</Button></DialogFooter>
         <ParticipantListUpload open={up} onOpenChange={setUp} mode="attendance" onDone={applyUpload} />

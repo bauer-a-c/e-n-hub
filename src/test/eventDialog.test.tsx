@@ -7,7 +7,7 @@ const { insert, errorToast } = vi.hoisted(() => ({ insert: vi.fn(), errorToast: 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => ({ insert }) } }));
 vi.mock("sonner", () => ({ toast: { error: errorToast, success: vi.fn() } }));
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }), useQuery: () => ({ data: [] }) }));
-vi.mock("@/lib/hub", () => ({ useCompanies: () => ({ data: [{ id: "z", name: "Zebra" }, { id: "a", name: "Äpfel" }] }), useOrgs: () => [], useOptions: () => [] }));
+vi.mock("@/lib/hub", () => ({ useCompanies: () => ({ data: [{ id: "z", name: "Zebra" }, { id: "a", name: "Äpfel" }] }), useOrgs: () => [], useOptions: () => [], useMe: () => ({ data: null }), canEdit: () => true }));
 vi.mock("@/lib/workPackages", () => ({ useWorkPackages: () => [], useSubItems: () => [] }));
 vi.mock("@/components/hub/ParticipantListUpload", () => ({ ParticipantListUpload: () => null }));
 vi.mock("@/components/hub/Fields", () => ({

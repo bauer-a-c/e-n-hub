@@ -10,6 +10,7 @@ import { initialActivityInitials } from "@/lib/activityInitials";
 import { useExtraColumns } from "@/components/hub/ExtraColumns";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AttendancePopup } from "@/components/hub/AttendancePopup";
+import { BillingDialog } from "@/components/hub/BillingDialog";
 import { ActivityDetail } from "@/components/hub/ActivityDetail";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/_authenticated/veranstaltungen")({
 function Page() {
   const { data: me } = useMe(); const orgs = useOrgs(); const qc = useQueryClient();
   const { data: allRows = [] } = useQuery({ queryKey: ["events"], queryFn: async () => (await supabase.from("events").select("*, attendance(*)").is("archived_at", null).order("date_from", { ascending: false })).data ?? [] });
-  const [edit, setEdit] = useState<any | null>(null); const [view, setView] = useState<any | null>(null); const [tn, setTn] = useState<any | null>(null); const { data: companies = [] } = useCompanies();
+  const [edit, setEdit] = useState<any | null>(null); const [view, setView] = useState<any | null>(null); const [tn, setTn] = useState<any | null>(null); const [bill, setBill] = useState<any | null>(null); const { data: companies = [] } = useCompanies();
   async function archive(id: string) { const { error } = await supabase.from("events").update({ archived_at: new Date().toISOString() }).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["events"] }); }
   const [titleQuery, setTitleQuery] = useState("");
   const events = latestFirst(allRows.filter((r) => matchesTitle(r.title, titleQuery)), activityEndDate, (r) => r.title);
@@ -50,10 +51,11 @@ function Page() {
               <TableCell><Badge variant="outline">{e.kind === "workshop" ? `Workshop${e.run_no ? ` · DL ${e.run_no}` : ""}` : `Veranstaltung · ${e.event_mode}`}</Badge></TableCell>
               <TableCell><button className="text-left font-medium text-primary hover:underline" onClick={() => setView(e)}>{e.title}</button><CoopWarning companies={missingWorkshopAgreements(e, companies)} /></TableCell><TableCell>{partnersOf(e).map((id) => orgs.find((o) => o.id === id)?.code).filter(Boolean).join(", ")}</TableCell>
               <TableCell className="text-right">{e.event_mode === "passiv" ? `~${e.reached_estimate ?? 0}` : <div className="flex flex-col items-end"><button className="font-medium text-primary hover:underline" onClick={() => setTn(e)}>{att}</button>{e.signature_list_url && <a href={e.signature_list_url} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">{e.kind === "workshop" ? "Unterschriftenliste" : "Teilnehmerliste (abgehakt)"} ↗</a>}</div>}</TableCell><TableCell>{e.created_by_initials}</TableCell><TableCell className="whitespace-nowrap text-xs">{lastChange(e)}</TableCell>
-              <TableCell className="whitespace-nowrap text-right">{canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => setEdit(e)}>Bearbeiten</Button>}{isAdmin(me?.role) && canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => archive(e.id)}>Archivieren</Button>}</TableCell>{xc.cells(e)}</TableRow>;
+              <TableCell className="whitespace-nowrap text-right">{canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => setEdit(e)}>Bearbeiten</Button>}<Button size="sm" variant="ghost" onClick={() => setBill(e)}>Abrechnung</Button>{isAdmin(me?.role) && canEdit(me, e) && <Button size="sm" variant="ghost" onClick={() => archive(e.id)}>Archivieren</Button>}</TableCell>{xc.cells(e)}</TableRow>;
           })}</TableBody></Table>)}
       <ActivityDetail title={view?.title} raw={view} onClose={() => setView(null)} />
       <AttendancePopup ev={tn} onClose={() => setTn(null)} />
+      <BillingDialog ev={bill} onClose={() => setBill(null)} />
       <EventDialog ev={edit} onClose={() => setEdit(null)} />
     </>
   );
