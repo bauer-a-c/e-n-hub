@@ -1,3 +1,0 @@
-ALTER TABLE public.kpi_targets ADD COLUMN data_label text;
-UPDATE public.kpi_targets t SET data_label = (SELECT r.data_label FROM public.regional_values r WHERE r.code = t.code AND NULLIF(trim(r.data_label), '') IS NOT NULL ORDER BY r.year DESC LIMIT 1) WHERE t.kind = 'regional';
-COMMENT ON COLUMN public.regional_values.data_label IS 'DEPRECATED: data description is now stored per KPI in public.kpi_targets.data_label';

@@ -1,2 +1,0 @@
-ALTER TABLE public.regional_values ADD COLUMN data_label text;
-COMMENT ON COLUMN public.regional_values.data_label IS 'Optional free-text description of the data type displayed in regional KPI charts.';

@@ -1,1 +1,0 @@
-ALTER TABLE public.projects ADD COLUMN trigger_activity_text text;

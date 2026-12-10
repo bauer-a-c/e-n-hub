@@ -1,1 +1,0 @@
-ALTER TABLE public.events ADD COLUMN IF NOT EXISTS signature_list_url text;

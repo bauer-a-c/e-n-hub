@@ -1,1 +1,0 @@
-ALTER TABLE public.visits ADD COLUMN contact_role text, ADD COLUMN follow_up_date date, ADD COLUMN offer_interest text;

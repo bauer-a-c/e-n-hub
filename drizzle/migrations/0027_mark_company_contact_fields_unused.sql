@@ -1,2 +1,0 @@
-comment on column public.companies.phone is 'DEPRECATED: unbenutzt – Kontaktpflege erfolgt in den Projektpartner-Profilen (app_settings partner_profiles)';
-comment on column public.companies.email is 'DEPRECATED: unbenutzt – Kontaktpflege erfolgt in den Projektpartner-Profilen (app_settings partner_profiles)';
