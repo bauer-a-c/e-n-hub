@@ -4,7 +4,7 @@ Nimm für KPI erstmal einen Zielwert von 100 an. Geht das sonst?
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://trafo-nbw-hub.lovable.app
+**Live app**: 
 
 ## Build with Lovable
 
