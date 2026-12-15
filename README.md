@@ -1,4 +1,4 @@
-# Trafo-Hub
+# E&N-Hub
 
 Nimm für KPI erstmal einen Zielwert von 100 an. Geht das sonst?
 
